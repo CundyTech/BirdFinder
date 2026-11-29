@@ -21,17 +21,22 @@
     "notRightLink": "Not right? Choose again",
     "saveAccessibilityLabel": "Save {{name}} to sightings log",
     "saveAs": "Save as {{name}}",
-    "inSightingsLog": "In your Sightings Log"
+    "inSightingsLog": "In your Sightings Log",
+    "noMatchTitle": "Not one BirdFinder knows yet",
+    "noMatchBody": "BirdFinder knows 60 common UK birds, and none of them matched this photo. Nothing was saved to your Sightings Log.",
+    "compareAgain": "Compare again"
   },
   "swipeMatcher": {
     "title": "Which one looks right?",
-    "hint": "Swipe to compare, then tap \"It's a match!\"",
+    "hint": "Swipe or use the arrows to compare, then tap \"It's a match!\"",
     "yourPhoto": "Your photo",
     "reference": "Reference",
     "previousCandidate": "Previous candidate",
     "matchWith": "Match with {{name}}",
     "matchButton": "It's a match!",
-    "nextCandidate": "Next candidate"
+    "nextCandidate": "Next candidate",
+    "noneOfThese": "None of these",
+    "noneOfTheseAccessibilityLabel": "None of these birds match my photo"
   },
   "speciesFactsCard": {
     "loadingFacts": "Looking up species facts...",

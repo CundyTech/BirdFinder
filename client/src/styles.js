@@ -750,6 +750,48 @@ export function createStyles(theme) {
     textDecorationLine: 'underline',
   },
 
+  // Quiet text action under the swipe matcher, and "Compare again" on the
+  // no-match card. Padded to a 48dp touch target.
+  noneOfTheseButton: {
+    alignSelf: 'center',
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    marginTop: 8,
+  },
+  noneOfTheseText: {
+    color: PALETTE.mutedText,
+    fontSize: 14,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
+  },
+
+  // Shown after "None of these": the bird isn't one the app knows.
+  noMatchCard: {
+    backgroundColor: PALETTE.cardAlt,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: PALETTE.cardBorder,
+    paddingVertical: 20,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  noMatchTitle: {
+    color: PALETTE.textOnDark,
+    fontSize: 18,
+    fontWeight: '800',
+    textAlign: 'center',
+    marginTop: 12,
+    marginBottom: 6,
+  },
+  noMatchBody: {
+    color: PALETTE.mutedText,
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
+
   actionPanel: {
     position: 'absolute',
     bottom: 18,

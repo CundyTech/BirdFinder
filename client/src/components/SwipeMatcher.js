@@ -33,7 +33,7 @@ function CandidateReferenceImage({ candidateId }) {
 // gesture tracking and plain core RN covers it without new dependencies.
 // Unlike real Tinder, swipe direction here just cycles which candidate is
 // shown — confirming a match is a separate explicit button tap.
-export default function SwipeMatcher({ uri, candidates, onMatch }) {
+export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   const [index, setIndex] = useState(0);
@@ -143,6 +143,20 @@ export default function SwipeMatcher({ uri, candidates, onMatch }) {
           <View key={c.class || i} style={[styles.swipeDot, i === index && styles.swipeDotActive]} />
         ))}
       </View>
+
+      {/* The model only knows 60 species, so the bird in the photo may
+          not be any of these. Picking one anyway would put a wrong
+          sighting in the collection. */}
+      {onNoMatch && (
+        <TouchableOpacity
+          style={styles.noneOfTheseButton}
+          onPress={onNoMatch}
+          accessibilityRole="button"
+          accessibilityLabel={t('components.swipeMatcher.noneOfTheseAccessibilityLabel')}
+        >
+          <Text style={styles.noneOfTheseText}>{t('components.swipeMatcher.noneOfThese')}</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }

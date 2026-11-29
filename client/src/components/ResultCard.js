@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import SpeciesFactsCard from './SpeciesFactsCard';
@@ -24,6 +24,8 @@ export default function ResultCard({ uri, result, savedSpeciesId, onSave, onUnsa
   // Only set via the swipe matcher, so the profile view can tell
   // "confident from the start" apart from "resolved by comparing".
   const [matched, setMatched] = useState(false);
+  // Set when the user says none of the candidates is their bird.
+  const [noMatch, setNoMatch] = useState(false);
 
   if (!result) return null;
 
@@ -43,6 +45,36 @@ export default function ResultCard({ uri, result, savedSpeciesId, onSave, onUnsa
   const confidenceLabel = lowConfidence ? t('components.resultCard.possibleMatch') : t('components.resultCard.strongMatch');
   const saved = savedSpeciesId === effectiveSelectedClass;
 
+  if (noMatch) {
+    return (
+      <View style={styles.resultCard}>
+        {uri && (
+          <TouchableOpacity
+            style={styles.resultHeroImageWrapper}
+            onPress={() => setViewerOpen(true)}
+            accessibilityRole="imagebutton"
+            accessibilityLabel={t('common.viewPhotoLarger')}
+          >
+            <Image source={{ uri }} style={styles.resultHeroImage} />
+          </TouchableOpacity>
+        )}
+        <View style={styles.noMatchCard}>
+          <MaterialCommunityIcons name="bird" size={28} color={styles.PALETTE.mutedText} accessible={false} />
+          <Text style={styles.noMatchTitle} accessibilityRole="header">{t('components.resultCard.noMatchTitle')}</Text>
+          <Text style={styles.noMatchBody}>{t('components.resultCard.noMatchBody')}</Text>
+          <TouchableOpacity
+            onPress={() => setNoMatch(false)}
+            style={styles.noneOfTheseButton}
+            accessibilityRole="button"
+          >
+            <Text style={styles.noneOfTheseText}>{t('components.resultCard.compareAgain')}</Text>
+          </TouchableOpacity>
+        </View>
+        {lightbox}
+      </View>
+    );
+  }
+
   if (needsComparison(result) && !matched) {
     return (
       <View style={styles.resultCard}>
@@ -55,6 +87,7 @@ export default function ResultCard({ uri, result, savedSpeciesId, onSave, onUnsa
             setMatched(true);
             onSave?.(candidateClass, candidate?.score || 0);
           }}
+          onNoMatch={() => setNoMatch(true)}
         />
         {lightbox}
       </View>

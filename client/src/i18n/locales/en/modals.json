@@ -1,10 +1,10 @@
 {
   "outOfFilm": {
     "title": "Out of Film",
-    "subtitle": "You're out of Film for now. Grab more below, or come back tomorrow for a free refill.",
-    "useReroll": "Use a free reroll",
-    "rerollTokensAvailable_one": "{{count}} reroll token available, earned from milestones",
-    "rerollTokensAvailable_other": "{{count}} reroll tokens available, earned from milestones",
+    "subtitle": "You get {{count}} free Film every day. To keep identifying now, pick an option below.",
+    "useReroll": "Use a reroll token",
+    "rerollTokensAvailable_one": "Covers this photo without using Film. You have {{count}}.",
+    "rerollTokensAvailable_other": "Covers this photo without using Film. You have {{count}}.",
     "watchAd": "Watch an ad",
     "adFreeFilm": "+5 Film, free",
     "unlockUnlimited": "Unlock unlimited Film",

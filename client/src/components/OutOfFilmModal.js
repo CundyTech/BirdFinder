@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { useFilmRewardedAd } from '../hooks/useFilmRewardedAd';
 import { usePurchases } from '../hooks/usePurchases';
-import { grantAdReward } from '../store/filmSlice';
+import { grantAdReward, DAILY_REFILL_AMOUNT } from '../store/filmSlice';
 
 export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onUseReroll }) {
   const { t } = useTranslation();
@@ -20,7 +20,7 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
       <View style={styles.filmModalBackdrop}>
         <View style={styles.filmModalCard}>
           <Text style={styles.filmModalTitle}>{t('modals.outOfFilm.title')}</Text>
-          <Text style={styles.filmModalSubtitle}>{t('modals.outOfFilm.subtitle')}</Text>
+          <Text style={styles.filmModalSubtitle}>{t('modals.outOfFilm.subtitle', { count: DAILY_REFILL_AMOUNT })}</Text>
 
           {rerollTokens > 0 && (
             <TouchableOpacity style={styles.filmModalOption} onPress={onUseReroll} activeOpacity={0.85}>

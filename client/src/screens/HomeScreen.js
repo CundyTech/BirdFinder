@@ -104,7 +104,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             }
         } catch (error) {
             console.error('Could not open the camera:', error);
-            Alert.alert(t('home.cameraPermissionRequiredTitle'), error?.message || t('home.genericError'));
+            Alert.alert(t('home.cameraErrorTitle'), t('home.cameraErrorMessage'));
         }
     };
 
@@ -180,7 +180,10 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             identified = json;
             setResult(json);
         } catch (err) {
-            setError(err?.message || i18n.t('home.genericError'));
+            // The underlying message is for developers (model or photo
+            // decoding details); the user gets what to do next instead.
+            console.error('Identification failed:', err);
+            setError(i18n.t('home.identifyFailed'));
         } finally {
             const remaining = MIN_LOADING_DURATION_MS - (Date.now() - startedAt);
             if (remaining > 0) {
