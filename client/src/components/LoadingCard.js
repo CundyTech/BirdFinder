@@ -4,10 +4,10 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 
-// spendKind mirrors HomeScreen's spend decision (an ad-earned free pass
-// first, then Film, then a reroll token only once Film is at zero, nothing
-// at all once unlocked forever) — shown here so the cost (or lack of one)
-// isn't a surprise that only shows up as the header's Film count quietly
+// spendKind mirrors HomeScreen's spend decision (Film first, then a reroll
+// token only once Film is at zero, nothing at all once unlocked forever).
+// The camera opens without asking first, so this badge is where the cost
+// is stated, rather than leaving it to the header's Film count quietly
 // changing after the fact.
 const COST_BY_KIND = {
   film: { icon: 'filmstrip', color: 'accent', bg: 'rgba(245, 158, 11, 0.14)', textKey: 'components.loadingCard.usingFilm' },
@@ -16,12 +16,6 @@ const COST_BY_KIND = {
     color: 'accent',
     bg: 'rgba(245, 158, 11, 0.14)',
     textKey: 'components.loadingCard.usingReroll',
-  },
-  'free-ad': {
-    icon: 'play-circle-outline',
-    color: 'primary',
-    bg: 'rgba(31, 157, 107, 0.14)',
-    textKey: 'components.loadingCard.freeViaAd',
   },
 };
 
@@ -36,7 +30,6 @@ export default function LoadingCard({ spendKind = 'film' }) {
         <ActivityIndicator size="large" color={styles.PALETTE.primary} />
       </View>
 
-      <Text style={styles.loadingEyebrow}>{t('components.loadingCard.eyebrow')}</Text>
       <Text style={styles.loadingText}>{t('components.loadingCard.scanning')}</Text>
       <Text style={styles.loadingSubtext}>{t('components.loadingCard.matchingPatterns')}</Text>
 

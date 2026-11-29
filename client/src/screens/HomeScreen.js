@@ -21,7 +21,6 @@ import LoadingCard from '../components/LoadingCard';
 import ResultCard from '../components/ResultCard';
 import BirdPatternBackground from '../components/BirdPatternBackground';
 import OutOfFilmModal from '../components/OutOfFilmModal';
-import FilmChoiceModal from '../components/FilmChoiceModal';
 
 export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSettings }) {
     const { t } = useTranslation();
@@ -31,12 +30,6 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [showOutOfFilm, setShowOutOfFilm] = useState(false);
-    const [showFilmChoice, setShowFilmChoice] = useState(false);
-    // Set right before openCamera when an ad (from FilmChoiceModal) earns
-    // this identification for free — read once, by uploadImage's success
-    // handler, then cleared in its finally so it never leaks into a later,
-    // unrelated attempt.
-    const [freeViaAd, setFreeViaAd] = useState(false);
 
     const dispatch = useDispatch();
     const sightingsCount = useSelector((state) => state.lifeList.sightings.length);
@@ -49,17 +42,14 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const totalTrophyCount = allTrophies.length;
 
     // What this identification will actually cost — mirrors the spend
-    // decision in uploadImage's success handler below (an ad-earned free
-    // pass first, then Film, then a reroll token only once Film is at
-    // zero) so the loading screen never shows a different answer than what
-    // actually gets charged.
+    // decision in uploadImage's success handler below (Film first, then a
+    // reroll token only once Film is at zero) so the loading screen never
+    // shows a different answer than what actually gets charged.
     const spendKind = unlockedForever
         ? 'unlimited'
-        : freeViaAd
-            ? 'free-ad'
-            : filmBalance > 0
-                ? 'film'
-                : 'reroll';
+        : filmBalance > 0
+            ? 'film'
+            : 'reroll';
 
     useEffect(() => {
         if (showOutOfFilm && (unlockedForever || filmBalance > 0)) {
@@ -105,46 +95,21 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
         }
     };
 
-    // Nothing is ever spent silently — unlocked-forever players go
-    // straight to the camera, everyone else always sees a choice first:
-    // FilmChoiceModal (Film vs. an ad) while Film is available, or
-    // OutOfFilmModal (reroll/ad/unlock) once it's at zero.
-    //
-    // freeViaAd resets here, at the one entry point for starting a new
-    // attempt, rather than only after a successful upload — otherwise a
-    // free pass earned but never used (e.g. the camera got cancelled
-    // before a photo was taken) would silently carry over and cover a
-    // later attempt the user explicitly chose to pay Film or a reroll for.
+    // The camera opens straight away while there's Film (or the unlock):
+    // a bird won't wait for a dialog. The cost is still never silent: the
+    // header shows the balance, and the loading card says "Using 1 Film for
+    // this ID" before anything is charged. OutOfFilmModal (reroll, ad,
+    // unlock) only interrupts once Film is at zero.
     const pickImage = async () => {
-        setFreeViaAd(false);
-        if (unlockedForever) {
-            await openCamera();
-            return;
-        }
-        if (filmBalance <= 0) {
+        if (!unlockedForever && filmBalance <= 0) {
             setShowOutOfFilm(true);
             return;
         }
-        setShowFilmChoice(true);
+        await openCamera();
     };
 
     const handleUseReroll = async () => {
         setShowOutOfFilm(false);
-        await openCamera();
-    };
-
-    const handleUseFilm = async () => {
-        setShowFilmChoice(false);
-        await new Promise((resolve) => setTimeout(resolve, 350));
-        await openCamera();
-    };
-
-    // FilmChoiceModal's own onClose already ran before showAd() fired, so
-    // by the time the ad is actually watched and this callback fires, the
-    // modal is already gone — just record the free pass and go straight to
-    // the camera, same as choosing "Use 1 Film" would have.
-    const handleAdEarnedFreeId = async () => {
-        setFreeViaAd(true);
         await openCamera();
     };
 
@@ -158,7 +123,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             // Only a successful identification costs anything — a failed
             // request (network/server error) didn't actually use the
             // service, so it shouldn't cost the user anything. 'unlimited'
-            // and 'free-ad' cost nothing either way.
+            // costs nothing either way.
             if (spendKind === 'film') dispatch(spendFilm());
             else if (spendKind === 'reroll') dispatch(spendReroll());
             setResult(json);
@@ -170,7 +135,6 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                 await new Promise((resolve) => setTimeout(resolve, remaining));
             }
             setLoading(false);
-            setFreeViaAd(false);
         }
     };
 
@@ -290,14 +254,6 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                 onClose={() => setShowOutOfFilm(false)}
                 rerollTokens={rerollTokens}
                 onUseReroll={handleUseReroll}
-            />
-
-            <FilmChoiceModal
-                visible={showFilmChoice}
-                onClose={() => setShowFilmChoice(false)}
-                filmBalance={filmBalance}
-                onUseFilm={handleUseFilm}
-                onAdEarned={handleAdEarnedFreeId}
             />
 
         </SafeAreaView>

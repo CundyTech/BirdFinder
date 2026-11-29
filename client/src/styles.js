@@ -369,14 +369,6 @@ export function createStyles(theme) {
     borderColor: 'rgba(31, 157, 107, 0.28)',
     marginBottom: 14,
   },
-  loadingEyebrow: {
-    color: PALETTE.primary,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-  },
   loadingText: {
     color: PALETTE.textOnDark,
     fontSize: 18,

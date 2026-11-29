@@ -12,14 +12,6 @@
     "unlockSub": "One-time purchase, removes ads too{{price}}",
     "maybeLater": "Maybe later"
   },
-  "filmChoice": {
-    "title": "Ready to identify?",
-    "subtitle": "Use a Film, or watch a quick ad to cover this one for free.",
-    "useFilm": "Use 1 Film",
-    "filmAvailable": "{{count}} Film available",
-    "watchAdInstead": "Watch an ad instead",
-    "adCoversId": "Covers this identification, free"
-  },
   "framePicker": {
     "title": "Frames",
     "subtitle": "Earned from milestones. Pick one to frame your photos when viewing them full-screen."

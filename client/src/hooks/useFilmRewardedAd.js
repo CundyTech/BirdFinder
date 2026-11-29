@@ -6,10 +6,8 @@ const AD_UNIT_ID = TestIds.REWARDED;
 
 // Wraps the SDK's useRewardedAd hook: keeps an ad preloaded, and calls
 // onEarned once the user has actually earned the reward (not just closed
-// the ad) — what that reward actually grants is the caller's call, since
-// different flows redeem the same rewarded ad differently (OutOfFilmModal
-// tops up the Film balance; FilmChoiceModal covers one identification for
-// free without touching it at all).
+// the ad). What the reward grants is left to the caller: OutOfFilmModal
+// uses it to top up the Film balance.
 export function useFilmRewardedAd(onEarned) {
   const { isLoaded, isClosed, isEarnedReward, load, show, error } = useRewardedAd(AD_UNIT_ID, {
     requestNonPersonalizedAdsOnly: true,

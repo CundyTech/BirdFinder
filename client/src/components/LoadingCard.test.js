@@ -60,19 +60,6 @@ describe('LoadingCard', () => {
     expect(textOf(component)).toContain('Using 1 reroll token for this ID');
   });
 
-  it('calls out that an ad covered this one for free, not a reroll or Film', () => {
-    let component;
-
-    act(() => {
-      component = renderer.create(withStore(<LoadingCard spendKind="free-ad" />));
-    });
-
-    const textContent = textOf(component);
-    expect(textContent).toContain('Free — covered by your ad');
-    expect(textContent).not.toContain('Using 1 Film');
-    expect(textContent).not.toContain('reroll');
-  });
-
   it('shows no cost at all once unlocked forever', () => {
     let component;
 

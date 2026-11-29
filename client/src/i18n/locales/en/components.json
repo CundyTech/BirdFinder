@@ -11,8 +11,6 @@
   "loadingCard": {
     "usingFilm": "Using 1 Film for this ID",
     "usingReroll": "Using 1 reroll token for this ID",
-    "freeViaAd": "Free — covered by your ad",
-    "eyebrow": "Bird recognition",
     "scanning": "Scanning image...",
     "matchingPatterns": "Matching feather patterns"
   },
