@@ -31,6 +31,8 @@ export default function FramePickerModal({ visible, onClose }) {
                 onPress={() => owned && dispatch(equipFrame(frame.id))}
                 disabled={!owned}
                 activeOpacity={owned ? 0.85 : 1}
+                accessibilityRole="radio"
+                accessibilityState={{ selected, disabled: !owned }}
               >
                 <View
                   style={[
@@ -53,7 +55,7 @@ export default function FramePickerModal({ visible, onClose }) {
             );
           })}
 
-          <TouchableOpacity style={styles.filmModalClose} onPress={onClose}>
+          <TouchableOpacity style={styles.filmModalClose} onPress={onClose} accessibilityRole="button">
             <Text style={styles.filmModalCloseText}>{t('common.close')}</Text>
           </TouchableOpacity>
         </View>

@@ -111,7 +111,7 @@ export default function PerksModal({ visible, onClose }) {
               })}
             </ScrollView>
 
-            <TouchableOpacity style={styles.filmModalClose} onPress={close}>
+            <TouchableOpacity style={styles.filmModalClose} onPress={close} accessibilityRole="button">
               <Text style={styles.filmModalCloseText}>{t('common.close')}</Text>
             </TouchableOpacity>
           </View>

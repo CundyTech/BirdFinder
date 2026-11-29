@@ -1058,15 +1058,16 @@ export function createStyles(theme) {
   trophySpeciesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 12,
   },
   trophySpeciesChip: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: PALETTE.surface,
     borderRadius: 20,
+    minHeight: 36,
     paddingVertical: 6,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
   },
   trophySpeciesChipCaught: {
     backgroundColor: 'rgba(31, 157, 107, 0.16)',

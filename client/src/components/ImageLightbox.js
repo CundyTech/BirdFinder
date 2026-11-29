@@ -52,7 +52,7 @@ export default function ImageLightbox({ uri, label, onClose }) {
 
   return (
     <Modal visible={Boolean(uri)} transparent animationType="fade" onRequestClose={onClose}>
-      <TouchableOpacity style={styles.lightboxBackdrop} activeOpacity={1} onPress={onClose}>
+      <TouchableOpacity style={styles.lightboxBackdrop} activeOpacity={1} onPress={onClose} accessible={false}>
         <TouchableOpacity
           style={styles.lightboxCloseButton}
           onPress={onClose}

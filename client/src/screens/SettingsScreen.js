@@ -101,7 +101,7 @@ export default function SettingsScreen({ onBack }) {
         {__DEV__ && (
           <View style={styles.settingsSection}>
             <Text style={styles.sectionLabel}>{t('settings.debug.sectionLabel')}</Text>
-            <TouchableOpacity style={styles.filmModalOption} onPress={handleUnlockAllPerks} activeOpacity={0.85}>
+            <TouchableOpacity style={styles.filmModalOption} onPress={handleUnlockAllPerks} activeOpacity={0.85} accessibilityRole="button">
               <View style={[styles.filmModalOptionIcon, { backgroundColor: 'rgba(245, 158, 11, 0.16)' }]}>
                 <MaterialCommunityIcons name="star-outline" size={20} color={styles.PALETTE.accentText} />
               </View>
@@ -110,7 +110,7 @@ export default function SettingsScreen({ onBack }) {
                 <Text style={styles.filmModalOptionSub}>{t('settings.debug.unlockAllPerksSub')}</Text>
               </View>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.filmModalOption} onPress={handleWipeAllData} activeOpacity={0.85}>
+            <TouchableOpacity style={styles.filmModalOption} onPress={handleWipeAllData} activeOpacity={0.85} accessibilityRole="button">
               <View style={[styles.filmModalOptionIcon, { backgroundColor: 'rgba(244, 67, 54, 0.16)' }]}>
                 <MaterialCommunityIcons name="trash-can-outline" size={20} color={styles.PALETTE.dangerText} />
               </View>

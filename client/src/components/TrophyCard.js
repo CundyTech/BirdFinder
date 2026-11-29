@@ -19,6 +19,9 @@ function SpeciesTrophyBody({ trophy, onOpenSpecies }) {
             onPress={() => caught && onOpenSpecies(s.id)}
             activeOpacity={caught ? 0.7 : 1}
             disabled={!caught}
+            hitSlop={{ top: 6, bottom: 6 }}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !caught }}
           >
             <MaterialCommunityIcons
               name={caught ? 'check-circle-outline' : 'lock-outline'}

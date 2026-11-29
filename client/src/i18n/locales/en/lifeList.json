@@ -1,4 +1,7 @@
 {
   "title": "My Sightings Log",
-  "subtitle": "{{count}} / {{total}} species spotted"
+  "subtitle": "{{count}} / {{total}} species spotted",
+  "tileSpotted_one": "{{name}}, {{count}} sighting",
+  "tileSpotted_other": "{{name}}, {{count}} sightings",
+  "tileNotSpotted": "{{name}}, not spotted yet"
 }

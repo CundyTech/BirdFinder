@@ -23,7 +23,7 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
           <Text style={styles.filmModalSubtitle}>{t('modals.outOfFilm.subtitle', { count: DAILY_REFILL_AMOUNT })}</Text>
 
           {rerollTokens > 0 && (
-            <TouchableOpacity style={styles.filmModalOption} onPress={onUseReroll} activeOpacity={0.85}>
+            <TouchableOpacity style={styles.filmModalOption} onPress={onUseReroll} activeOpacity={0.85} accessibilityRole="button">
               <View style={[styles.filmModalOptionIcon, { backgroundColor: 'rgba(31, 157, 107, 0.16)' }]}>
                 <MaterialCommunityIcons name="dice-multiple-outline" size={22} color={styles.PALETTE.primaryText} />
               </View>
@@ -40,6 +40,8 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
             style={[styles.filmModalOption, !adLoaded && styles.filmModalOptionDisabled]}
             onPress={showAd}
             disabled={!adLoaded}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !adLoaded, busy: !adLoaded }}
             activeOpacity={0.85}
           >
             <View style={[styles.filmModalOptionIcon, { backgroundColor: 'rgba(31, 157, 107, 0.16)' }]}>
@@ -57,6 +59,8 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
             style={[styles.filmModalOption, purchasing && styles.filmModalOptionDisabled]}
             onPress={purchaseUnlock}
             disabled={purchasing}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: purchasing, busy: purchasing }}
             activeOpacity={0.85}
           >
             <View style={[styles.filmModalOptionIcon, { backgroundColor: 'rgba(245, 158, 11, 0.16)' }]}>
@@ -72,7 +76,7 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.filmModalClose} onPress={onClose}>
+          <TouchableOpacity style={styles.filmModalClose} onPress={onClose} accessibilityRole="button">
             <Text style={styles.filmModalCloseText}>{t('modals.outOfFilm.maybeLater')}</Text>
           </TouchableOpacity>
         </View>
