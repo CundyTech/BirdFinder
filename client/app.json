@@ -35,6 +35,7 @@
         }
       ],
       "./plugins/withIapStoreFlavor.js",
+      "./plugins/withAbiFilters.js",
       "expo-localization",
       "onnxruntime-react-native"
     ],

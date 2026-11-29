@@ -88,6 +88,9 @@ android {
 
     namespace 'com.cundytech.birdfinder'
     defaultConfig {
+        ndk {
+            abiFilters(*((findProperty('birdfinderAbis') ?: 'armeabi-v7a,arm64-v8a').split(',')))
+        }
         missingDimensionStrategy 'store', 'play'
         applicationId 'com.cundytech.birdfinder'
         minSdkVersion rootProject.ext.minSdkVersion

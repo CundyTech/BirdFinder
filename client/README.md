@@ -85,7 +85,7 @@ After re-running prebuild, check `android/app/src/main/AndroidManifest.xml` for 
 
 `onnxruntime-react-native`'s Android build asks for `com.microsoft.onnxruntime:onnxruntime-android:latest.integration`. Resolving that dynamic version makes Gradle parse Maven metadata, which fails on this setup with `SAXNotRecognizedException: Property 'http://javax.xml.XMLConstants/property/accessExternalSchema' is not recognized`. `patches/onnxruntime-react-native+1.24.3.patch` pins it to `1.24.3`, the npm package's own version. If you upgrade `onnxruntime-react-native`, regenerate the patch with `npx patch-package onnxruntime-react-native` and pin it to the new version.
 
-The release APK is about 230 MB, because it includes onnxruntime's native libraries for every CPU architecture as well as the 10 MB model.
+The release APK is about 115 MB: onnxruntime's native libraries for the two ARM architectures phones use (`arm64-v8a` and `armeabi-v7a`) plus the 10 MB model. `plugins/withAbiFilters.js` leaves out the x86 and x86_64 libraries, which only emulators need and which doubled the APK. To build for an x86_64 emulator, pass `-PbirdfinderAbis=x86_64` to Gradle. A Play Store release should be an Android App Bundle (`./gradlew.bat bundleRelease`), which the store splits so each phone downloads only its own architecture.
 
 ### Build
 
