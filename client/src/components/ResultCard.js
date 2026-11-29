@@ -125,6 +125,7 @@ export default function ResultCard({ uri, result, savedSpeciesId, onSave, onUnsa
           }}
           accessibilityRole="button"
           accessibilityLabel={t('components.resultCard.notRightChooseAgain')}
+          style={styles.noneOfTheseButton}
         >
           <Text style={styles.swipeAgainLink}>{t('components.resultCard.notRightLink')}</Text>
         </TouchableOpacity>

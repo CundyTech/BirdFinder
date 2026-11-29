@@ -53,6 +53,33 @@ export async function addSighting({ speciesId, confidence, sourceUri }) {
   return updated;
 }
 
+// Photos are copied into SIGHTINGS_DIR before their record is saved, and a
+// record can be cleared without its file (the debug Wipe All Data clears
+// storage only). Files no sighting refers to are invisible in the app but
+// still take space, so they're removed here. Anything modified in the last
+// few minutes is left alone in case its record is still being written.
+const ORPHAN_MIN_AGE_MS = 10 * 60 * 1000;
+
+export async function pruneOrphanedPhotos(sightings, now = Date.now()) {
+  const dirInfo = await FileSystem.getInfoAsync(SIGHTINGS_DIR);
+  if (!dirInfo.exists) return 0;
+
+  const referenced = new Set(sightings.map((s) => s.photoUri));
+  const names = await FileSystem.readDirectoryAsync(SIGHTINGS_DIR);
+  let removed = 0;
+
+  for (const name of names) {
+    const uri = `${SIGHTINGS_DIR}${name}`;
+    if (referenced.has(uri)) continue;
+    const info = await FileSystem.getInfoAsync(uri);
+    // modificationTime is in seconds.
+    if (!info.exists || now - info.modificationTime * 1000 < ORPHAN_MIN_AGE_MS) continue;
+    await FileSystem.deleteAsync(uri, { idempotent: true });
+    removed += 1;
+  }
+  return removed;
+}
+
 export async function removeSighting(id) {
   const sightings = await loadSightings();
   const target = sightings.find((s) => s.id === id);

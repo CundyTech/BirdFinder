@@ -6,7 +6,12 @@
     "brandSubtitle": "UK bird identification",
     "checkingConnection": "Checking connection...",
     "cantReachServer": "Can't reach the server, tap to retry",
-    "openSettings": "Open settings"
+    "openSettings": "Open settings",
+    "filmBalance_one": "{{count}} Film left",
+    "filmBalance_other": "{{count}} Film left",
+    "filmUnlimited": "Unlimited Film",
+    "streak_one": "{{count}}-day streak",
+    "streak_other": "{{count}}-day streak"
   },
   "loadingCard": {
     "usingFilm": "Using 1 Film for this ID",

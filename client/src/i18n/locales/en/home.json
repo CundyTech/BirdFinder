@@ -20,5 +20,8 @@
   "saveFailed": "Couldn't save this sighting. Tap Save to try again.",
   "identifyFailed": "Something went wrong reading this photo. Try again, or take a new one. No Film was used.",
   "cameraErrorTitle": "Couldn't open the camera",
-  "cameraErrorMessage": "Try again. If it keeps happening, restart BirdFinder."
+  "cameraErrorMessage": "Try again. If it keeps happening, restart BirdFinder.",
+  "trophyCabinetTileA11y": "Trophy Cabinet, {{unlocked}} of {{total}} trophies unlocked",
+  "lifeListTileA11y_one": "My Sightings Log, {{count}} sighting",
+  "lifeListTileA11y_other": "My Sightings Log, {{count}} sightings"
 }

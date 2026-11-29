@@ -24,9 +24,11 @@ describe('lifeListSlice', () => {
   it('hydrateLifeList loads sightings from storage and marks the slice hydrated', async () => {
     const sightings = [{ id: '1', speciesId: 'Barn_Owl' }];
     lifeListStorage.loadSightings.mockResolvedValue(sightings);
+    lifeListStorage.pruneOrphanedPhotos.mockResolvedValue(0);
 
     const store = makeStore();
     await store.dispatch(hydrateLifeList());
+    expect(lifeListStorage.pruneOrphanedPhotos).toHaveBeenCalledWith(sightings);
 
     expect(store.getState().lifeList).toEqual({ sightings, hydrated: true });
   });

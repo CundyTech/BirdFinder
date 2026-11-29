@@ -20,6 +20,7 @@ export default function TrophyCabinetScreen({ onBack, onOpenSpecies }) {
       <View style={styles.subHeader}>
         <TouchableOpacity
           style={styles.subHeaderBackButton}
+          hitSlop={6}
           onPress={onBack}
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}

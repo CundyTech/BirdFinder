@@ -181,9 +181,15 @@ export function createStyles(theme) {
   statusUnhealthy: {
     backgroundColor: PALETTE.danger,
   },
+  // Settings cog: a 48dp touch area around the 20px icon. The negative
+  // right margin keeps the icon where it sat against the gutter.
   settingsButton: {
-    marginLeft: 10,
-    padding: 2,
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: -2,
+    marginRight: -12,
   },
   healthBanner: {
     flexDirection: 'row',
@@ -286,7 +292,7 @@ export function createStyles(theme) {
     marginTop: 28,
     paddingVertical: 18,
   },
-
+
   errorCard: {
     backgroundColor: PALETTE.card,
     borderRadius: 12,
@@ -675,9 +681,9 @@ export function createStyles(theme) {
     marginBottom: 14,
   },
   swipeArrowButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: PALETTE.cardAlt,
     borderWidth: 1,
     borderColor: PALETTE.cardBorder,
@@ -764,7 +770,7 @@ export function createStyles(theme) {
     lineHeight: 20,
     textAlign: 'center',
   },
-
+
 
   // Home-screen menu tile (Trophy Cabinet, My Sightings Log)
   tile: {
@@ -1282,11 +1288,11 @@ export function createStyles(theme) {
   },
   galleryDeleteButton: {
     position: 'absolute',
-    top: 5,
-    right: 5,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    top: 4,
+    right: 4,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: 'rgba(14, 17, 22, 0.75)',
     alignItems: 'center',
     justifyContent: 'center',

@@ -45,6 +45,7 @@ export default function SpeciesGalleryScreen({ speciesId, onBack }) {
       <View style={styles.subHeader}>
         <TouchableOpacity
           style={styles.subHeaderBackButton}
+          hitSlop={6}
           onPress={onBack}
           accessibilityRole="button"
           accessibilityLabel={t('speciesGallery.backToSightingsLog')}

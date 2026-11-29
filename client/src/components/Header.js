@@ -52,12 +52,24 @@ export default function Header({ onOpenSettings }) {
           <Text style={styles.brandSubtitle}>{t('components.header.brandSubtitle')}</Text>
         </View>
         {currentStreak > 0 && (
-          <View style={styles.streakBadge}>
+          <View
+            style={styles.streakBadge}
+            accessible
+            accessibilityLabel={t('components.header.streak', { count: currentStreak })}
+          >
             <MaterialCommunityIcons name="fire" size={14} color={styles.PALETTE.dangerText} />
             <Text style={styles.streakBadgeText}>{currentStreak}</Text>
           </View>
         )}
-        <View style={styles.filmBadge}>
+        <View
+          style={styles.filmBadge}
+          accessible
+          accessibilityLabel={
+            unlockedForever
+              ? t('components.header.filmUnlimited')
+              : t('components.header.filmBalance', { count: filmBalance })
+          }
+        >
           <MaterialCommunityIcons name="filmstrip" size={14} color={styles.PALETTE.accentText} />
           {unlockedForever ? (
             <MaterialCommunityIcons name="infinity" size={14} color={styles.PALETTE.accentText} />

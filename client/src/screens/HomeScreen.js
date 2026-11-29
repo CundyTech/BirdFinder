@@ -263,6 +263,9 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                             style={styles.heroCard}
                             onPress={pickImage}
                             activeOpacity={0.85}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('home.heroButtonText')}
+                            accessibilityHint={t('home.heroSubtitle')}
                         >
                             <View style={styles.heroIconCircle}>
                                 <MaterialCommunityIcons name="camera-outline" size={32} color={styles.PALETTE.onPrimary} />
@@ -276,7 +279,13 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
 
                         <Text style={styles.sectionLabel}>{t('home.sectionLabel')}</Text>
 
-                        <TouchableOpacity style={styles.tile} onPress={onOpenTrophies} activeOpacity={0.8}>
+                        <TouchableOpacity
+                            style={styles.tile}
+                            onPress={onOpenTrophies}
+                            activeOpacity={0.8}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('home.trophyCabinetTileA11y', { unlocked: unlockedTrophyCount, total: totalTrophyCount })}
+                        >
                             <View style={styles.tileLeft}>
                                 <View style={styles.tileIcon}><MaterialCommunityIcons name="trophy" size={22} color={styles.PALETTE.primaryText} /></View>
                                 <View>
@@ -289,7 +298,13 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                             </View>
                         </TouchableOpacity>
 
-                        <TouchableOpacity style={styles.tile} onPress={onOpenLifeList} activeOpacity={0.8}>
+                        <TouchableOpacity
+                            style={styles.tile}
+                            onPress={onOpenLifeList}
+                            activeOpacity={0.8}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('home.lifeListTileA11y', { count: sightingsCount })}
+                        >
                             <View style={styles.tileLeft}>
                                 <View style={styles.tileIcon}><MaterialCommunityIcons name="book-open-variant" size={22} color={styles.PALETTE.primaryText} /></View>
                                 <View>
@@ -310,10 +325,10 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                         <Text style={styles.errorTitle}>{t('home.errorTitle')}</Text>
                         <Text style={styles.errorText}>{error}</Text>
                         <View style={styles.errorButtonRow}>
-                            <TouchableOpacity style={styles.resultActionButton} onPress={() => uploadImage(imageUri)}>
+                            <TouchableOpacity style={styles.resultActionButton} accessibilityRole="button" onPress={() => uploadImage(imageUri)}>
                                 <Text style={styles.resultActionText}>{t('common.retry')}</Text>
                             </TouchableOpacity>
-                            <TouchableOpacity style={styles.resultActionButtonSecondary} onPress={pickImage}>
+                            <TouchableOpacity style={styles.resultActionButtonSecondary} accessibilityRole="button" onPress={pickImage}>
                                 <Text style={styles.resultActionTextSecondary}>{t('home.newPhoto')}</Text>
                             </TouchableOpacity>
                         </View>
@@ -336,10 +351,10 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             {/* Identify another bird / back to home — fixed to the bottom, like Header is fixed to the top */}
             {result && !loading && (
                 <View style={styles.resultFooter}>
-                    <TouchableOpacity style={styles.resultActionButton} onPress={pickImage}>
+                    <TouchableOpacity style={styles.resultActionButton} accessibilityRole="button" onPress={pickImage}>
                         <Text style={styles.resultActionText}>{t('home.identifyAnotherBird')}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.resultActionButtonSecondary} onPress={resetToHome}>
+                    <TouchableOpacity style={styles.resultActionButtonSecondary} accessibilityRole="button" onPress={resetToHome}>
                         <Text style={styles.resultActionTextSecondary}>{t('home.backToHome')}</Text>
                     </TouchableOpacity>
                 </View>
