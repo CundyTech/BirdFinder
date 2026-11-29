@@ -18,5 +18,7 @@
   "errorTitle": "Couldn't identify that photo",
   "newPhoto": "New Photo",
   "identifyAnotherBird": "Identify Another Bird",
-  "backToHome": "Back to Home"
+  "backToHome": "Back to Home",
+  "savedToLog": "Saved {{name}} to your Sightings Log",
+  "saveFailed": "Couldn't save this sighting. Tap Save to try again."
 }

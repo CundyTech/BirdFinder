@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { SafeAreaView, ScrollView, View, Text, TouchableOpacity, Alert, Linking } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { SafeAreaView, ScrollView, View, Text, TouchableOpacity, Alert, Linking, BackHandler } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,15 +8,17 @@ import useAppStyles from '../hooks/useAppStyles';
 import { MIN_LOADING_DURATION_MS } from '../config';
 import i18n from '../i18n';
 import { predictBirdOnDevice, warmLocalInference } from '../services/localInference';
-import { recordSighting } from '../store/lifeListSlice';
+import { recordSighting, deleteSighting } from '../store/lifeListSlice';
+import { getTopPredictions, needsComparison } from '../domain/prediction';
+import { formatSpeciesName } from '../domain/species';
 import { spendFilm } from '../store/filmSlice';
 import { recordActivity } from '../store/streakSlice';
 import { spendReroll } from '../store/rewardsSlice';
 import useTrophyCategories from '../hooks/useTrophyCategories';
 
 import Header from '../components/Header';
-import PlaceholderCard from '../components/PlaceholderCard';
 import ImageCard from '../components/ImageCard';
+import Snackbar from '../components/Snackbar';
 import LoadingCard from '../components/LoadingCard';
 import ResultCard from '../components/ResultCard';
 import BirdPatternBackground from '../components/BirdPatternBackground';
@@ -30,6 +32,17 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [showOutOfFilm, setShowOutOfFilm] = useState(false);
+    // The sighting this result was saved as ({ id, speciesId }), or null
+    // while unsaved: before the swipe matcher is answered, after Undo, or
+    // after "Choose again".
+    const [savedSighting, setSavedSightingState] = useState(null);
+    const savedSightingRef = useRef(null);
+    const setSavedSighting = (value) => {
+        savedSightingRef.current = value;
+        setSavedSightingState(value);
+    };
+    const [snackbar, setSnackbar] = useState(null);
+    const savingRef = useRef(false);
 
     const dispatch = useDispatch();
     const sightingsCount = useSelector((state) => state.lifeList.sightings.length);
@@ -113,11 +126,49 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
         await openCamera();
     };
 
+    // Saving is automatic: a sighting is the whole point of the collection,
+    // so it shouldn't depend on finding a button at the bottom of the
+    // facts. The snackbar's Undo covers the times it shouldn't have been
+    // kept.
+    const saveSighting = async (uri, speciesId, confidence) => {
+        if (savingRef.current) return;
+        savingRef.current = true;
+        try {
+            const sightings = await dispatch(recordSighting({ speciesId, confidence, sourceUri: uri })).unwrap();
+            dispatch(recordActivity());
+            setSavedSighting({ id: sightings[0].id, speciesId });
+            setSnackbar({
+                message: t('home.savedToLog', { name: formatSpeciesName(speciesId) }),
+                actionLabel: t('common.undo'),
+                onAction: undoSave,
+            });
+        } catch (err) {
+            console.error('Could not save the sighting:', err);
+            setSnackbar({ message: t('home.saveFailed') });
+        } finally {
+            savingRef.current = false;
+        }
+    };
+
+    const removeSavedSighting = () => {
+        const current = savedSightingRef.current;
+        if (current) dispatch(deleteSighting(current.id));
+        setSavedSighting(null);
+    };
+
+    const undoSave = () => {
+        removeSavedSighting();
+        setSnackbar(null);
+    };
+
     const uploadImage = async (uri) => {
         setLoading(true);
         setResult(null);
         setError(null);
+        setSavedSighting(null);
+        setSnackbar(null);
         const startedAt = Date.now();
+        let identified = null;
         try {
             const json = await predictBirdOnDevice(uri);
             // Only a successful identification costs anything — a failed
@@ -126,6 +177,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             // costs nothing either way.
             if (spendKind === 'film') dispatch(spendFilm());
             else if (spendKind === 'reroll') dispatch(spendReroll());
+            identified = json;
             setResult(json);
         } catch (err) {
             setError(err?.message || i18n.t('home.genericError'));
@@ -136,18 +188,35 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             }
             setLoading(false);
         }
+        // A confident answer is saved as soon as it's shown. One that needs
+        // comparing waits for the user's pick in the swipe matcher.
+        if (identified && !needsComparison(identified)) {
+            const [top] = getTopPredictions(identified);
+            saveSighting(uri, top.class, top.score || 0);
+        }
     };
 
     const resetToHome = () => {
         setImageUri(null);
         setResult(null);
         setError(null);
+        setSavedSighting(null);
+        setSnackbar(null);
     };
 
-    const handleSaveSighting = (speciesId, confidence) => {
-        dispatch(recordSighting({ speciesId, confidence, sourceUri: imageUri }));
-        dispatch(recordActivity());
-    };
+    // Android Back on a photo, result or error goes back to the home
+    // screen rather than closing the app. The sighting is already saved by
+    // then, so nothing is lost. While the model is still running, Back is
+    // ignored so the identification it's charging for isn't abandoned.
+    const showingFlow = Boolean(imageUri || result || error);
+    useEffect(() => {
+        if (!showingFlow && !loading) return undefined;
+        const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+            if (!loading) resetToHome();
+            return true;
+        });
+        return () => subscription.remove();
+    }, [showingFlow, loading]);
 
     useEffect(() => {
         warmLocalInference().catch((err) => {
@@ -163,19 +232,35 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                 onOpenSettings={onOpenSettings}
             />
 
+            <View style={styles.mainContent}>
             <ScrollView
                 contentContainerStyle={styles.scrollContainer}
                 showsVerticalScrollIndicator={false}
                 style={styles.mainContent}
             >
                 {/* Main result card */}
-                {result && !loading && <ResultCard uri={imageUri} result={result} onSave={handleSaveSighting} />}
+                {result && !loading && (
+                    <ResultCard
+                        uri={imageUri}
+                        result={result}
+                        savedSpeciesId={savedSighting?.speciesId ?? null}
+                        onSave={(speciesId, confidence) => saveSighting(imageUri, speciesId, confidence)}
+                        onUnsave={() => {
+                            removeSavedSighting();
+                            setSnackbar(null);
+                        }}
+                    />
+                )}
 
                 {/* Photo or placeholder */}
                 {!result && !loading && imageUri && <ImageCard uri={imageUri} />}
                 {!result && !imageUri && (
                     <>
-                        <TouchableOpacity style={styles.heroCard} onPress={pickImage} activeOpacity={0.85}>
+                        <TouchableOpacity
+                            style={styles.heroCard}
+                            onPress={pickImage}
+                            activeOpacity={0.85}
+                        >
                             <View style={styles.heroIconCircle}>
                                 <Feather name="camera" size={32} color="#ffffff" />
                             </View>
@@ -236,6 +321,14 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                 {loading && <LoadingCard spendKind={spendKind} />}
 
             </ScrollView>
+
+            <Snackbar
+                message={snackbar?.message}
+                actionLabel={snackbar?.actionLabel}
+                onAction={snackbar?.onAction}
+                onDismiss={() => setSnackbar(null)}
+            />
+            </View>
 
             {/* Identify another bird / back to home — fixed to the bottom, like Header is fixed to the top */}
             {result && !loading && (

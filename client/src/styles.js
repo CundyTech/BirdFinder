@@ -445,21 +445,6 @@ export function createStyles(theme) {
     fontSize: 13,
     marginLeft: 8,
   },
-  referenceErrorCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: PALETTE.cardAlt,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 20,
-  },
-  referenceErrorText: {
-    flex: 1,
-    color: PALETTE.mutedText,
-    fontSize: 12,
-    marginRight: 12,
-  },
   referenceErrorRetry: {
     color: PALETTE.primary,
     fontSize: 12,
@@ -571,6 +556,76 @@ export function createStyles(theme) {
     borderWidth: 1,
     borderColor: PALETTE.primary,
   },
+  // Confirmation line under the facts once the sighting is in the log;
+  // a status, not a button, so the footer keeps the screen's one green
+  // action.
+  savedStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    marginBottom: 16,
+  },
+  savedStatusText: {
+    color: PALETTE.mutedText,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
+  // Bottom-of-content confirmation with an optional action (Undo).
+  snackbar: {
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    bottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: PALETTE.card,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: PALETTE.cardBorder,
+    paddingVertical: 6,
+    paddingLeft: 16,
+    paddingRight: 6,
+    minHeight: 48,
+  },
+  snackbarText: {
+    flex: 1,
+    color: PALETTE.textOnDark,
+    fontSize: 14,
+    paddingVertical: 8,
+  },
+  snackbarAction: {
+    minHeight: 40,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+  },
+  snackbarActionText: {
+    color: PALETTE.primary,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+
+  // Facts card notices (loading / couldn't load) for the online-only part
+  // of the card; sits on the recessed surface so it reads inside the card.
+  factsNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: PALETTE.surface,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginTop: 4,
+    marginBottom: 12,
+    gap: 8,
+  },
+  factsNoticeText: {
+    flex: 1,
+    color: PALETTE.mutedText,
+    fontSize: 12,
+  },
+
   saveButtonText: {
     color: '#ffffff',
     fontSize: 15,

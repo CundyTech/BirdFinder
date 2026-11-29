@@ -19,10 +19,9 @@
     "strongMatch": "Strong match",
     "notRightChooseAgain": "Not the right bird, choose again",
     "notRightLink": "Not right? Choose again",
-    "savedAccessibilityLabel": "Saved to sightings log",
     "saveAccessibilityLabel": "Save {{name}} to sightings log",
-    "savedAs": "Saved as {{name}}",
-    "saveAs": "Save as {{name}}"
+    "saveAs": "Save as {{name}}",
+    "inSightingsLog": "In your Sightings Log"
   },
   "swipeMatcher": {
     "title": "Which one looks right?",
@@ -36,7 +35,7 @@
   },
   "speciesFactsCard": {
     "loadingFacts": "Looking up species facts...",
-    "loadError": "Couldn't load species facts.",
+    "loadError": "Couldn't load the photo and family details. Check your connection.",
     "retryAccessibilityLabel": "Retry loading species facts",
     "family": "Family",
     "order": "Order",
