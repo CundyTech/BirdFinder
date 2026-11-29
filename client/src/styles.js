@@ -108,6 +108,20 @@ export function createStyles(theme) {
     alignItems: 'center',
     marginBottom: 4,
   },
+  // Large-text header: logo and settings align to the top of the name
+  // instead of the middle of the taller text block.
+  brandRowStacked: {
+    alignItems: 'flex-start',
+  },
+  headerBadges: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  headerBadgesStacked: {
+    flexWrap: 'wrap',
+    marginTop: 8,
+  },
   logoMark: {
     width: 40,
     height: 40,
@@ -149,7 +163,6 @@ export function createStyles(theme) {
     paddingHorizontal: 8,
     paddingVertical: 4,
     gap: 4,
-    marginRight: 8,
   },
   streakBadgeText: {
     color: PALETTE.dangerText,

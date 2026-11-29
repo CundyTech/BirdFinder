@@ -281,7 +281,7 @@ One family: Material Community Icons (`@expo/vector-icons`), using outline varia
 - **Recessed wells:** Peat, 10–12px radius, 10–12px padding, used for stats, rarity, prey and predators, and maps.
 
 ### Navigation
-- **Main header:** transparent. A 40px logo mark (green, 12px radius, which can wear an earned frame and a reward badge), title and subtitle, then the streak and Film badges and a settings icon.
+- **Main header:** transparent. A 40px logo mark (green, 12px radius, which can wear an earned frame and a reward badge), title and subtitle, then the streak and Film badges and a settings icon. With a large system font (1.2x and up) or a window under 360dp, the badges move under the subtitle so the name keeps a full line; text is never shrunk to fit.
 - **Sub-header:** a 36px round back button, a 19px/800 title and a caption subtitle.
 - There is no bottom navigation bar. Navigation goes from the home tiles into sub-screens and back.
 
