@@ -25,7 +25,7 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
           {rerollTokens > 0 && (
             <TouchableOpacity style={styles.filmModalOption} onPress={onUseReroll} activeOpacity={0.85}>
               <View style={[styles.filmModalOptionIcon, { backgroundColor: 'rgba(31, 157, 107, 0.16)' }]}>
-                <MaterialCommunityIcons name="dice-multiple-outline" size={22} color={styles.PALETTE.primary} />
+                <MaterialCommunityIcons name="dice-multiple-outline" size={22} color={styles.PALETTE.primaryText} />
               </View>
               <View style={styles.filmModalOptionText}>
                 <Text style={styles.filmModalOptionTitle}>{t('modals.outOfFilm.useReroll')}</Text>
@@ -43,7 +43,7 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
             activeOpacity={0.85}
           >
             <View style={[styles.filmModalOptionIcon, { backgroundColor: 'rgba(31, 157, 107, 0.16)' }]}>
-              <MaterialCommunityIcons name="play-circle-outline" size={22} color={styles.PALETTE.primary} />
+              <MaterialCommunityIcons name="play-circle-outline" size={22} color={styles.PALETTE.primaryText} />
             </View>
             <View style={styles.filmModalOptionText}>
               <Text style={styles.filmModalOptionTitle}>{t('modals.outOfFilm.watchAd')}</Text>
@@ -60,7 +60,7 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
             activeOpacity={0.85}
           >
             <View style={[styles.filmModalOptionIcon, { backgroundColor: 'rgba(245, 158, 11, 0.16)' }]}>
-              <MaterialCommunityIcons name="infinity" size={22} color={styles.PALETTE.accent} />
+              <MaterialCommunityIcons name="infinity" size={22} color={styles.PALETTE.accentText} />
             </View>
             <View style={styles.filmModalOptionText}>
               <Text style={styles.filmModalOptionTitle}>{t('modals.outOfFilm.unlockUnlimited')}</Text>

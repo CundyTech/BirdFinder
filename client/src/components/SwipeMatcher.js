@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, Image, Animated, PanResponder, Dimensions, TouchableOpacity } from 'react-native';
-import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { useGetSpeciesInfoQuery } from '../services/birdInfoApi';
@@ -115,7 +115,7 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
           accessibilityRole="button"
           accessibilityLabel={t('components.swipeMatcher.previousCandidate')}
         >
-          <Feather name="chevron-left" size={22} color={styles.PALETTE.mutedText} />
+          <MaterialCommunityIcons name="chevron-left" size={22} color={styles.PALETTE.mutedText} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -124,7 +124,7 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
           accessibilityRole="button"
           accessibilityLabel={t('components.swipeMatcher.matchWith', { name: candidateName })}
         >
-          <MaterialCommunityIcons name="check-bold" size={18} color="#ffffff" />
+          <MaterialCommunityIcons name="check-bold" size={18} color={styles.PALETTE.onPrimary} />
           <Text style={styles.matchButtonText}>{t('components.swipeMatcher.matchButton')}</Text>
         </TouchableOpacity>
 
@@ -134,7 +134,7 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
           accessibilityRole="button"
           accessibilityLabel={t('components.swipeMatcher.nextCandidate')}
         >
-          <Feather name="chevron-right" size={22} color={styles.PALETTE.mutedText} />
+          <MaterialCommunityIcons name="chevron-right" size={22} color={styles.PALETTE.mutedText} />
         </TouchableOpacity>
       </View>
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { SafeAreaView, ScrollView, View, Text, TouchableOpacity, Alert, DevSettings } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -10,9 +10,9 @@ import { grantMilestoneRewards } from '../store/rewardsSlice';
 import useTrophyCategories from '../hooks/useTrophyCategories';
 
 const THEME_OPTIONS = [
-  { value: 'system', icon: 'smartphone', labelKey: 'settings.appearance.system', subKey: 'settings.appearance.systemSub' },
-  { value: 'light', icon: 'sun', labelKey: 'settings.appearance.light' },
-  { value: 'dark', icon: 'moon', labelKey: 'settings.appearance.dark' },
+  { value: 'system', icon: 'cellphone', labelKey: 'settings.appearance.system', subKey: 'settings.appearance.systemSub' },
+  { value: 'light', icon: 'white-balance-sunny', labelKey: 'settings.appearance.light' },
+  { value: 'dark', icon: 'weather-night', labelKey: 'settings.appearance.dark' },
 ];
 
 export default function SettingsScreen({ onBack }) {
@@ -59,7 +59,7 @@ export default function SettingsScreen({ onBack }) {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Feather name="chevron-left" size={22} color={styles.PALETTE.textOnDark} />
+          <MaterialCommunityIcons name="chevron-left" size={22} color={styles.PALETTE.textOnDark} />
         </TouchableOpacity>
         <View style={styles.subHeaderTitleWrap}>
           <Text style={styles.subHeaderTitle}>{t('settings.title')}</Text>
@@ -85,13 +85,13 @@ export default function SettingsScreen({ onBack }) {
                 accessibilityState={{ selected }}
               >
                 <View style={styles.filmModalOptionIcon}>
-                  <Feather name={option.icon} size={20} color={selected ? styles.PALETTE.primary : styles.PALETTE.mutedText} />
+                  <MaterialCommunityIcons name={option.icon} size={20} color={selected ? styles.PALETTE.primaryText : styles.PALETTE.mutedText} />
                 </View>
                 <View style={styles.settingsRowTextWrap}>
                   <Text style={styles.settingsRowTitle}>{t(option.labelKey)}</Text>
                   {option.subKey && <Text style={styles.settingsRowSub}>{t(option.subKey)}</Text>}
                 </View>
-                {selected && <Feather name="check-circle" size={20} color={styles.PALETTE.primary} />}
+                {selected && <MaterialCommunityIcons name="check-circle-outline" size={20} color={styles.PALETTE.primaryText} />}
               </TouchableOpacity>
             );
           })}
@@ -102,7 +102,7 @@ export default function SettingsScreen({ onBack }) {
             <Text style={styles.sectionLabel}>{t('settings.debug.sectionLabel')}</Text>
             <TouchableOpacity style={styles.filmModalOption} onPress={handleUnlockAllPerks} activeOpacity={0.85}>
               <View style={[styles.filmModalOptionIcon, { backgroundColor: 'rgba(245, 158, 11, 0.16)' }]}>
-                <Feather name="star" size={20} color={styles.PALETTE.accent} />
+                <MaterialCommunityIcons name="star-outline" size={20} color={styles.PALETTE.accentText} />
               </View>
               <View style={styles.filmModalOptionText}>
                 <Text style={styles.filmModalOptionTitle}>{t('settings.debug.unlockAllPerksTitle')}</Text>
@@ -111,7 +111,7 @@ export default function SettingsScreen({ onBack }) {
             </TouchableOpacity>
             <TouchableOpacity style={styles.filmModalOption} onPress={handleWipeAllData} activeOpacity={0.85}>
               <View style={[styles.filmModalOptionIcon, { backgroundColor: 'rgba(244, 67, 54, 0.16)' }]}>
-                <Feather name="trash-2" size={20} color={styles.PALETTE.danger} />
+                <MaterialCommunityIcons name="trash-can-outline" size={20} color={styles.PALETTE.dangerText} />
               </View>
               <View style={styles.filmModalOptionText}>
                 <Text style={styles.filmModalOptionTitle}>{t('settings.debug.wipeAllDataTitle')}</Text>

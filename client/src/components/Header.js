@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useSelector } from 'react-redux';
-import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { getFrame } from '../domain/frames';
@@ -53,14 +53,14 @@ export default function Header({ onOpenSettings }) {
         </View>
         {currentStreak > 0 && (
           <View style={styles.streakBadge}>
-            <MaterialCommunityIcons name="fire" size={14} color={styles.PALETTE.danger} />
+            <MaterialCommunityIcons name="fire" size={14} color={styles.PALETTE.dangerText} />
             <Text style={styles.streakBadgeText}>{currentStreak}</Text>
           </View>
         )}
         <View style={styles.filmBadge}>
-          <MaterialCommunityIcons name="filmstrip" size={14} color={styles.PALETTE.accent} />
+          <MaterialCommunityIcons name="filmstrip" size={14} color={styles.PALETTE.accentText} />
           {unlockedForever ? (
-            <MaterialCommunityIcons name="infinity" size={14} color={styles.PALETTE.accent} />
+            <MaterialCommunityIcons name="infinity" size={14} color={styles.PALETTE.accentText} />
           ) : (
             <Text style={styles.filmBadgeText}>{filmBalance}</Text>
           )}
@@ -72,7 +72,7 @@ export default function Header({ onOpenSettings }) {
           accessibilityLabel={t('components.header.openSettings')}
           style={styles.settingsButton}
         >
-          <Feather name="settings" size={20} color={styles.PALETTE.mutedText} />
+          <MaterialCommunityIcons name="cog-outline" size={20} color={styles.PALETTE.mutedText} />
         </TouchableOpacity>
       </View>
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T00:00:00Z",
+  "generatedAt": "2026-11-29T16:26:30.887Z",
   "title": "Design System: Bird Finder UK",
   "extensions": {
     "colorMeta": {
@@ -243,6 +243,36 @@
           "#c7c9cc",
           "#edeef0"
         ]
+      },
+      "moss-green-deep": {
+        "role": "primary",
+        "displayName": "Deep Moss (button fill)",
+        "canonical": "#17805a"
+      },
+      "moss-text-light": {
+        "role": "primary",
+        "displayName": "Moss text (light)",
+        "canonical": "#136b4c"
+      },
+      "moss-text-dark": {
+        "role": "primary",
+        "displayName": "Moss text (dark)",
+        "canonical": "#2fb37d"
+      },
+      "gorse-text-light": {
+        "role": "secondary",
+        "displayName": "Gorse text (light)",
+        "canonical": "#8a5200"
+      },
+      "alert-text-light": {
+        "role": "tertiary",
+        "displayName": "Alert text (light)",
+        "canonical": "#b71c1c"
+      },
+      "alert-text-dark": {
+        "role": "tertiary",
+        "displayName": "Alert text (dark)",
+        "canonical": "#ff6659"
       }
     },
     "typographyMeta": {
@@ -302,7 +332,7 @@
       "refersTo": "button-primary",
       "description": "The one solid green action per screen: Take a Photo, Save sighting.",
       "html": "<button class=\"ds-btn-primary\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/></svg>Take a Photo</button>",
-      "css": ".ds-btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: #1f9d6b; color: #ffffff; font: 700 16px Roboto, system-ui, sans-serif; padding: 14px 20px; border: none; border-radius: 12px; cursor: pointer; transition: opacity 0.15s; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:active { opacity: 0.7; } .ds-btn-primary:focus-visible { outline: 2px solid #e6eef8; outline-offset: 2px; }"
+      "css": ".ds-btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: #17805a; color: #ffffff; font: 700 16px Roboto, system-ui, sans-serif; padding: 14px 20px; border: none; border-radius: 12px; cursor: pointer; transition: opacity 0.15s; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:active { opacity: 0.7; } .ds-btn-primary:focus-visible { outline: 2px solid #e6eef8; outline-offset: 2px; }"
     },
     {
       "name": "Secondary Button",
@@ -318,7 +348,7 @@
       "refersTo": "tile",
       "description": "Home-screen entry into a collection screen, with a tinted icon well and a count badge.",
       "html": "<button class=\"ds-tile\"><span class=\"ds-tile-left\"><span class=\"ds-tile-icon\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1f9d6b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\"/></svg></span><span><span class=\"ds-tile-title\">My Sightings Log</span><span class=\"ds-tile-sub\">Your recorded sightings</span></span></span><span class=\"ds-tile-count\">12 / 60</span></button>",
-      "css": ".ds-tile { display: flex; align-items: center; justify-content: space-between; width: 100%; background: #1b2430; border: 1px solid #232c38; border-radius: 12px; padding: 16px; cursor: pointer; text-align: left; transition: border-color 0.15s; } .ds-tile:hover { border-color: #1f9d6b; } .ds-tile:focus-visible { outline: 2px solid #1f9d6b; outline-offset: 2px; } .ds-tile-left { display: flex; align-items: center; } .ds-tile-icon { width: 54px; height: 54px; border-radius: 14px; background: rgba(31,157,107,0.16); display: flex; align-items: center; justify-content: center; margin-right: 12px; } .ds-tile-title { display: block; color: #e6eef8; font: 700 16px Roboto, system-ui, sans-serif; } .ds-tile-sub { display: block; color: #9aa6b2; font: 400 13px Roboto, system-ui, sans-serif; margin-top: 2px; } .ds-tile-count { background: #0f1720; color: #1f9d6b; font: 700 12px Roboto, system-ui, sans-serif; border-radius: 8px; padding: 4px 8px; }"
+      "css": ".ds-tile { display: flex; align-items: center; justify-content: space-between; width: 100%; background: #1b2430; border: 1px solid #232c38; border-radius: 12px; padding: 16px; cursor: pointer; text-align: left; transition: border-color 0.15s; } .ds-tile:hover { border-color: #1f9d6b; } .ds-tile:focus-visible { outline: 2px solid #1f9d6b; outline-offset: 2px; } .ds-tile-left { display: flex; align-items: center; } .ds-tile-icon { width: 54px; height: 54px; border-radius: 14px; background: rgba(31,157,107,0.16); display: flex; align-items: center; justify-content: center; margin-right: 12px; } .ds-tile-title { display: block; color: #e6eef8; font: 700 16px Roboto, system-ui, sans-serif; } .ds-tile-sub { display: block; color: #9aa6b2; font: 400 13px Roboto, system-ui, sans-serif; margin-top: 2px; } .ds-tile-count { background: #0f1720; color: #2fb37d; font: 700 12px Roboto, system-ui, sans-serif; border-radius: 8px; padding: 4px 8px; }"
     },
     {
       "name": "Film Badge",
@@ -356,7 +386,7 @@
       "refersTo": "badge-confidence",
       "description": "Result confidence pill: green when confident, amber below 90%.",
       "html": "<span class=\"ds-conf\">96% match</span> <span class=\"ds-conf ds-conf-low\">72% match</span>",
-      "css": ".ds-conf { display: inline-block; background: #1f9d6b; color: #ffffff; font: 700 14px Roboto, system-ui, sans-serif; border-radius: 20px; padding: 6px 12px; } .ds-conf-low { background: #f59e0b; color: #0e1116; }"
+      "css": ".ds-conf { display: inline-block; background: #17805a; color: #ffffff; font: 700 14px Roboto, system-ui, sans-serif; border-radius: 20px; padding: 6px 12px; } .ds-conf-low { background: #f59e0b; color: #0e1116; }"
     }
   ],
   "narrative": {
@@ -383,7 +413,7 @@
       },
       {
         "name": "The Brand Is Constant Rule",
-        "body": "Only the neutrals change between themes. The three brand colours keep the same values in light and dark (BRAND in client/src/styles.js).",
+        "body": "The three brand colours keep the same values in light and dark for fills, tints, borders, pips and graphics (BRAND in client/src/styles.js). Text is the exception: it uses the brand text colours, which are tuned per theme so they stay readable.",
         "section": "colors"
       },
       {
@@ -405,6 +435,11 @@
         "name": "The Stamp Rule",
         "body": "A change of state shows as a change of border colour: green when caught or selected, amber when unlocked. Don't add a glow, extra lift or a badge on top.",
         "section": "elevation"
+      },
+      {
+        "name": "The Text Passes Rule",
+        "body": "No text uses a raw brand colour. Green, amber and red text, and the icons that sit beside it, come from primaryText, accentText and dangerText; solid green buttons use primaryFill with onPrimary text.",
+        "section": "colors"
       }
     ],
     "dos": [
@@ -413,7 +448,7 @@
       "Do use one solid Moss Green action per screen. Make other emphasis a tint or a border.",
       "Do keep amber for rarity, rewards, Film and caution.",
       "Do raise cards with a 1px hairline and a tonal step, and show caught or unlocked state with a border colour change.",
-      "Do use white (#ffffff) text on Moss Green and Night Slate text on Gorse Amber.",
+      "Do use white (#ffffff) text on Deep Moss buttons and Night Slate text on Gorse Amber fills.",
       "Do keep heading weight at 700–800 and use uppercase spaced labels only for small field names (11–13px).",
       "Do give every touch target at least 48×48dp, padding the hit area with hitSlop where the visible control is smaller.",
       "Do let the bird photo be the brightest, most saturated thing on screen."

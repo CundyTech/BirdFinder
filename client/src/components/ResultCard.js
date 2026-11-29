@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import SpeciesFactsCard from './SpeciesFactsCard';
@@ -132,7 +132,7 @@ export default function ResultCard({ uri, result, savedSpeciesId, onSave, onUnsa
 
       {saved ? (
         <View style={styles.savedStatusRow} accessible accessibilityLabel={t('components.resultCard.inSightingsLog')}>
-          <Feather name="check-circle" size={18} color={styles.PALETTE.primary} />
+          <MaterialCommunityIcons name="check-circle-outline" size={18} color={styles.PALETTE.primaryText} />
           <Text style={styles.savedStatusText}>{t('components.resultCard.inSightingsLog')}</Text>
         </View>
       ) : (
@@ -142,7 +142,7 @@ export default function ResultCard({ uri, result, savedSpeciesId, onSave, onUnsa
           accessibilityRole="button"
           accessibilityLabel={t('components.resultCard.saveAccessibilityLabel', { name: selectedName })}
         >
-          <Feather name="bookmark" size={18} color={styles.PALETTE.primary} />
+          <MaterialCommunityIcons name="bookmark-outline" size={18} color={styles.PALETTE.primaryText} />
           <Text style={[styles.saveButtonText, styles.saveButtonTextSaved]}>
             {t('components.resultCard.saveAs', { name: selectedName })}
           </Text>

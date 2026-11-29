@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, View, Text, TouchableOpacity } from 'react-native';
-import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
@@ -48,7 +48,7 @@ export default function FramePickerModal({ visible, onClose }) {
                   <Text style={styles.filmModalOptionTitle}>{frame.label}</Text>
                   <Text style={styles.filmModalOptionSub}>{frame.description}</Text>
                 </View>
-                {selected && <Feather name="check-circle" size={18} color={styles.PALETTE.primary} />}
+                {selected && <MaterialCommunityIcons name="check-circle-outline" size={18} color={styles.PALETTE.primaryText} />}
               </TouchableOpacity>
             );
           })}

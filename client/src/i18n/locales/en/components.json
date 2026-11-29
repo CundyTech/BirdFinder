@@ -60,13 +60,6 @@
     "breeds": "Breeds",
     "winters": "Winters"
   },
-  "placeholderCard": {
-    "title": "Ready to Identify Birds?",
-    "subtitle": "Take a photo and our model will identify the species. Works best with clear photos."
-  },
-  "actionPanel": {
-    "takePhoto": "Take Photo"
-  },
   "rarityMeter": {
     "ukRarity": "UK rarity"
   },

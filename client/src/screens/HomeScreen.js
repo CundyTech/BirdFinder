@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SafeAreaView, ScrollView, View, Text, TouchableOpacity, Alert, Linking, BackHandler } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
@@ -265,7 +265,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                             activeOpacity={0.85}
                         >
                             <View style={styles.heroIconCircle}>
-                                <Feather name="camera" size={32} color="#ffffff" />
+                                <MaterialCommunityIcons name="camera-outline" size={32} color={styles.PALETTE.onPrimary} />
                             </View>
                             <Text style={styles.heroTitle}>{t('home.heroTitle')}</Text>
                             <Text style={styles.heroSubtitle}>{t('home.heroSubtitle')}</Text>
@@ -278,7 +278,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
 
                         <TouchableOpacity style={styles.tile} onPress={onOpenTrophies} activeOpacity={0.8}>
                             <View style={styles.tileLeft}>
-                                <View style={styles.tileIcon}><MaterialCommunityIcons name="trophy" size={22} color={styles.PALETTE.primary} /></View>
+                                <View style={styles.tileIcon}><MaterialCommunityIcons name="trophy" size={22} color={styles.PALETTE.primaryText} /></View>
                                 <View>
                                     <Text style={styles.tileText}>{t('home.trophyCabinetTileTitle')}</Text>
                                     <Text style={styles.tileSub}>{t('home.trophyCabinetTileSub')}</Text>
@@ -291,7 +291,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
 
                         <TouchableOpacity style={styles.tile} onPress={onOpenLifeList} activeOpacity={0.8}>
                             <View style={styles.tileLeft}>
-                                <View style={styles.tileIcon}><Feather name="book-open" size={22} color={styles.PALETTE.primary} /></View>
+                                <View style={styles.tileIcon}><MaterialCommunityIcons name="book-open-variant" size={22} color={styles.PALETTE.primaryText} /></View>
                                 <View>
                                     <Text style={styles.tileText}>{t('home.lifeListTileTitle')}</Text>
                                     <Text style={styles.tileSub}>{t('home.lifeListTileSub')}</Text>

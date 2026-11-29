@@ -1,12 +1,26 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
+import useAppStyles from '../hooks/useAppStyles';
+import useResolvedTheme from '../hooks/useResolvedTheme';
 import Svg, { Defs, Pattern, Rect, Path, Circle, Ellipse, Line, G } from 'react-native-svg';
 
 const TILE = 200;
-const STROKE = 'rgba(230, 238, 248, 0.06)';
+// Doodles are drawn in the theme's text colour at very low opacity, so
+// they read as faint pencil on both light and dark pages. Dark ink on a
+// light page reads stronger than light ink on a dark one, so light mode
+// uses less.
+const STROKE_OPACITY = { light: 0.05, dark: 0.07 };
+
+function withOpacity(hex, alpha) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
 const STROKE_WIDTH = 1.3;
 
 export default function BirdPatternBackground() {
+  const styles = useAppStyles();
+  const theme = useResolvedTheme();
+  const STROKE = withOpacity(styles.PALETTE.textOnDark, STROKE_OPACITY[theme === 'light' ? 'light' : 'dark']);
   return (
     <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
       <Defs>

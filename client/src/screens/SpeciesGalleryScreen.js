@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { SafeAreaView, ScrollView, View, Text, TouchableOpacity, Image, Alert } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { formatSpeciesName } from '../domain/species';
@@ -49,7 +49,7 @@ export default function SpeciesGalleryScreen({ speciesId, onBack }) {
           accessibilityRole="button"
           accessibilityLabel={t('speciesGallery.backToSightingsLog')}
         >
-          <Feather name="chevron-left" size={22} color={styles.PALETTE.textOnDark} />
+          <MaterialCommunityIcons name="chevron-left" size={22} color={styles.PALETTE.textOnDark} />
         </TouchableOpacity>
         <View style={styles.subHeaderTitleWrap}>
           <Text style={styles.subHeaderTitle}>{speciesName}</Text>
@@ -89,7 +89,7 @@ export default function SpeciesGalleryScreen({ speciesId, onBack }) {
                   accessibilityRole="button"
                   accessibilityLabel={t('speciesGallery.deletePhotoOf', { speciesName })}
                 >
-                  <Feather name="trash-2" size={14} color="#ffffff" />
+                  <MaterialCommunityIcons name="trash-can-outline" size={14} color="#ffffff" />
                 </TouchableOpacity>
               </View>
             ))}

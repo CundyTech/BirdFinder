@@ -3,6 +3,7 @@ name: Bird Finder UK
 description: A pocket field journal for casual UK birders. Photograph a bird, find out what it is, and add it to your collection.
 colors:
   moss-green: "#1f9d6b"
+  moss-green-deep: "#17805a"
   gorse-amber: "#f59e0b"
   alert-red: "#f44336"
   night-slate: "#0e1116"
@@ -18,6 +19,11 @@ colors:
   mist-hairline: "#dfe4ea"
   stone-grey: "#5b6672"
   ink: "#12161c"
+  moss-text-light: "#136b4c"
+  moss-text-dark: "#2fb37d"
+  gorse-text-light: "#8a5200"
+  alert-text-light: "#b71c1c"
+  alert-text-dark: "#ff6659"
 typography:
   headline:
     fontFamily: "Roboto, system-ui, sans-serif"
@@ -72,7 +78,7 @@ spacing:
   2xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.moss-green}"
+    backgroundColor: "{colors.moss-green-deep}"
     textColor: "{colors.paper}"
     typography: "{typography.title}"
     rounded: "{rounded.md}"
@@ -84,7 +90,7 @@ components:
     rounded: "{rounded.lg}"
     padding: "14px 20px"
   button-pill-match:
-    backgroundColor: "{colors.moss-green}"
+    backgroundColor: "{colors.moss-green-deep}"
     textColor: "{colors.paper}"
     rounded: "{rounded.pill}"
     padding: "14px 22px"
@@ -115,7 +121,7 @@ components:
     rounded: "{rounded.md}"
     padding: "4px 8px"
   badge-confidence:
-    backgroundColor: "{colors.moss-green}"
+    backgroundColor: "{colors.moss-green-deep}"
     textColor: "{colors.paper}"
     rounded: "{rounded.2xl}"
     padding: "6px 12px"
@@ -156,6 +162,13 @@ Cool slate neutrals sit under one living green and one warm amber. Red is reserv
 ### Secondary
 - **Gorse Amber** (#f59e0b): The colour for earned and noticeable things: the Film badge, rarity pips, trophy progress, unlocked-trophy borders, the "Did you know?" fun fact, and the low-confidence result badge. On low-opacity backgrounds it's used at 12 to 18%.
 
+### Brand text and fills
+The brand colours are too light to use as text on every surface, so text, text-adjacent icons and solid buttons use these instead (`BRAND_TEXT`, `PRIMARY_FILL` in `client/src/styles.js`). Each passes WCAG AA (4.5:1) on its theme's backgrounds and on the brand tints.
+- **Deep Moss** (#17805a): the fill for every solid green button and the confidence badge, in both themes. White text on it is 4.9:1.
+- **Moss text**: #136b4c in light, #2fb37d in dark. Links, counts, the save status and other green text.
+- **Gorse text**: #8a5200 in light, #f59e0b in dark. The Film badge, "Did you know?" and other amber text.
+- **Alert text**: #b71c1c in light, #ff6659 in dark. The streak count and error titles.
+
 ### Tertiary
 - **Alert Red** (#f44336): Errors (the error card title and the failed-health banner) and the streak flame badge, on a 12 to 14% tint.
 
@@ -181,7 +194,9 @@ Cool slate neutrals sit under one living green and one warm amber. Red is reserv
 
 **The Amber Means Earned Rule.** Amber is for rarity, rewards, Film and caution. It is never used for a plain action button, so its warmth keeps that meaning.
 
-**The Brand Is Constant Rule.** Only the neutrals change between themes. The three brand colours keep the same values in light and dark (`BRAND` in `client/src/styles.js`).
+**The Brand Is Constant Rule.** The three brand colours keep the same values in light and dark for fills, tints, borders, pips and graphics (`BRAND` in `client/src/styles.js`). Text is the exception: it uses the brand text colours, which are tuned per theme so they stay readable.
+
+**The Text Passes Rule.** No text uses a raw brand colour. Green, amber and red text, and the icons that sit beside it, come from `primaryText`, `accentText` and `dangerText`; solid green buttons use `primaryFill` with `onPrimary` text.
 
 ## Typography
 
@@ -237,13 +252,16 @@ Circles are used for icon wells (hero 72px, trophy 48px), round icon buttons (ba
 ### Buttons
 Big, solid and easy to hit with a thumb.
 - **Shape:** gently rounded (12px for the hero and main action buttons, 14px for result and save buttons).
-- **Primary:** Moss Green background, white weight-700 text, 14–16px vertical padding. Usually full width.
+- **Primary:** Deep Moss background (#17805a), white weight-700 text, 14–16px vertical padding. Usually full width.
 - **Secondary:** Slate Card Raised background with primary text, the same shape as primary. It sits next to the primary button in the result footer.
 - **Saved state:** the save button turns into a raised slate card with a green 1px border and green text.
 - **Match pill:** a fully rounded pill, green, with an icon and text, used in the swipe matcher.
 - **Text links:** green, weight 600–700, 12–13px, used for "Retry" and "Swipe again". Underlined only on the swipe-again link.
 - **Round icon buttons:** circular, Slate Card Raised, optional hairline border (back 36px, swipe arrows 44px, lightbox close 40px on 12% white).
 - **Pressed:** handled by React Native's default `TouchableOpacity` fade. There's no custom pressed or focus style.
+
+### Icons
+One family: Material Community Icons (`@expo/vector-icons`), using outline variants where one exists so line weights match. Icons beside text take that text's colour token.
 
 ### Chips
 - **Species chip:** a pill on Peat with muted 12px text and a small icon. **Caught:** a 16% green tint, primary text at weight 600.
@@ -287,7 +305,7 @@ Five earned SVG photo frames (floral, wood, polaroid, calendar, baroque) that wr
 - **Do** use one solid Moss Green action per screen. Make other emphasis a tint or a border.
 - **Do** keep amber for rarity, rewards, Film and caution.
 - **Do** raise cards with a 1px hairline and a tonal step, and show caught or unlocked state with a border colour change.
-- **Do** use white (#ffffff) text on Moss Green and Night Slate text on Gorse Amber.
+- **Do** use white (#ffffff) text on Deep Moss buttons and Night Slate text on Gorse Amber fills.
 - **Do** keep heading weight at 700–800 and use uppercase spaced labels only for small field names (11–13px).
 - **Do** give every touch target at least 48×48dp, padding the hit area with `hitSlop` where the visible control is smaller.
 - **Do** let the bird photo be the brightest, most saturated thing on screen.

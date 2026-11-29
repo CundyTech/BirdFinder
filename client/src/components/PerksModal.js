@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, View, Text, TouchableOpacity, ScrollView } from 'react-native';
-import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
@@ -67,7 +67,7 @@ export default function PerksModal({ visible, onClose }) {
                   <MaterialCommunityIcons
                     name="image-frame"
                     size={22}
-                    color={framesOwnedCount > 0 ? styles.PALETTE.accent : styles.PALETTE.mutedText}
+                    color={framesOwnedCount > 0 ? styles.PALETTE.accentText : styles.PALETTE.mutedText}
                   />
                 </View>
                 <View style={styles.filmModalOptionText}>
@@ -76,7 +76,7 @@ export default function PerksModal({ visible, onClose }) {
                     {t('modals.perks.framesSub', { owned: framesOwnedCount, total: FRAMES.length })}
                   </Text>
                 </View>
-                <Feather name="chevron-right" size={18} color={styles.PALETTE.mutedText} />
+                <MaterialCommunityIcons name="chevron-right" size={18} color={styles.PALETTE.mutedText} />
               </TouchableOpacity>
 
               {otherPerks.map((trophy) => {

@@ -12,10 +12,28 @@ export const BRAND = {
   danger: '#f44336', // reserved strictly for real errors
 };
 
+// The brand colours above are for fills, tints, borders and graphics. As
+// text they don't reach WCAG AA (4.5:1) on every surface, so text and
+// solid buttons use these instead. primaryFill is a deeper Moss Green that
+// carries white text in both themes; the *Text colours are tuned per theme
+// to pass on that theme's backgrounds and on the brand tints.
+const BRAND_TEXT = {
+  light: { primaryText: '#136b4c', accentText: '#8a5200', dangerText: '#b71c1c' },
+  dark: { primaryText: '#2fb37d', accentText: '#f59e0b', dangerText: '#ff6659' },
+};
+const PRIMARY_FILL = '#17805a';
+const ON_PRIMARY = '#ffffff';
+
 function buildPalette(theme) {
+  const brandText = {
+    ...BRAND_TEXT[theme === 'light' ? 'light' : 'dark'],
+    primaryFill: PRIMARY_FILL,
+    onPrimary: ON_PRIMARY,
+  };
   if (theme === 'light') {
     return {
       ...BRAND,
+      ...brandText,
       bg: '#f4f6f9',
       surface: '#eef1f5',
       card: '#ffffff',
@@ -30,6 +48,7 @@ function buildPalette(theme) {
   // Field-guide dark theme (the app's original, and still the default).
   return {
     ...BRAND,
+    ...brandText,
     bg: 'rgb(14, 17, 22)', // very dark slate
     surface: '#0f1720',
     card: '#131722', // slightly lighter card
@@ -117,7 +136,7 @@ export function createStyles(theme) {
     marginRight: 8,
   },
   streakBadgeText: {
-    color: PALETTE.danger,
+    color: PALETTE.dangerText,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -146,7 +165,7 @@ export function createStyles(theme) {
     gap: 4,
   },
   filmBadgeText: {
-    color: PALETTE.accent,
+    color: PALETTE.accentText,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -186,7 +205,7 @@ export function createStyles(theme) {
     alignItems: 'center',
   },
   healthBannerErrorText: {
-    color: PALETTE.danger,
+    color: PALETTE.dangerText,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -220,7 +239,7 @@ export function createStyles(theme) {
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -239,14 +258,14 @@ export function createStyles(theme) {
     marginBottom: 20,
   },
   heroButton: {
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     paddingVertical: 14,
     borderRadius: 12,
     width: '100%',
     alignItems: 'center',
   },
   heroButtonText: {
-    color: '#ffffff',
+    color: PALETTE.onPrimary,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -267,53 +286,7 @@ export function createStyles(theme) {
     marginTop: 28,
     paddingVertical: 18,
   },
-
-  placeholderContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 40,
-  },
-  placeholderCard: {
-    backgroundColor: PALETTE.card,
-    borderRadius: 12,
-    padding: 18,
-    alignItems: 'flex-start',
-    marginBottom: 14,
-  },
-  placeholderIcon: {
-    fontSize: 72,
-    marginBottom: 18,
-    opacity: 0.85,
-  },
-  placeholderTitle: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#ffffff',
-    textAlign: 'center',
-    marginBottom: 12,
-  },
-  placeholderText: {
-    fontSize: 15,
-    color: '#b9c6dc',
-    textAlign: 'center',
-    lineHeight: 24,
-    marginBottom: 22,
-  },
-  placeholderHint: {
-    backgroundColor: '#2a2a2a',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 25,
-    borderWidth: 1,
-    borderColor: '#444',
-  },
-  placeholderHintText: {
-    color: '#ffffff',
-    fontSize: 14,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
+
   errorCard: {
     backgroundColor: PALETTE.card,
     borderRadius: 12,
@@ -324,7 +297,7 @@ export function createStyles(theme) {
     borderColor: PALETTE.cardBorder,
   },
   errorTitle: {
-    color: PALETTE.danger,
+    color: PALETTE.dangerText,
     fontSize: 16,
     fontWeight: '700',
     marginBottom: 6,
@@ -418,13 +391,13 @@ export function createStyles(theme) {
     marginBottom: 12,
   },
   confidenceBadge: {
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
   },
   confidenceText: {
-    color: '#ffffff',
+    color: PALETTE.onPrimary,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -446,7 +419,7 @@ export function createStyles(theme) {
     marginLeft: 8,
   },
   referenceErrorRetry: {
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -473,7 +446,7 @@ export function createStyles(theme) {
     fontWeight: '700',
   },
   referenceStatStatus: {
-    color: PALETTE.accent,
+    color: PALETTE.accentText,
   },
   birdClass: {
     fontSize: 14,
@@ -521,14 +494,14 @@ export function createStyles(theme) {
   },
   resultActionButton: {
     flex: 1,
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     borderRadius: 14,
     paddingVertical: 14,
     alignItems: 'center',
     marginRight: 8,
   },
   resultActionText: {
-    color: PALETTE.card,
+    color: PALETTE.onPrimary,
     fontWeight: '700',
   },
   resultActionButtonSecondary: {
@@ -546,7 +519,7 @@ export function createStyles(theme) {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     borderRadius: 14,
     paddingVertical: 15,
     marginBottom: 16,
@@ -602,7 +575,7 @@ export function createStyles(theme) {
     justifyContent: 'center',
   },
   snackbarActionText: {
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -627,13 +600,13 @@ export function createStyles(theme) {
   },
 
   saveButtonText: {
-    color: '#ffffff',
+    color: PALETTE.onPrimary,
     fontSize: 15,
     fontWeight: '700',
     marginLeft: 8,
   },
   saveButtonTextSaved: {
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
   },
 
   // Tinder-style candidate matcher (low-confidence result)
@@ -714,14 +687,14 @@ export function createStyles(theme) {
   matchButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     borderRadius: 30,
     paddingVertical: 14,
     paddingHorizontal: 22,
     gap: 8,
   },
   matchButtonText: {
-    color: '#ffffff',
+    color: PALETTE.onPrimary,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -742,7 +715,7 @@ export function createStyles(theme) {
     backgroundColor: PALETTE.primary,
   },
   swipeAgainLink: {
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
     fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
@@ -791,36 +764,7 @@ export function createStyles(theme) {
     lineHeight: 20,
     textAlign: 'center',
   },
-
-  actionPanel: {
-    position: 'absolute',
-    bottom: 18,
-    left: 20,
-    right: 20,
-    backgroundColor: 'transparent',
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    alignItems: 'center',
-  },
-  mainActionButton: {
-    backgroundColor: PALETTE.primary,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    alignItems: 'center',
-    width: '100%'
-  },
-  mainActionText: {
-    color: PALETTE.card,
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  mainActionSubtext: {
-    color: PALETTE.card,
-    fontSize: 13,
-    marginTop: 4,
-    opacity: 0.95,
-  },
+
 
   // Home-screen menu tile (Trophy Cabinet, My Sightings Log)
   tile: {
@@ -851,7 +795,7 @@ export function createStyles(theme) {
     paddingVertical: 4,
   },
   tileCountBadgeText: {
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1001,7 +945,7 @@ export function createStyles(theme) {
   trophyCategoryProgress: {
     fontSize: 13,
     fontWeight: '700',
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
   },
   trophyCategoryDescription: {
     fontSize: 12,
@@ -1195,7 +1139,7 @@ export function createStyles(theme) {
     marginBottom: 16,
   },
   funFactLabel: {
-    color: PALETTE.accent,
+    color: PALETTE.accentText,
     fontSize: 11,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -1223,7 +1167,7 @@ export function createStyles(theme) {
     marginBottom: 4,
   },
   deepDiveLabel: {
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
     fontSize: 11,
     fontWeight: '700',
     textTransform: 'uppercase',

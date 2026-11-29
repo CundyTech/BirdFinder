@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, TouchableOpacity, View, Image, useWindowDimensions } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
@@ -60,7 +60,7 @@ export default function ImageLightbox({ uri, label, onClose }) {
           accessibilityLabel={t('components.imageLightbox.closeImageViewer')}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
         >
-          <Feather name="x" size={24} color="#ffffff" />
+          <MaterialCommunityIcons name="close" size={24} color="#ffffff" />
         </TouchableOpacity>
         {uri && equippedFrame && (
           <View style={[styles.framedPhotoBox, framedBox]}>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
-import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { rewardDisplay } from '../domain/rewardDisplay';
@@ -20,10 +20,10 @@ function SpeciesTrophyBody({ trophy, onOpenSpecies }) {
             activeOpacity={caught ? 0.7 : 1}
             disabled={!caught}
           >
-            <Feather
-              name={caught ? 'check-circle' : 'lock'}
+            <MaterialCommunityIcons
+              name={caught ? 'check-circle-outline' : 'lock-outline'}
               size={12}
-              color={caught ? styles.PALETTE.primary : styles.PALETTE.mutedText}
+              color={caught ? styles.PALETTE.primaryText : styles.PALETTE.mutedText}
             />
             <Text style={[styles.trophySpeciesChipText, caught && styles.trophySpeciesChipTextCaught]}>
               {s.name}
@@ -91,7 +91,7 @@ export default function TrophyCard({ trophy, expanded, onToggleExpand, onOpenSpe
             <MaterialCommunityIcons
               name={unlocked ? 'trophy' : 'trophy-outline'}
               size={24}
-              color={unlocked ? styles.PALETTE.accent : styles.PALETTE.mutedText}
+              color={unlocked ? styles.PALETTE.accentText : styles.PALETTE.mutedText}
             />
           </View>
           {reward && (
@@ -104,7 +104,7 @@ export default function TrophyCard({ trophy, expanded, onToggleExpand, onOpenSpe
           <Text style={styles.trophyLabel}>{label}</Text>
           <Text style={styles.trophyProgressText}>{progressText}</Text>
         </View>
-        <Feather
+        <MaterialCommunityIcons
           name={expanded ? 'chevron-up' : 'chevron-down'}
           size={20}
           color={styles.PALETTE.mutedText}

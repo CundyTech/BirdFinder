@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { SafeAreaView, ScrollView, View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import useTrophyCategories from '../hooks/useTrophyCategories';
@@ -24,7 +24,7 @@ export default function TrophyCabinetScreen({ onBack, onOpenSpecies }) {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Feather name="chevron-left" size={22} color={styles.PALETTE.textOnDark} />
+          <MaterialCommunityIcons name="chevron-left" size={22} color={styles.PALETTE.textOnDark} />
         </TouchableOpacity>
         <View style={styles.subHeaderTitleWrap}>
           <Text style={styles.subHeaderTitle}>{t('trophyCabinet.title')}</Text>

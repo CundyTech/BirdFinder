@@ -15,7 +15,7 @@ import useTrophyCategories from '../hooks/useTrophyCategories';
 // tests were moved from).
 jest.mock('../hooks/useTrophyCategories');
 
-jest.mock('@expo/vector-icons', () => ({ Feather: 'Feather' }));
+jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: 'MaterialCommunityIcons' }));
 
 const MILESTONES = [
   { key: 'First Reroll', label: 'First Reroll', description: 'Save 10 sightings to earn a free reroll token.', reward: { type: 'reroll', amount: 1 } },

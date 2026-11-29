@@ -10,10 +10,10 @@ import useAppStyles from '../hooks/useAppStyles';
 // is stated, rather than leaving it to the header's Film count quietly
 // changing after the fact.
 const COST_BY_KIND = {
-  film: { icon: 'filmstrip', color: 'accent', bg: 'rgba(245, 158, 11, 0.14)', textKey: 'components.loadingCard.usingFilm' },
+  film: { icon: 'filmstrip', color: 'accentText', bg: 'rgba(245, 158, 11, 0.14)', textKey: 'components.loadingCard.usingFilm' },
   reroll: {
     icon: 'dice-multiple-outline',
-    color: 'accent',
+    color: 'accentText',
     bg: 'rgba(245, 158, 11, 0.14)',
     textKey: 'components.loadingCard.usingReroll',
   },

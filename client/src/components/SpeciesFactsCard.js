@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
-import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
@@ -72,7 +72,7 @@ export default function SpeciesFactsCard({ speciesId, speciesName }) {
 
       {isError && !info && (
         <View style={styles.factsNotice}>
-          <Feather name="wifi-off" size={14} color={styles.PALETTE.mutedText} />
+          <MaterialCommunityIcons name="wifi-off" size={14} color={styles.PALETTE.mutedText} />
           <Text style={styles.factsNoticeText}>{t('components.speciesFactsCard.loadError')}</Text>
           <TouchableOpacity
             onPress={() => refetch()}
@@ -139,7 +139,7 @@ export default function SpeciesFactsCard({ speciesId, speciesName }) {
       {deepDiveLoreUnlocked && deepDive && (
         <View style={styles.deepDiveBox}>
           <View style={styles.deepDiveLabelRow}>
-            <MaterialCommunityIcons name="book-open-page-variant" size={13} color={styles.PALETTE.primary} />
+            <MaterialCommunityIcons name="book-open-page-variant" size={13} color={styles.PALETTE.primaryText} />
             <Text style={styles.deepDiveLabel}>{t('components.speciesFactsCard.deepDive')}</Text>
           </View>
           <Text style={styles.deepDiveText}>{deepDive}</Text>
