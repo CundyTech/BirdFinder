@@ -1,6 +1,4 @@
-import { StyleSheet, Dimensions } from 'react-native';
-
-const { width } = Dimensions.get('window');
+import { StyleSheet } from 'react-native';
 
 // Brand colors stay the same in both themes — only the neutral surfaces and
 // text below flip. Exported on its own for the rare non-component context
@@ -22,6 +20,11 @@ const BRAND_TEXT = {
   dark: { primaryText: '#2fb37d', accentText: '#f59e0b', dangerText: '#ff6659' },
 };
 const PRIMARY_FILL = '#17805a';
+
+// Widest the app's content column and dialogs get. The app is designed for
+// phones held upright; wider windows centre the content at this width.
+const APP_MAX_WIDTH = 560;
+const MODAL_MAX_WIDTH = 440;
 const ON_PRIMARY = '#ffffff';
 
 function buildPalette(theme) {
@@ -67,6 +70,19 @@ export function createStyles(theme) {
   const PALETTE = buildPalette(theme);
 
   return StyleSheet.create({
+  // Root frame and column (App.js). The column caps every screen at phone
+  // width so tablets and unfolded foldables get a centred layout rather
+  // than stretched cards; on a phone it is simply full width.
+  appFrame: {
+    flex: 1,
+    backgroundColor: PALETTE.bg,
+    alignItems: 'center',
+  },
+  appColumn: {
+    flex: 1,
+    width: '100%',
+    maxWidth: APP_MAX_WIDTH,
+  },
   container: {
     flex: 1,
     backgroundColor: PALETTE.bg,
@@ -223,12 +239,6 @@ export function createStyles(theme) {
     borderWidth: 1,
     borderColor: PALETTE.cardBorder,
   },
-  image: {
-    width: width - 96,
-    height: width - 240,
-    borderRadius: 8,
-    resizeMode: 'cover',
-  },
 
   // Home screen hero CTA — the one thing this app does
   heroCard: {
@@ -292,7 +302,7 @@ export function createStyles(theme) {
     marginTop: 28,
     paddingVertical: 18,
   },
-
+
   errorCard: {
     backgroundColor: PALETTE.card,
     borderRadius: 12,
@@ -1358,6 +1368,7 @@ export function createStyles(theme) {
   },
   filmModalCard: {
     width: '100%',
+    maxWidth: MODAL_MAX_WIDTH,
     backgroundColor: PALETTE.card,
     borderRadius: 20,
     borderWidth: 1,

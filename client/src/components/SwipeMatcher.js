@@ -1,13 +1,14 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, Image, Animated, PanResponder, Dimensions, TouchableOpacity } from 'react-native';
+import { View, Text, Image, Animated, PanResponder, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { useGetSpeciesInfoQuery } from '../services/birdInfoApi';
 import { formatSpeciesName } from '../domain/species';
 
-const SCREEN_WIDTH = Dimensions.get('window').width;
-const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.25;
+// Swipe distances scale with the current window width, which changes in
+// split-screen and on foldables even with the app locked to portrait.
+const SWIPE_THRESHOLD_FRACTION = 0.25;
 const MAX_ROTATION_DEG = 10;
 const FLING_DURATION_MS = 220;
 
@@ -38,16 +39,21 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
   const styles = useAppStyles();
   const [index, setIndex] = useState(0);
   const pan = useRef(new Animated.ValueXY()).current;
+  const { width } = useWindowDimensions();
+  // The pan responder below is created once, so its handlers read the
+  // width through a ref rather than the value from the first render.
+  const widthRef = useRef(width);
+  widthRef.current = width;
 
   const rotate = pan.x.interpolate({
-    inputRange: [-SCREEN_WIDTH / 2, 0, SCREEN_WIDTH / 2],
+    inputRange: [-width / 2, 0, width / 2],
     outputRange: [`-${MAX_ROTATION_DEG}deg`, '0deg', `${MAX_ROTATION_DEG}deg`],
     extrapolate: 'clamp',
   });
 
   const advance = (direction) => {
     Animated.timing(pan, {
-      toValue: { x: direction * SCREEN_WIDTH * 1.5, y: 0 },
+      toValue: { x: direction * widthRef.current * 1.5, y: 0 },
       duration: FLING_DURATION_MS,
       useNativeDriver: false,
     }).start(() => {
@@ -69,9 +75,10 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
       onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 8,
       onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], { useNativeDriver: false }),
       onPanResponderRelease: (_, gesture) => {
-        if (gesture.dx < -SWIPE_THRESHOLD) {
+        const threshold = widthRef.current * SWIPE_THRESHOLD_FRACTION;
+        if (gesture.dx < -threshold) {
           advance(1); // swiped left -> next candidate
-        } else if (gesture.dx > SWIPE_THRESHOLD) {
+        } else if (gesture.dx > threshold) {
           advance(-1); // swiped right -> previous candidate
         } else {
           snapBack();

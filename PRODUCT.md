@@ -8,6 +8,8 @@ adaptive
 
 Android ships today (Expo / React Native, built locally to an APK). iOS is planned, and each OS should feel native when it arrives. Until then, Android conventions take priority.
 
+Phones, portrait only: a one-handed camera app used outdoors. Tablets and foldables get the phone layout in a centred column; there are no tablet-specific layouts.
+
 ## Users
 
 Casual UK nature-lovers: people walking in gardens, parks and the countryside who see a bird and want to know what it is. They are not experts. They enjoy building a collection of what they've seen more than producing a precise record.

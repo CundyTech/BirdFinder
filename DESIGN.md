@@ -230,7 +230,7 @@ The layout is a single scrolling column with a 20px side gutter (`scrollContaine
 - **Result:** a full-width hero photo (aspect 1.3) that extends past the gutter, followed by badges, facts and a footer action row above a hairline.
 - **Modals:** a centred card with 24px side insets on a 72% black backdrop. The full-screen lightbox uses a 94% backdrop.
 
-There are no tablet or wide-screen layouts yet. Every screen is a phone column.
+The app is locked to portrait and designed for phones. On wider windows (tablets, unfolded foldables, split-screen) every screen sits in a centred column capped at 560dp, and dialogs at 440dp, rather than stretching. Sizes that depend on the screen come from `useWindowDimensions`, never from a width read once at launch.
 
 ## Elevation & Depth
 
