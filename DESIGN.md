@@ -294,6 +294,11 @@ A raised card with a 48px round icon well, a 16px/800 name, caption progress and
 ### Swipe Matcher (signature)
 Shown when confidence is below 90%. A 20px-radius card shows your photo and a reference photo side by side (square, radius 14), with the candidate name in 20px/800. You drag it left or right with rotation. A release past 25% of the window width throws the card off on the side it was thrown: a slow release or an arrow tap accelerates away over 220ms (ease-in), a flick keeps its own speed (80–220ms, linear), and "next" always leaves left. Anything less springs back (friction 6). The next candidate fades in over 180ms (ease-out), with all candidates' reference photos prefetched so they arrive with the card. A swap in progress ignores further taps and grabs. With Reduce Motion (Remove animations) on there is no rotation or fling: the card fades out over 100ms and the next fades in, and a short drag settles back over 150ms without a bounce. Below the card are round arrow buttons, a green "This one" pill and pagination dots, with the active dot stretched to 18px and filled green.
 
+### New Species Stamp (signature)
+The mark a species gets the first time it enters the Sightings Log, and only then: a pill with a seal icon reading "New species · 4 of 60", in a 1.5px stamp border on a 12% tint. It's green, or amber with the tier appended ("· Very rare") for Rare and Very rare finds, following the Amber Means Earned rule. It presses in once (1.18× to 1× over 260ms, ease-out, no bounce) and then sits still; with Reduce Motion it fades in. The save snackbar says "New species for your log: …" at the same moment. Repeat sightings get neither, so the moment keeps its meaning. Undo or Choose again removes it along with the sighting.
+
+**The Stamp Not Fanfare Rule.** Progress is acknowledged with a mark, not a celebration: no confetti, sound, haptics or full-screen reveal.
+
 ### Frames
 Five earned SVG photo frames (floral, wood, polaroid, calendar, baroque) that wrap the photo in the full-screen lightbox, sized to each frame's own aspect ratio. They're the main decorative touch and appear only on photos the user has collected.
 

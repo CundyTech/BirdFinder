@@ -416,8 +416,36 @@ export function createStyles(theme) {
     resizeMode: 'cover',
   },
   confidenceBadgeRow: {
-    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
     marginBottom: 12,
+  },
+  // First-time species stamp (NewSpeciesStamp.js): a pill with a 1.5px
+  // stamp border, green by default and amber for a Rare or Very rare find.
+  newSpeciesStamp: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1.5,
+    borderColor: PALETTE.primary,
+    backgroundColor: 'rgba(31, 157, 107, 0.12)',
+    borderRadius: 20,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+  },
+  newSpeciesStampRare: {
+    borderColor: PALETTE.accent,
+    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+  },
+  newSpeciesStampText: {
+    color: PALETTE.primaryText,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  newSpeciesStampTextRare: {
+    color: PALETTE.accentText,
   },
   confidenceBadge: {
     backgroundColor: PALETTE.primaryFill,

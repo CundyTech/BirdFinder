@@ -23,5 +23,6 @@
   "cameraErrorMessage": "Try again. If it keeps happening, restart BirdFinder.",
   "trophyCabinetTileA11y": "Trophy Cabinet, {{unlocked}} of {{total}} trophies unlocked",
   "lifeListTileA11y_one": "My Sightings Log, {{count}} sighting",
-  "lifeListTileA11y_other": "My Sightings Log, {{count}} sightings"
+  "lifeListTileA11y_other": "My Sightings Log, {{count}} sightings",
+  "savedNewSpecies": "New species for your log: {{name}}, {{number}} of {{total}}"
 }

@@ -10,7 +10,7 @@ import i18n from '../i18n';
 import { predictBirdOnDevice, warmLocalInference } from '../services/localInference';
 import { recordSighting, deleteSighting } from '../store/lifeListSlice';
 import { getTopPredictions, needsComparison } from '../domain/prediction';
-import { formatSpeciesName } from '../domain/species';
+import { formatSpeciesName, SPECIES_COUNT } from '../domain/species';
 import { spendFilm } from '../store/filmSlice';
 import { recordActivity } from '../store/streakSlice';
 import { spendReroll } from '../store/rewardsSlice';
@@ -45,7 +45,15 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const savingRef = useRef(false);
 
     const dispatch = useDispatch();
-    const sightingsCount = useSelector((state) => state.lifeList.sightings.length);
+    const sightings = useSelector((state) => state.lifeList.sightings);
+    const sightingsCount = sightings.length;
+    // Read inside async save handlers, which would otherwise see the list
+    // from the render they were created in.
+    const sightingsRef = useRef(sightings);
+    sightingsRef.current = sightings;
+    // Sightings removed by Undo or "Choose again" whose deletion may not
+    // have reached the store yet; excluded when deciding what's new.
+    const pendingRemovalIdsRef = useRef(new Set());
     const filmBalance = useSelector((state) => state.film.balance);
     const rerollTokens = useSelector((state) => state.rewards.rerollTokens);
     const unlockedForever = useSelector((state) => state.premium.unlockedForever);
@@ -133,12 +141,24 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const saveSighting = async (uri, speciesId, confidence) => {
         if (savingRef.current) return;
         savingRef.current = true;
+        // A species the log has never had is a new page in the field
+        // journal, and gets its own quiet stamp; repeat sightings don't.
+        const knownSpecies = new Set(
+            sightingsRef.current
+                .filter((s) => !pendingRemovalIdsRef.current.has(s.id))
+                .map((s) => s.speciesId)
+        );
+        const isNewSpecies = !knownSpecies.has(speciesId);
+        const speciesNumber = knownSpecies.size + 1;
         try {
-            const sightings = await dispatch(recordSighting({ speciesId, confidence, sourceUri: uri })).unwrap();
+            const updated = await dispatch(recordSighting({ speciesId, confidence, sourceUri: uri })).unwrap();
             dispatch(recordActivity());
-            setSavedSighting({ id: sightings[0].id, speciesId });
+            setSavedSighting({ id: updated[0].id, speciesId, isNewSpecies, speciesNumber });
+            const name = formatSpeciesName(speciesId);
             setSnackbar({
-                message: t('home.savedToLog', { name: formatSpeciesName(speciesId) }),
+                message: isNewSpecies
+                    ? t('home.savedNewSpecies', { name, number: speciesNumber, total: SPECIES_COUNT })
+                    : t('home.savedToLog', { name }),
                 actionLabel: t('common.undo'),
                 onAction: undoSave,
             });
@@ -152,7 +172,10 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
 
     const removeSavedSighting = () => {
         const current = savedSightingRef.current;
-        if (current) dispatch(deleteSighting(current.id));
+        if (current) {
+            pendingRemovalIdsRef.current.add(current.id);
+            dispatch(deleteSighting(current.id)).finally(() => pendingRemovalIdsRef.current.delete(current.id));
+        }
         setSavedSighting(null);
     };
 
@@ -247,6 +270,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                         uri={imageUri}
                         result={result}
                         savedSpeciesId={savedSighting?.speciesId ?? null}
+                        newSpeciesNumber={savedSighting?.isNewSpecies ? savedSighting.speciesNumber : null}
                         onSave={(speciesId, confidence) => saveSighting(imageUri, speciesId, confidence)}
                         onUnsave={() => {
                             removeSavedSighting();

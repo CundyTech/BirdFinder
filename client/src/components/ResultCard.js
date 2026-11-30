@@ -6,6 +6,8 @@ import useAppStyles from '../hooks/useAppStyles';
 import SpeciesFactsCard from './SpeciesFactsCard';
 import SwipeMatcher from './SwipeMatcher';
 import ImageLightbox from './ImageLightbox';
+import NewSpeciesStamp from './NewSpeciesStamp';
+import useSpeciesRarity from '../hooks/useSpeciesRarity';
 import { formatSpeciesName } from '../domain/species';
 import { getTopPredictions, isLowConfidence, needsComparison } from '../domain/prediction';
 
@@ -14,7 +16,7 @@ import { getTopPredictions, isLowConfidence, needsComparison } from '../domain/p
 // savedSpeciesId says which species, if any, this photo is currently saved
 // as, so the card can show "In your Sightings Log" or offer to save again
 // after an Undo.
-export default function ResultCard({ uri, result, savedSpeciesId, onSave, onUnsave }) {
+export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumber, onSave, onUnsave }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -26,6 +28,7 @@ export default function ResultCard({ uri, result, savedSpeciesId, onSave, onUnsa
   const [matched, setMatched] = useState(false);
   // Set when the user says none of the candidates is their bird.
   const [noMatch, setNoMatch] = useState(false);
+  const rarity = useSpeciesRarity(selectedClass || getTopPredictions(result)[0]?.class);
 
   if (!result) return null;
 
@@ -96,11 +99,14 @@ export default function ResultCard({ uri, result, savedSpeciesId, onSave, onUnsa
 
   return (
     <View style={styles.resultCard}>
-      {!matched && (
+      {(!matched || (saved && newSpeciesNumber)) && (
         <View style={styles.confidenceBadgeRow}>
-          <View style={[styles.confidenceBadge, lowConfidence && styles.confidenceBadgeLow]}>
-            <Text style={[styles.confidenceText, lowConfidence && styles.confidenceTextLow]}>{confidenceLabel}</Text>
-          </View>
+          {!matched && (
+            <View style={[styles.confidenceBadge, lowConfidence && styles.confidenceBadgeLow]}>
+              <Text style={[styles.confidenceText, lowConfidence && styles.confidenceTextLow]}>{confidenceLabel}</Text>
+            </View>
+          )}
+          {saved && newSpeciesNumber ? <NewSpeciesStamp number={newSpeciesNumber} rarity={rarity} /> : null}
         </View>
       )}
 

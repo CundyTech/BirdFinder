@@ -29,7 +29,10 @@
     "inSightingsLog": "In your Sightings Log",
     "noMatchTitle": "Not one BirdFinder knows yet",
     "noMatchBody": "BirdFinder knows 60 common UK birds, and none of them matched this photo. Nothing was saved to your Sightings Log.",
-    "compareAgain": "Compare again"
+    "compareAgain": "Compare again",
+    "newSpeciesStamp": "New species · {{number}} of {{total}}",
+    "newSpeciesStampRare": "New species · {{number}} of {{total}} · {{rarity}}",
+    "newSpeciesStampA11y": "New species for your log, {{number}} of {{total}}"
   },
   "swipeMatcher": {
     "title": "Which one looks right?",
