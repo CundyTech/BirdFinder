@@ -6,11 +6,15 @@ import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { getFrame } from '../domain/frames';
 import PerksModal from './PerksModal';
+import BadgeInfoSheet from './BadgeInfoSheet';
 
 // Font scale at which the header's badges move under the subtitle, and the
 // window width (dp) below which they always do.
 const STACK_FONT_SCALE = 1.2;
 const STACK_MAX_WIDTH = 360;
+const MODAL_HANDOFF_MS = 220;
+// The badges are ~28dp tall; this takes their touch area to 48dp.
+const BADGE_HIT_SLOP = { top: 10, bottom: 10, left: 4, right: 4 };
 
 export default function Header({ onOpenSettings }) {
   const { t } = useTranslation();
@@ -20,6 +24,13 @@ export default function Header({ onOpenSettings }) {
   const currentStreak = useSelector((state) => state.streak.currentStreak);
   const equippedFrameId = useSelector((state) => state.rewards.equippedFrameId);
   const [showPerks, setShowPerks] = useState(false);
+  const [showBadgeInfo, setShowBadgeInfo] = useState(false);
+  const openPerksFromInfo = () => {
+    setShowBadgeInfo(false);
+    // Let the info sheet finish closing before the Perks modal opens, so
+    // Android doesn't stack the two.
+    setTimeout(() => setShowPerks(true), MODAL_HANDOFF_MS);
+  };
 
   const equippedFrame = getFrame(equippedFrameId);
 
@@ -33,18 +44,26 @@ export default function Header({ onOpenSettings }) {
   const badges = (
     <View style={[styles.headerBadges, stacked && styles.headerBadgesStacked]}>
       {currentStreak > 0 && (
-        <View
+        <TouchableOpacity
           style={styles.streakBadge}
-          accessible
+          onPress={() => setShowBadgeInfo(true)}
+          activeOpacity={0.7}
+          hitSlop={BADGE_HIT_SLOP}
+          accessibilityRole="button"
           accessibilityLabel={t('components.header.streak', { count: currentStreak })}
+          accessibilityHint={t('components.header.badgeHint')}
         >
           <MaterialCommunityIcons name="fire" size={14} color={styles.PALETTE.dangerText} />
           <Text style={styles.streakBadgeText}>{currentStreak}</Text>
-        </View>
+        </TouchableOpacity>
       )}
-      <View
+      <TouchableOpacity
         style={styles.filmBadge}
-        accessible
+        onPress={() => setShowBadgeInfo(true)}
+        activeOpacity={0.7}
+        hitSlop={BADGE_HIT_SLOP}
+        accessibilityRole="button"
+        accessibilityHint={t('components.header.badgeHint')}
         accessibilityLabel={
           unlockedForever
             ? t('components.header.filmUnlimited')
@@ -57,7 +76,7 @@ export default function Header({ onOpenSettings }) {
         ) : (
           <Text style={styles.filmBadgeText}>{filmBalance}</Text>
         )}
-      </View>
+      </TouchableOpacity>
     </View>
   );
 
@@ -108,6 +127,7 @@ export default function Header({ onOpenSettings }) {
       </View>
 
       <PerksModal visible={showPerks} onClose={() => setShowPerks(false)} />
+      <BadgeInfoSheet visible={showBadgeInfo} onClose={() => setShowBadgeInfo(false)} onOpenPerks={openPerksFromInfo} />
     </View>
   );
 }

@@ -1474,6 +1474,31 @@ export function createStyles(theme) {
     fontWeight: '600',
   },
 
+  // Film and streak explainer (BadgeInfoSheet.js), opened from the header
+  // badges. Reuses the Out of Film card and option layout.
+  badgeInfoRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+  },
+  badgeInfoIconFilm: {
+    backgroundColor: 'rgba(245, 158, 11, 0.16)',
+  },
+  badgeInfoIconStreak: {
+    backgroundColor: 'rgba(244, 67, 54, 0.14)',
+  },
+  badgeInfoBody: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: PALETTE.mutedText,
+    marginTop: 4,
+  },
+  badgeInfoPerksButton: {
+    flex: 0,
+    width: '100%',
+    marginTop: 4,
+  },
+
   // Settings screen
   settingsSection: {
     marginBottom: 26,
