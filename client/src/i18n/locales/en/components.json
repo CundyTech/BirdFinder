@@ -85,7 +85,7 @@
     "filmTitle_one": "Film: {{count}} left",
     "filmTitle_other": "Film: {{count}} left",
     "filmTitleUnlimited": "Film: unlimited",
-    "filmBody": "Each identification uses 1 Film. If it fails, you aren't charged.\n\nTo get more: 2 free every day, 10 for every trophy, or 5 for watching a short ad when you run out.",
+    "filmBody": "Every bird you identify uses 1 Film. If something goes wrong and you don't get a result, that one's on us.\n\nRunning low? You get 2 free every day and 10 for each trophy you earn. And if you run out, a short ad tops you up with 5 more.",
     "filmBodyUnlimited": "You've unlocked unlimited Film, so identifying birds is always free.",
     "streakTitle_one": "Streak: {{count}} day",
     "streakTitle_other": "Streak: {{count}} days",
