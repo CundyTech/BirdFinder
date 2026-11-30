@@ -33,7 +33,9 @@
     "compareAgain": "Compare again",
     "newSpeciesStamp": "New species · {{number}} of {{total}}",
     "newSpeciesStampRare": "New species · {{number}} of {{total}} · {{rarity}}",
-    "newSpeciesStampA11y": "New species for your log, {{number}} of {{total}}"
+    "newSpeciesStampA11y": "New species for your log, {{number}} of {{total}}",
+    "notRightCompare": "Not right? Compare others",
+    "notRightCompareA11y": "Not the right bird, compare it with the other likely birds"
   },
   "swipeMatcher": {
     "title": "Which one looks right?",

@@ -28,6 +28,9 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
   const [matched, setMatched] = useState(false);
   // Set when the user says none of the candidates is their bird.
   const [noMatch, setNoMatch] = useState(false);
+  // Set when the user doubts a confident result: the swipe matcher opens
+  // with the other likely birds, just as it does for a low-confidence one.
+  const [comparing, setComparing] = useState(false);
   const rarity = useSpeciesRarity(selectedClass || getTopPredictions(result)[0]?.class);
 
   if (!result) return null;
@@ -78,7 +81,7 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
     );
   }
 
-  if (needsComparison(result) && !matched) {
+  if ((needsComparison(result) || comparing) && !matched) {
     return (
       <View style={styles.resultCard}>
         <SwipeMatcher
@@ -134,6 +137,23 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
           style={styles.noneOfTheseButton}
         >
           <Text style={styles.swipeAgainLink}>{t('components.resultCard.notRightLink')}</Text>
+        </TouchableOpacity>
+      )}
+
+      {/* A confident result is saved straight away, but the model can be
+          confidently wrong (most often about a bird outside its 60). This
+          puts the comparison one tap away instead of only behind Undo. */}
+      {!matched && hasAlternatives && (
+        <TouchableOpacity
+          onPress={() => {
+            onUnsave?.();
+            setComparing(true);
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={t('components.resultCard.notRightCompareA11y')}
+          style={styles.noneOfTheseButton}
+        >
+          <Text style={styles.swipeAgainLink}>{t('components.resultCard.notRightCompare')}</Text>
         </TouchableOpacity>
       )}
 
