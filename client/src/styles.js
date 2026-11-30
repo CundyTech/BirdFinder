@@ -32,6 +32,12 @@ function buildPalette(theme) {
     ...BRAND_TEXT[theme === 'light' ? 'light' : 'dark'],
     primaryFill: PRIMARY_FILL,
     onPrimary: ON_PRIMARY,
+    // Brand washes behind icons, chips, badges and boxes. One strength per
+    // colour so the same meaning always reads the same.
+    primaryTint: 'rgba(31, 157, 107, 0.14)',
+    primaryTintStrong: 'rgba(31, 157, 107, 0.28)',
+    accentTint: 'rgba(245, 158, 11, 0.14)',
+    dangerTint: 'rgba(244, 67, 54, 0.14)',
   };
   if (theme === 'light') {
     return {
@@ -158,7 +164,7 @@ export function createStyles(theme) {
   streakBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(244, 67, 54, 0.14)',
+    backgroundColor: PALETTE.dangerTint,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -187,7 +193,7 @@ export function createStyles(theme) {
   filmBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    backgroundColor: PALETTE.accentTint,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -232,7 +238,7 @@ export function createStyles(theme) {
     marginLeft: 8,
   },
   healthBannerError: {
-    backgroundColor: 'rgba(244, 67, 54, 0.12)',
+    backgroundColor: PALETTE.dangerTint,
     borderRadius: 10,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -385,11 +391,11 @@ export function createStyles(theme) {
     width: 86,
     height: 86,
     borderRadius: 43,
-    backgroundColor: 'rgba(31, 157, 107, 0.12)',
+    backgroundColor: PALETTE.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(31, 157, 107, 0.28)',
+    borderColor: PALETTE.primaryTintStrong,
     marginBottom: 14,
   },
   loadingText: {
@@ -451,14 +457,14 @@ export function createStyles(theme) {
     gap: 6,
     borderWidth: 1.5,
     borderColor: PALETTE.primary,
-    backgroundColor: 'rgba(31, 157, 107, 0.12)',
+    backgroundColor: PALETTE.primaryTint,
     borderRadius: 20,
     paddingVertical: 5,
     paddingHorizontal: 12,
   },
   newSpeciesStampRare: {
     borderColor: PALETTE.accent,
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    backgroundColor: PALETTE.accentTint,
   },
   newSpeciesStampText: {
     color: PALETTE.primaryText,
@@ -860,7 +866,7 @@ export function createStyles(theme) {
     width: 54,
     height: 54,
     borderRadius: 14,
-    backgroundColor: 'rgba(31, 157, 107, 0.16)',
+    backgroundColor: PALETTE.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -1058,7 +1064,7 @@ export function createStyles(theme) {
     justifyContent: 'center',
   },
   trophyIconCircleUnlocked: {
-    backgroundColor: 'rgba(245, 158, 11, 0.18)',
+    backgroundColor: PALETTE.accentTint,
   },
   // Shows what a milestone trophy actually grants (frame/reroll/etc),
   // right on the trophy icon — the reward otherwise only shows up
@@ -1119,7 +1125,7 @@ export function createStyles(theme) {
     paddingHorizontal: 12,
   },
   trophySpeciesChipCaught: {
-    backgroundColor: 'rgba(31, 157, 107, 0.16)',
+    backgroundColor: PALETTE.primaryTint,
   },
   trophySpeciesChipText: {
     fontSize: 12,
@@ -1212,7 +1218,7 @@ export function createStyles(theme) {
 
   // "Did you know?" fun fact (species facts card)
   funFactBox: {
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    backgroundColor: PALETTE.accentTint,
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
@@ -1234,7 +1240,7 @@ export function createStyles(theme) {
   // Deep dive lore — unlocked as a milestone reward (rewardsSlice.js), so
   // styled distinctly (green, not amber) from the always-visible fun fact.
   deepDiveBox: {
-    backgroundColor: 'rgba(31, 157, 107, 0.12)',
+    backgroundColor: PALETTE.primaryTint,
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
@@ -1422,6 +1428,39 @@ export function createStyles(theme) {
   },
 
   // Out-of-Film modal
+  // BottomSheet.js: dimmed backdrop, tap-to-close area, and the sheet.
+  sheetBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(5, 7, 10, 0.72)',
+    justifyContent: 'flex-end',
+  },
+  sheetDismissArea: {
+    flex: 1,
+  },
+  sheetCard: {
+    width: '100%',
+    maxWidth: APP_MAX_WIDTH,
+    maxHeight: '88%',
+    alignSelf: 'center',
+    backgroundColor: PALETTE.card,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: PALETTE.cardBorder,
+    paddingHorizontal: 24,
+    paddingTop: 10,
+    paddingBottom: 24,
+  },
+  sheetHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: PALETTE.mutedText,
+    opacity: 0.4,
+    alignSelf: 'center',
+    marginBottom: 18,
+  },
   filmModalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(5, 7, 10, 0.72)',
@@ -1503,10 +1542,10 @@ export function createStyles(theme) {
     marginBottom: 16,
   },
   badgeInfoIconFilm: {
-    backgroundColor: 'rgba(245, 158, 11, 0.16)',
+    backgroundColor: PALETTE.accentTint,
   },
   badgeInfoIconStreak: {
-    backgroundColor: 'rgba(244, 67, 54, 0.14)',
+    backgroundColor: PALETTE.dangerTint,
   },
   badgeInfoBody: {
     fontSize: 14,

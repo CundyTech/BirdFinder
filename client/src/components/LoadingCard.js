@@ -10,11 +10,11 @@ import useAppStyles from '../hooks/useAppStyles';
 // is stated, rather than leaving it to the header's Film count quietly
 // changing after the fact.
 const COST_BY_KIND = {
-  film: { icon: 'filmstrip', color: 'accentText', bg: 'rgba(245, 158, 11, 0.14)', textKey: 'components.loadingCard.usingFilm' },
+  film: { icon: 'filmstrip', color: 'accentText', bg: 'accentTint', textKey: 'components.loadingCard.usingFilm' },
   reroll: {
     icon: 'dice-multiple-outline',
     color: 'accentText',
-    bg: 'rgba(245, 158, 11, 0.14)',
+    bg: 'accentTint',
     textKey: 'components.loadingCard.usingReroll',
   },
 };
@@ -34,7 +34,7 @@ export default function LoadingCard({ spendKind = 'film' }) {
       <Text style={styles.loadingSubtext}>{t('components.loadingCard.matchingPatterns')}</Text>
 
       {cost && (
-        <View style={[styles.loadingCostBadge, { backgroundColor: cost.bg }]}>
+        <View style={[styles.loadingCostBadge, { backgroundColor: styles.PALETTE[cost.bg] }]}>
           <MaterialCommunityIcons name={cost.icon} size={14} color={styles.PALETTE[cost.color]} />
           <Text style={[styles.loadingCostBadgeText, { color: styles.PALETTE[cost.color] }]}>{t(cost.textKey)}</Text>
         </View>

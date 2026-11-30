@@ -196,6 +196,8 @@ The brand colours are too light to use as text on every surface, so text, text-a
 
 **The Brand Is Constant Rule.** The three brand colours keep the same values in light and dark for fills, tints, borders, pips and graphics (`BRAND` in `client/src/styles.js`). Text is the exception: it uses the brand text colours, which are tuned per theme so they stay readable.
 
+**The One Wash Rule.** Brand washes behind icons, chips, badges and boxes use the palette tints (`primaryTint`, `accentTint`, `dangerTint`, 14%), never a literal rgba, so the same meaning always reads the same.
+
 **The Text Passes Rule.** No text uses a raw brand colour. Green, amber and red text, and the icons that sit beside it, come from `primaryText`, `accentText` and `dangerText`; solid green buttons use `primaryFill` with `onPrimary` text.
 
 ## Typography
@@ -228,7 +230,7 @@ The layout is a single scrolling column with a 20px side gutter (`scrollContaine
 - **Sub-screens** (Sightings Log, Species Gallery, Trophy Cabinet, Settings): a back button and title in the sub-header, then content.
 - **Grids:** species tiles in two columns (48% wide), the photo gallery in three columns (31.5%), and the trophy species list as wrapping chips with 8px gaps.
 - **Result:** a full-width hero photo (aspect 1.3) that extends past the gutter, followed by badges, facts and a footer action row above a hairline.
-- **Modals:** a centred card with 24px side insets on a 72% black backdrop. The full-screen lightbox uses a 94% backdrop.
+- **Sheets:** short choices and explanations (Out of Film, Perks, frames, the Film explainer) are Material bottom sheets: they slide up from the bottom edge (250ms ease-out, or appear in place with Reduce Motion), have a grab handle and 24px top corners, sit on a 72% black backdrop that closes them when tapped, and are capped at the 560dp column width. The full-screen photo lightbox uses a 94% backdrop.
 
 The app is locked to portrait and designed for phones. On wider windows (tablets, unfolded foldables, split-screen) every screen sits in a centred column capped at 560dp, and dialogs at 440dp, rather than stretching. Sizes that depend on the screen come from `useWindowDimensions`, never from a width read once at launch.
 
