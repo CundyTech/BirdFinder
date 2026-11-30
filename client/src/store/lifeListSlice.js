@@ -12,8 +12,8 @@ export const hydrateLifeList = createAsyncThunk('lifeList/hydrate', async () => 
 
 export const recordSighting = createAsyncThunk(
   'lifeList/recordSighting',
-  async ({ speciesId, confidence, sourceUri }) => {
-    return addSighting({ speciesId, confidence, sourceUri });
+  async ({ speciesId, confidence, sourceUri, capturedAt }) => {
+    return addSighting({ speciesId, confidence, sourceUri, capturedAt });
   }
 );
 

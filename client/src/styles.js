@@ -264,6 +264,27 @@ export function createStyles(theme) {
     borderWidth: 1,
     borderColor: PALETTE.cardBorder,
   },
+  // The camera action fills the hero card; "Choose from photos" sits under
+  // it as a quieter, separately focusable link.
+  heroCameraArea: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  choosePhotoButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    marginTop: 8,
+    marginBottom: -12,
+  },
+  choosePhotoText: {
+    color: PALETTE.primaryText,
+    fontSize: 15,
+    fontWeight: '700',
+  },
   heroIconCircle: {
     width: 72,
     height: 72,

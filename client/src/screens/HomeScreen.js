@@ -10,6 +10,7 @@ import i18n from '../i18n';
 import { predictBirdOnDevice, warmLocalInference } from '../services/localInference';
 import { recordSighting, deleteSighting } from '../store/lifeListSlice';
 import { getTopPredictions, needsComparison } from '../domain/prediction';
+import { photoTakenAt, isSameLocalDay } from '../domain/photoDate';
 import { formatSpeciesName, SPECIES_COUNT } from '../domain/species';
 import { spendFilm } from '../store/filmSlice';
 import { recordActivity } from '../store/streakSlice';
@@ -43,6 +44,13 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     };
     const [snackbar, setSnackbar] = useState(null);
     const savingRef = useRef(false);
+    // When the photo being identified was taken: null for a camera photo
+    // (taken now), or the gallery photo's own date. Kept for the whole
+    // result so Retry and a later swipe-matcher pick use it too.
+    const photoTakenAtRef = useRef(null);
+    // Which way an identification was started, so the Out of Film reroll
+    // carries on the same way.
+    const pendingSourceRef = useRef('camera');
 
     const dispatch = useDispatch();
     const sightings = useSelector((state) => state.lifeList.sightings);
@@ -107,6 +115,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
 
             if (!result.canceled) {
                 const uri = result.assets[0].uri;
+                photoTakenAtRef.current = null;
                 setImageUri(uri);
                 uploadImage(uri);
             }
@@ -121,17 +130,46 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     // header shows the balance, and the loading card says "Using 1 Film for
     // this ID" before anything is charged. OutOfFilmModal (reroll, ad,
     // unlock) only interrupts once Film is at zero.
-    const pickImage = async () => {
+    // A photo from the gallery: Android's photo picker (no storage
+    // permission), then its crop screen so a small, distant bird can be
+    // framed; the model sees the whole image at low resolution. The date
+    // the photo was taken comes from its EXIF.
+    const chooseFromPhotos = async () => {
+        try {
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ['images'],
+                allowsEditing: true,
+                exif: true,
+                quality: 0.8,
+            });
+            if (result.canceled) return;
+            const asset = result.assets[0];
+            photoTakenAtRef.current = photoTakenAt(asset.exif);
+            setImageUri(asset.uri);
+            uploadImage(asset.uri);
+        } catch (error) {
+            console.error('Could not open the photo picker:', error);
+            Alert.alert(t('home.photosErrorTitle'), t('home.photosErrorMessage'));
+        }
+    };
+
+    const startIdentify = (source) => (source === 'library' ? chooseFromPhotos() : openCamera());
+
+    // Called straight from onPress in places, so anything other than
+    // 'library' (including a press event) means the camera.
+    const pickImage = async (which) => {
+        const source = which === 'library' ? 'library' : 'camera';
         if (!unlockedForever && filmBalance <= 0) {
+            pendingSourceRef.current = source;
             setShowOutOfFilm(true);
             return;
         }
-        await openCamera();
+        await startIdentify(source);
     };
 
     const handleUseReroll = async () => {
         setShowOutOfFilm(false);
-        await openCamera();
+        await startIdentify(pendingSourceRef.current);
     };
 
     // Saving is automatic: a sighting is the whole point of the collection,
@@ -150,15 +188,23 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
         );
         const isNewSpecies = !knownSpecies.has(speciesId);
         const speciesNumber = knownSpecies.size + 1;
+        // A gallery photo is dated when it was taken. Only a bird seen
+        // today counts towards the streak, so importing old photos can't
+        // build one.
+        const takenAt = photoTakenAtRef.current;
+        const seenToday = !takenAt || isSameLocalDay(takenAt, new Date());
         try {
-            const updated = await dispatch(recordSighting({ speciesId, confidence, sourceUri: uri })).unwrap();
-            dispatch(recordActivity());
+            const updated = await dispatch(
+                recordSighting({ speciesId, confidence, sourceUri: uri, capturedAt: (takenAt ?? new Date()).toISOString() })
+            ).unwrap();
+            if (seenToday) dispatch(recordActivity());
             setSavedSighting({ id: updated[0].id, speciesId, isNewSpecies, speciesNumber });
             const name = formatSpeciesName(speciesId);
+            const date = seenToday ? null : takenAt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
             setSnackbar({
                 message: isNewSpecies
-                    ? t('home.savedNewSpecies', { name, number: speciesNumber, total: SPECIES_COUNT })
-                    : t('home.savedToLog', { name }),
+                    ? t(date ? 'home.savedNewSpeciesOnDate' : 'home.savedNewSpecies', { name, number: speciesNumber, total: SPECIES_COUNT, date })
+                    : t(date ? 'home.savedToLogOnDate' : 'home.savedToLog', { name, date }),
                 actionLabel: t('common.undo'),
                 onAction: undoSave,
             });
@@ -283,8 +329,9 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                 {!result && !loading && imageUri && <ImageCard uri={imageUri} />}
                 {!result && !imageUri && (
                     <>
+                        <View style={styles.heroCard}>
                         <TouchableOpacity
-                            style={styles.heroCard}
+                            style={styles.heroCameraArea}
                             onPress={pickImage}
                             activeOpacity={0.85}
                             accessibilityRole="button"
@@ -300,6 +347,16 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                                 <Text style={styles.heroButtonText}>{t('home.heroButtonText')}</Text>
                             </View>
                         </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.choosePhotoButton}
+                            onPress={() => pickImage('library')}
+                            accessibilityRole="button"
+                            accessibilityHint={t('home.chooseFromPhotosHint')}
+                        >
+                            <MaterialCommunityIcons name="image-outline" size={18} color={styles.PALETTE.primaryText} />
+                            <Text style={styles.choosePhotoText}>{t('home.chooseFromPhotos')}</Text>
+                        </TouchableOpacity>
+                        </View>
 
                         <Text style={styles.sectionLabel}>{t('home.sectionLabel')}</Text>
 

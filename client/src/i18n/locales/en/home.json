@@ -24,5 +24,11 @@
   "trophyCabinetTileA11y": "Trophy Cabinet, {{unlocked}} of {{total}} trophies unlocked",
   "lifeListTileA11y_one": "My Sightings Log, {{count}} sighting",
   "lifeListTileA11y_other": "My Sightings Log, {{count}} sightings",
-  "savedNewSpecies": "New species for your log: {{name}}, {{number}} of {{total}}"
+  "savedNewSpecies": "New species for your log: {{name}}, {{number}} of {{total}}",
+  "chooseFromPhotos": "Choose from photos",
+  "chooseFromPhotosHint": "Opens your photos to pick one, then lets you crop to the bird",
+  "photosErrorTitle": "Couldn't open your photos",
+  "photosErrorMessage": "Try again. If it keeps happening, restart BirdFinder.",
+  "savedToLogOnDate": "Saved {{name}} to your log for {{date}}",
+  "savedNewSpeciesOnDate": "New species for your log: {{name}}, {{number}} of {{total}} (seen {{date}})"
 }

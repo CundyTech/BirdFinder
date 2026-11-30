@@ -28,8 +28,10 @@ async function saveSightings(sightings) {
 
 // Copies the photo out of ImagePicker's temp cache into permanent app
 // storage (the cache can be cleared by the OS at any time), then appends a
-// sighting record and persists the updated list.
-export async function addSighting({ speciesId, confidence, sourceUri }) {
+// sighting record and persists the updated list. capturedAt is when the
+// bird was seen: now for a camera photo, the photo's own date for one
+// chosen from the gallery.
+export async function addSighting({ speciesId, confidence, sourceUri, capturedAt = new Date().toISOString() }) {
   await ensureSightingsDir();
 
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -44,7 +46,7 @@ export async function addSighting({ speciesId, confidence, sourceUri }) {
     speciesId,
     confidence,
     photoUri: destUri,
-    capturedAt: new Date().toISOString(),
+    capturedAt,
   };
 
   const sightings = await loadSightings();

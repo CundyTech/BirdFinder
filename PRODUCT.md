@@ -29,6 +29,7 @@ Three things together, which neighbouring apps (Merlin, iNaturalist) don't combi
 ## Operating Context
 
 - Used outdoors, often one-handed, often in bright light or poor signal, with the bird about to fly off.
+- Photos come from the in-app camera or, via "Choose from photos", from the gallery with a crop step. A gallery sighting is dated when the photo was taken, and only photos taken today count towards the streak.
 - Core flow: take a photo → loading screen (minimum 5 s) → result. When top confidence is below 90 %, a swipe matcher lets the user compare candidates and confirm the right one.
 - Collection surfaces: Sightings Log (life list), Species Gallery, Trophy Cabinet, Perks, Settings.
 - Light, dark and system appearance are supported.
