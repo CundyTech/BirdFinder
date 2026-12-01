@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { SafeAreaView, ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import { useSelector } from 'react-redux';
-import { Feather } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { SPECIES, SPECIES_COUNT } from '../domain/species';
@@ -33,11 +33,12 @@ export default function LifeListScreen({ onBack, onOpenSpecies }) {
       <View style={styles.subHeader}>
         <TouchableOpacity
           style={styles.subHeaderBackButton}
+          hitSlop={6}
           onPress={onBack}
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
         >
-          <Feather name="chevron-left" size={22} color={styles.PALETTE.textOnDark} />
+          <MaterialCommunityIcons name="chevron-left" size={22} color={styles.PALETTE.textOnDark} />
         </TouchableOpacity>
         <View style={styles.subHeaderTitleWrap}>
           <Text style={styles.subHeaderTitle}>{t('lifeList.title')}</Text>

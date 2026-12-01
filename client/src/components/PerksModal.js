@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Modal, View, Text, TouchableOpacity, ScrollView } from 'react-native';
-import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import BottomSheet from './BottomSheet';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
@@ -44,79 +45,75 @@ export default function PerksModal({ visible, onClose }) {
 
   return (
     <>
-      <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
-        <View style={styles.filmModalBackdrop}>
-          <View style={styles.filmModalCard}>
-            <Text style={styles.filmModalTitle}>{t('modals.perks.title')}</Text>
-            <Text style={styles.filmModalSubtitle}>{t('modals.perks.subtitle')}</Text>
+      <BottomSheet visible={visible} onClose={close}>
+        <Text style={styles.filmModalTitle}>{t('modals.perks.title')}</Text>
+        <Text style={styles.filmModalSubtitle}>{t('modals.perks.subtitle')}</Text>
 
-            <ScrollView style={{ maxHeight: 420 }} showsVerticalScrollIndicator={false}>
-              <TouchableOpacity
-                style={styles.filmModalOption}
-                onPress={() => setShowFramePicker(true)}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel={t('modals.perks.framesAccessibilityLabel', { owned: framesOwnedCount, total: FRAMES.length })}
+        <ScrollView style={{ maxHeight: 420 }} showsVerticalScrollIndicator={false}>
+          <TouchableOpacity
+            style={styles.filmModalOption}
+            onPress={() => setShowFramePicker(true)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={t('modals.perks.framesAccessibilityLabel', { owned: framesOwnedCount, total: FRAMES.length })}
+          >
+            <View
+              style={[
+                styles.filmModalOptionIcon,
+                { backgroundColor: framesOwnedCount > 0 ? styles.PALETTE.accentTint : styles.PALETTE.surface },
+              ]}
+            >
+              <MaterialCommunityIcons
+                name="image-frame"
+                size={22}
+                color={framesOwnedCount > 0 ? styles.PALETTE.accentText : styles.PALETTE.mutedText}
+              />
+            </View>
+            <View style={styles.filmModalOptionText}>
+              <Text style={styles.filmModalOptionTitle}>{t('modals.perks.framesTitle')}</Text>
+              <Text style={styles.filmModalOptionSub}>
+                {t('modals.perks.framesSub', { owned: framesOwnedCount, total: FRAMES.length })}
+              </Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={18} color={styles.PALETTE.mutedText} />
+          </TouchableOpacity>
+
+          {otherPerks.map((trophy) => {
+            const unlocked = claimedKeys.includes(`milestones:${trophy.key}`);
+            const display = rewardDisplay(trophy.reward);
+            return (
+              <View
+                key={trophy.key}
+                style={[styles.filmModalOption, !unlocked && styles.filmModalOptionDisabled]}
+                accessibilityLabel={`${rewardName(trophy.reward, trophy.label)}, ${unlocked ? t('common.unlocked') : t('common.locked')}`}
               >
                 <View
                   style={[
                     styles.filmModalOptionIcon,
-                    { backgroundColor: framesOwnedCount > 0 ? 'rgba(245, 158, 11, 0.16)' : styles.PALETTE.surface },
+                    { backgroundColor: unlocked ? `${display?.color || styles.PALETTE.primary}29` : styles.PALETTE.surface },
                   ]}
                 >
                   <MaterialCommunityIcons
-                    name="image-frame"
+                    name={unlocked ? display?.icon || 'trophy' : 'lock'}
                     size={22}
-                    color={framesOwnedCount > 0 ? styles.PALETTE.accent : styles.PALETTE.mutedText}
+                    color={unlocked ? display?.color || styles.PALETTE.primary : styles.PALETTE.mutedText}
                   />
                 </View>
                 <View style={styles.filmModalOptionText}>
-                  <Text style={styles.filmModalOptionTitle}>{t('modals.perks.framesTitle')}</Text>
+                  <Text style={styles.filmModalOptionTitle}>{rewardName(trophy.reward, trophy.label)}</Text>
                   <Text style={styles.filmModalOptionSub}>
-                    {t('modals.perks.framesSub', { owned: framesOwnedCount, total: FRAMES.length })}
+                    {unlocked ? rewardActionText(trophy.reward) : trophy.description}
                   </Text>
                 </View>
-                <Feather name="chevron-right" size={18} color={styles.PALETTE.mutedText} />
-              </TouchableOpacity>
+              </View>
+            );
+          })}
+        </ScrollView>
 
-              {otherPerks.map((trophy) => {
-                const unlocked = claimedKeys.includes(`milestones:${trophy.key}`);
-                const display = rewardDisplay(trophy.reward);
-                return (
-                  <View
-                    key={trophy.key}
-                    style={[styles.filmModalOption, !unlocked && styles.filmModalOptionDisabled]}
-                    accessibilityLabel={`${rewardName(trophy.reward, trophy.label)}, ${unlocked ? t('common.unlocked') : t('common.locked')}`}
-                  >
-                    <View
-                      style={[
-                        styles.filmModalOptionIcon,
-                        { backgroundColor: unlocked ? `${display?.color || styles.PALETTE.primary}29` : styles.PALETTE.surface },
-                      ]}
-                    >
-                      <MaterialCommunityIcons
-                        name={unlocked ? display?.icon || 'trophy' : 'lock'}
-                        size={22}
-                        color={unlocked ? display?.color || styles.PALETTE.primary : styles.PALETTE.mutedText}
-                      />
-                    </View>
-                    <View style={styles.filmModalOptionText}>
-                      <Text style={styles.filmModalOptionTitle}>{rewardName(trophy.reward, trophy.label)}</Text>
-                      <Text style={styles.filmModalOptionSub}>
-                        {unlocked ? rewardActionText(trophy.reward) : trophy.description}
-                      </Text>
-                    </View>
-                  </View>
-                );
-              })}
-            </ScrollView>
-
-            <TouchableOpacity style={styles.filmModalClose} onPress={close}>
-              <Text style={styles.filmModalCloseText}>{t('common.close')}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+        <TouchableOpacity style={styles.filmModalClose} onPress={close} accessibilityRole="button">
+          <Text style={styles.filmModalCloseText}>{t('common.close')}</Text>
+        </TouchableOpacity>
+      </BottomSheet>
 
       <FramePickerModal visible={showFramePicker} onClose={() => setShowFramePicker(false)} />
     </>

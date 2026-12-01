@@ -1,16 +1,18 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system';
-import { loadSightings, addSighting, removeSighting } from './lifeListStorage';
+import { loadSightings, addSighting, removeSighting, pruneOrphanedPhotos } from './lifeListStorage';
 
 // expo-file-system has no official jest mock (unlike async-storage) — this
 // only needs to satisfy the calls lifeListStorage.js actually makes:
-// existence checks, directory creation, copy, delete. No real file I/O.
+// existence checks, directory creation and listing, copy, delete. No real
+// file I/O.
 jest.mock('expo-file-system', () => ({
   documentDirectory: 'file:///mock-documents/',
   getInfoAsync: jest.fn(),
   makeDirectoryAsync: jest.fn(),
   copyAsync: jest.fn(),
   deleteAsync: jest.fn(),
+  readDirectoryAsync: jest.fn(),
 }));
 
 describe('lifeListStorage', () => {
@@ -112,6 +114,33 @@ describe('lifeListStorage', () => {
 
       expect(result).toHaveLength(1);
       expect(FileSystem.deleteAsync).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('pruneOrphanedPhotos', () => {
+    const DIR = 'file:///mock-documents/sightings/';
+    const NOW = 1_800_000_000_000;
+    const old = { exists: true, modificationTime: (NOW - 60 * 60 * 1000) / 1000 };
+    const fresh = { exists: true, modificationTime: (NOW - 30 * 1000) / 1000 };
+
+    it('deletes old photos no sighting refers to and keeps the rest', async () => {
+      FileSystem.readDirectoryAsync.mockResolvedValue(['kept.jpg', 'orphan.jpg', 'just-copied.jpg']);
+      FileSystem.getInfoAsync.mockImplementation(async (uri) =>
+        uri === DIR ? { exists: true } : uri.endsWith('just-copied.jpg') ? fresh : old
+      );
+
+      const removed = await pruneOrphanedPhotos([{ id: '1', photoUri: `${DIR}kept.jpg` }], NOW);
+
+      expect(removed).toBe(1);
+      expect(FileSystem.deleteAsync).toHaveBeenCalledTimes(1);
+      expect(FileSystem.deleteAsync).toHaveBeenCalledWith(`${DIR}orphan.jpg`, { idempotent: true });
+    });
+
+    it('does nothing when there is no sightings folder yet', async () => {
+      FileSystem.getInfoAsync.mockResolvedValue({ exists: false });
+
+      expect(await pruneOrphanedPhotos([], NOW)).toBe(0);
+      expect(FileSystem.readDirectoryAsync).not.toHaveBeenCalled();
     });
   });
 });

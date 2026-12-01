@@ -1,27 +1,29 @@
-import React, { useEffect, useState } from 'react';
-import { SafeAreaView, ScrollView, View, Text, TouchableOpacity, Alert, Linking } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { SafeAreaView, ScrollView, View, Text, TouchableOpacity, Alert, Linking, BackHandler } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { MIN_LOADING_DURATION_MS } from '../config';
 import i18n from '../i18n';
 import { predictBirdOnDevice, warmLocalInference } from '../services/localInference';
-import { recordSighting } from '../store/lifeListSlice';
+import { recordSighting, deleteSighting } from '../store/lifeListSlice';
+import { getTopPredictions, needsComparison } from '../domain/prediction';
+import { photoTakenAt, isSameLocalDay } from '../domain/photoDate';
+import { formatSpeciesName, SPECIES_COUNT } from '../domain/species';
 import { spendFilm } from '../store/filmSlice';
 import { recordActivity } from '../store/streakSlice';
 import { spendReroll } from '../store/rewardsSlice';
 import useTrophyCategories from '../hooks/useTrophyCategories';
 
 import Header from '../components/Header';
-import PlaceholderCard from '../components/PlaceholderCard';
 import ImageCard from '../components/ImageCard';
+import Snackbar from '../components/Snackbar';
 import LoadingCard from '../components/LoadingCard';
 import ResultCard from '../components/ResultCard';
 import BirdPatternBackground from '../components/BirdPatternBackground';
 import OutOfFilmModal from '../components/OutOfFilmModal';
-import FilmChoiceModal from '../components/FilmChoiceModal';
 
 export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSettings }) {
     const { t } = useTranslation();
@@ -31,15 +33,35 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [showOutOfFilm, setShowOutOfFilm] = useState(false);
-    const [showFilmChoice, setShowFilmChoice] = useState(false);
-    // Set right before openCamera when an ad (from FilmChoiceModal) earns
-    // this identification for free — read once, by uploadImage's success
-    // handler, then cleared in its finally so it never leaks into a later,
-    // unrelated attempt.
-    const [freeViaAd, setFreeViaAd] = useState(false);
+    // The sighting this result was saved as ({ id, speciesId }), or null
+    // while unsaved: before the swipe matcher is answered, after Undo, or
+    // after "Choose again".
+    const [savedSighting, setSavedSightingState] = useState(null);
+    const savedSightingRef = useRef(null);
+    const setSavedSighting = (value) => {
+        savedSightingRef.current = value;
+        setSavedSightingState(value);
+    };
+    const [snackbar, setSnackbar] = useState(null);
+    const savingRef = useRef(false);
+    // When the photo being identified was taken: null for a camera photo
+    // (taken now), or the gallery photo's own date. Kept for the whole
+    // result so Retry and a later swipe-matcher pick use it too.
+    const photoTakenAtRef = useRef(null);
+    // Which way an identification was started, so the Out of Film reroll
+    // carries on the same way.
+    const pendingSourceRef = useRef('camera');
 
     const dispatch = useDispatch();
-    const sightingsCount = useSelector((state) => state.lifeList.sightings.length);
+    const sightings = useSelector((state) => state.lifeList.sightings);
+    const sightingsCount = sightings.length;
+    // Read inside async save handlers, which would otherwise see the list
+    // from the render they were created in.
+    const sightingsRef = useRef(sightings);
+    sightingsRef.current = sightings;
+    // Sightings removed by Undo or "Choose again" whose deletion may not
+    // have reached the store yet; excluded when deciding what's new.
+    const pendingRemovalIdsRef = useRef(new Set());
     const filmBalance = useSelector((state) => state.film.balance);
     const rerollTokens = useSelector((state) => state.rewards.rerollTokens);
     const unlockedForever = useSelector((state) => state.premium.unlockedForever);
@@ -49,17 +71,14 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const totalTrophyCount = allTrophies.length;
 
     // What this identification will actually cost — mirrors the spend
-    // decision in uploadImage's success handler below (an ad-earned free
-    // pass first, then Film, then a reroll token only once Film is at
-    // zero) so the loading screen never shows a different answer than what
-    // actually gets charged.
+    // decision in uploadImage's success handler below (Film first, then a
+    // reroll token only once Film is at zero) so the loading screen never
+    // shows a different answer than what actually gets charged.
     const spendKind = unlockedForever
         ? 'unlimited'
-        : freeViaAd
-            ? 'free-ad'
-            : filmBalance > 0
-                ? 'film'
-                : 'reroll';
+        : filmBalance > 0
+            ? 'film'
+            : 'reroll';
 
     useEffect(() => {
         if (showOutOfFilm && (unlockedForever || filmBalance > 0)) {
@@ -96,81 +115,156 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
 
             if (!result.canceled) {
                 const uri = result.assets[0].uri;
+                photoTakenAtRef.current = null;
                 setImageUri(uri);
                 uploadImage(uri);
             }
         } catch (error) {
             console.error('Could not open the camera:', error);
-            Alert.alert(t('home.cameraPermissionRequiredTitle'), error?.message || t('home.genericError'));
+            Alert.alert(t('home.cameraErrorTitle'), t('home.cameraErrorMessage'));
         }
     };
 
-    // Nothing is ever spent silently — unlocked-forever players go
-    // straight to the camera, everyone else always sees a choice first:
-    // FilmChoiceModal (Film vs. an ad) while Film is available, or
-    // OutOfFilmModal (reroll/ad/unlock) once it's at zero.
-    //
-    // freeViaAd resets here, at the one entry point for starting a new
-    // attempt, rather than only after a successful upload — otherwise a
-    // free pass earned but never used (e.g. the camera got cancelled
-    // before a photo was taken) would silently carry over and cover a
-    // later attempt the user explicitly chose to pay Film or a reroll for.
-    const pickImage = async () => {
-        setFreeViaAd(false);
-        if (unlockedForever) {
-            await openCamera();
-            return;
+    // The camera opens straight away while there's Film (or the unlock):
+    // a bird won't wait for a dialog. The cost is still never silent: the
+    // header shows the balance, and the loading card says "Using 1 Film for
+    // this ID" before anything is charged. OutOfFilmModal (reroll, ad,
+    // unlock) only interrupts once Film is at zero.
+    // A photo from the gallery: Android's photo picker (no storage
+    // permission), then its crop screen so a small, distant bird can be
+    // framed; the model sees the whole image at low resolution. The date
+    // the photo was taken comes from its EXIF.
+    const chooseFromPhotos = async () => {
+        try {
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ['images'],
+                allowsEditing: true,
+                exif: true,
+                quality: 0.8,
+            });
+            if (result.canceled) return;
+            const asset = result.assets[0];
+            photoTakenAtRef.current = photoTakenAt(asset.exif);
+            setImageUri(asset.uri);
+            uploadImage(asset.uri);
+        } catch (error) {
+            console.error('Could not open the photo picker:', error);
+            Alert.alert(t('home.photosErrorTitle'), t('home.photosErrorMessage'));
         }
-        if (filmBalance <= 0) {
+    };
+
+    const startIdentify = (source) => (source === 'library' ? chooseFromPhotos() : openCamera());
+
+    // Called straight from onPress in places, so anything other than
+    // 'library' (including a press event) means the camera.
+    const pickImage = async (which) => {
+        const source = which === 'library' ? 'library' : 'camera';
+        if (!unlockedForever && filmBalance <= 0) {
+            pendingSourceRef.current = source;
             setShowOutOfFilm(true);
             return;
         }
-        setShowFilmChoice(true);
+        await startIdentify(source);
     };
 
     const handleUseReroll = async () => {
         setShowOutOfFilm(false);
-        await openCamera();
+        await startIdentify(pendingSourceRef.current);
     };
 
-    const handleUseFilm = async () => {
-        setShowFilmChoice(false);
-        await new Promise((resolve) => setTimeout(resolve, 350));
-        await openCamera();
+    // Saving is automatic: a sighting is the whole point of the collection,
+    // so it shouldn't depend on finding a button at the bottom of the
+    // facts. The snackbar's Undo covers the times it shouldn't have been
+    // kept.
+    const saveSighting = async (uri, speciesId, confidence) => {
+        if (savingRef.current) return;
+        savingRef.current = true;
+        // A species the log has never had is a new page in the field
+        // journal, and gets its own quiet stamp; repeat sightings don't.
+        const knownSpecies = new Set(
+            sightingsRef.current
+                .filter((s) => !pendingRemovalIdsRef.current.has(s.id))
+                .map((s) => s.speciesId)
+        );
+        const isNewSpecies = !knownSpecies.has(speciesId);
+        const speciesNumber = knownSpecies.size + 1;
+        // A gallery photo is dated when it was taken. Only a bird seen
+        // today counts towards the streak, so importing old photos can't
+        // build one.
+        const takenAt = photoTakenAtRef.current;
+        const seenToday = !takenAt || isSameLocalDay(takenAt, new Date());
+        try {
+            const updated = await dispatch(
+                recordSighting({ speciesId, confidence, sourceUri: uri, capturedAt: (takenAt ?? new Date()).toISOString() })
+            ).unwrap();
+            if (seenToday) dispatch(recordActivity());
+            setSavedSighting({ id: updated[0].id, speciesId, isNewSpecies, speciesNumber });
+            const name = formatSpeciesName(speciesId);
+            const date = seenToday ? null : takenAt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+            setSnackbar({
+                message: isNewSpecies
+                    ? t(date ? 'home.savedNewSpeciesOnDate' : 'home.savedNewSpecies', { name, number: speciesNumber, total: SPECIES_COUNT, date })
+                    : t(date ? 'home.savedToLogOnDate' : 'home.savedToLog', { name, date }),
+                actionLabel: t('common.undo'),
+                onAction: undoSave,
+            });
+        } catch (err) {
+            console.error('Could not save the sighting:', err);
+            setSnackbar({ message: t('home.saveFailed') });
+        } finally {
+            savingRef.current = false;
+        }
     };
 
-    // FilmChoiceModal's own onClose already ran before showAd() fired, so
-    // by the time the ad is actually watched and this callback fires, the
-    // modal is already gone — just record the free pass and go straight to
-    // the camera, same as choosing "Use 1 Film" would have.
-    const handleAdEarnedFreeId = async () => {
-        setFreeViaAd(true);
-        await openCamera();
+    const removeSavedSighting = () => {
+        const current = savedSightingRef.current;
+        if (current) {
+            pendingRemovalIdsRef.current.add(current.id);
+            dispatch(deleteSighting(current.id)).finally(() => pendingRemovalIdsRef.current.delete(current.id));
+        }
+        setSavedSighting(null);
+    };
+
+    const undoSave = () => {
+        removeSavedSighting();
+        setSnackbar(null);
     };
 
     const uploadImage = async (uri) => {
         setLoading(true);
         setResult(null);
         setError(null);
+        setSavedSighting(null);
+        setSnackbar(null);
         const startedAt = Date.now();
+        let identified = null;
         try {
             const json = await predictBirdOnDevice(uri);
             // Only a successful identification costs anything — a failed
             // request (network/server error) didn't actually use the
             // service, so it shouldn't cost the user anything. 'unlimited'
-            // and 'free-ad' cost nothing either way.
+            // costs nothing either way.
             if (spendKind === 'film') dispatch(spendFilm());
             else if (spendKind === 'reroll') dispatch(spendReroll());
+            identified = json;
             setResult(json);
         } catch (err) {
-            setError(err?.message || i18n.t('home.genericError'));
+            // The underlying message is for developers (model or photo
+            // decoding details); the user gets what to do next instead.
+            console.error('Identification failed:', err);
+            setError(i18n.t('home.identifyFailed'));
         } finally {
             const remaining = MIN_LOADING_DURATION_MS - (Date.now() - startedAt);
             if (remaining > 0) {
                 await new Promise((resolve) => setTimeout(resolve, remaining));
             }
             setLoading(false);
-            setFreeViaAd(false);
+        }
+        // A confident answer is saved as soon as it's shown. One that needs
+        // comparing waits for the user's pick in the swipe matcher.
+        if (identified && !needsComparison(identified)) {
+            const [top] = getTopPredictions(identified);
+            saveSighting(uri, top.class, top.score || 0);
         }
     };
 
@@ -178,12 +272,23 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
         setImageUri(null);
         setResult(null);
         setError(null);
+        setSavedSighting(null);
+        setSnackbar(null);
     };
 
-    const handleSaveSighting = (speciesId, confidence) => {
-        dispatch(recordSighting({ speciesId, confidence, sourceUri: imageUri }));
-        dispatch(recordActivity());
-    };
+    // Android Back on a photo, result or error goes back to the home
+    // screen rather than closing the app. The sighting is already saved by
+    // then, so nothing is lost. While the model is still running, Back is
+    // ignored so the identification it's charging for isn't abandoned.
+    const showingFlow = Boolean(imageUri || result || error);
+    useEffect(() => {
+        if (!showingFlow && !loading) return undefined;
+        const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+            if (!loading) resetToHome();
+            return true;
+        });
+        return () => subscription.remove();
+    }, [showingFlow, loading]);
 
     useEffect(() => {
         warmLocalInference().catch((err) => {
@@ -199,21 +304,42 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                 onOpenSettings={onOpenSettings}
             />
 
+            <View style={styles.mainContent}>
             <ScrollView
                 contentContainerStyle={styles.scrollContainer}
                 showsVerticalScrollIndicator={false}
                 style={styles.mainContent}
             >
                 {/* Main result card */}
-                {result && !loading && <ResultCard uri={imageUri} result={result} onSave={handleSaveSighting} />}
+                {result && !loading && (
+                    <ResultCard
+                        uri={imageUri}
+                        result={result}
+                        savedSpeciesId={savedSighting?.speciesId ?? null}
+                        newSpeciesNumber={savedSighting?.isNewSpecies ? savedSighting.speciesNumber : null}
+                        onSave={(speciesId, confidence) => saveSighting(imageUri, speciesId, confidence)}
+                        onUnsave={() => {
+                            removeSavedSighting();
+                            setSnackbar(null);
+                        }}
+                    />
+                )}
 
                 {/* Photo or placeholder */}
                 {!result && !loading && imageUri && <ImageCard uri={imageUri} />}
                 {!result && !imageUri && (
                     <>
-                        <TouchableOpacity style={styles.heroCard} onPress={pickImage} activeOpacity={0.85}>
+                        <View style={styles.heroCard}>
+                        <TouchableOpacity
+                            style={styles.heroCameraArea}
+                            onPress={pickImage}
+                            activeOpacity={0.85}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('home.heroButtonText')}
+                            accessibilityHint={t('home.heroSubtitle')}
+                        >
                             <View style={styles.heroIconCircle}>
-                                <Feather name="camera" size={32} color="#ffffff" />
+                                <MaterialCommunityIcons name="camera-outline" size={32} color={styles.PALETTE.onPrimary} />
                             </View>
                             <Text style={styles.heroTitle}>{t('home.heroTitle')}</Text>
                             <Text style={styles.heroSubtitle}>{t('home.heroSubtitle')}</Text>
@@ -221,12 +347,28 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                                 <Text style={styles.heroButtonText}>{t('home.heroButtonText')}</Text>
                             </View>
                         </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.choosePhotoButton}
+                            onPress={() => pickImage('library')}
+                            accessibilityRole="button"
+                            accessibilityHint={t('home.chooseFromPhotosHint')}
+                        >
+                            <MaterialCommunityIcons name="image-outline" size={18} color={styles.PALETTE.primaryText} />
+                            <Text style={styles.choosePhotoText}>{t('home.chooseFromPhotos')}</Text>
+                        </TouchableOpacity>
+                        </View>
 
                         <Text style={styles.sectionLabel}>{t('home.sectionLabel')}</Text>
 
-                        <TouchableOpacity style={styles.tile} onPress={onOpenTrophies} activeOpacity={0.8}>
+                        <TouchableOpacity
+                            style={styles.tile}
+                            onPress={onOpenTrophies}
+                            activeOpacity={0.8}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('home.trophyCabinetTileA11y', { unlocked: unlockedTrophyCount, total: totalTrophyCount })}
+                        >
                             <View style={styles.tileLeft}>
-                                <View style={styles.tileIcon}><MaterialCommunityIcons name="trophy" size={22} color={styles.PALETTE.primary} /></View>
+                                <View style={styles.tileIcon}><MaterialCommunityIcons name="trophy" size={22} color={styles.PALETTE.primaryText} /></View>
                                 <View>
                                     <Text style={styles.tileText}>{t('home.trophyCabinetTileTitle')}</Text>
                                     <Text style={styles.tileSub}>{t('home.trophyCabinetTileSub')}</Text>
@@ -237,9 +379,15 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                             </View>
                         </TouchableOpacity>
 
-                        <TouchableOpacity style={styles.tile} onPress={onOpenLifeList} activeOpacity={0.8}>
+                        <TouchableOpacity
+                            style={styles.tile}
+                            onPress={onOpenLifeList}
+                            activeOpacity={0.8}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('home.lifeListTileA11y', { count: sightingsCount })}
+                        >
                             <View style={styles.tileLeft}>
-                                <View style={styles.tileIcon}><Feather name="book-open" size={22} color={styles.PALETTE.primary} /></View>
+                                <View style={styles.tileIcon}><MaterialCommunityIcons name="book-open-variant" size={22} color={styles.PALETTE.primaryText} /></View>
                                 <View>
                                     <Text style={styles.tileText}>{t('home.lifeListTileTitle')}</Text>
                                     <Text style={styles.tileSub}>{t('home.lifeListTileSub')}</Text>
@@ -258,10 +406,10 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                         <Text style={styles.errorTitle}>{t('home.errorTitle')}</Text>
                         <Text style={styles.errorText}>{error}</Text>
                         <View style={styles.errorButtonRow}>
-                            <TouchableOpacity style={styles.resultActionButton} onPress={() => uploadImage(imageUri)}>
+                            <TouchableOpacity style={styles.resultActionButton} accessibilityRole="button" onPress={() => uploadImage(imageUri)}>
                                 <Text style={styles.resultActionText}>{t('common.retry')}</Text>
                             </TouchableOpacity>
-                            <TouchableOpacity style={styles.resultActionButtonSecondary} onPress={pickImage}>
+                            <TouchableOpacity style={styles.resultActionButtonSecondary} accessibilityRole="button" onPress={pickImage}>
                                 <Text style={styles.resultActionTextSecondary}>{t('home.newPhoto')}</Text>
                             </TouchableOpacity>
                         </View>
@@ -273,13 +421,21 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
 
             </ScrollView>
 
+            <Snackbar
+                message={snackbar?.message}
+                actionLabel={snackbar?.actionLabel}
+                onAction={snackbar?.onAction}
+                onDismiss={() => setSnackbar(null)}
+            />
+            </View>
+
             {/* Identify another bird / back to home — fixed to the bottom, like Header is fixed to the top */}
             {result && !loading && (
                 <View style={styles.resultFooter}>
-                    <TouchableOpacity style={styles.resultActionButton} onPress={pickImage}>
+                    <TouchableOpacity style={styles.resultActionButton} accessibilityRole="button" onPress={pickImage}>
                         <Text style={styles.resultActionText}>{t('home.identifyAnotherBird')}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.resultActionButtonSecondary} onPress={resetToHome}>
+                    <TouchableOpacity style={styles.resultActionButtonSecondary} accessibilityRole="button" onPress={resetToHome}>
                         <Text style={styles.resultActionTextSecondary}>{t('home.backToHome')}</Text>
                     </TouchableOpacity>
                 </View>
@@ -290,14 +446,6 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                 onClose={() => setShowOutOfFilm(false)}
                 rerollTokens={rerollTokens}
                 onUseReroll={handleUseReroll}
-            />
-
-            <FilmChoiceModal
-                visible={showFilmChoice}
-                onClose={() => setShowFilmChoice(false)}
-                filmBalance={filmBalance}
-                onUseFilm={handleUseFilm}
-                onAdEarned={handleAdEarnedFreeId}
             />
 
         </SafeAreaView>

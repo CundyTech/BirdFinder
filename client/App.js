@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StatusBar, BackHandler } from 'react-native';
+import { StatusBar, BackHandler, View } from 'react-native';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import './src/i18n';
 import { store } from './src/store';
@@ -139,7 +139,12 @@ function RootNavigator() {
         barStyle={resolvedTheme === 'light' ? 'dark-content' : 'light-content'}
         backgroundColor={styles.PALETTE.bg}
       />
-      {activeScreen}
+      {/* Phone-first layouts: on a tablet or an unfolded foldable, every
+          screen sits in a centred phone-width column instead of stretching
+          its cards across the whole display. */}
+      <View style={styles.appFrame}>
+        <View style={styles.appColumn}>{activeScreen}</View>
+      </View>
     </>
   );
 }

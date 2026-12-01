@@ -1,0 +1,466 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T16:26:30.887Z",
+  "title": "Design System: Bird Finder UK",
+  "extensions": {
+    "colorMeta": {
+      "moss-green": {
+        "role": "primary",
+        "displayName": "Moss Green",
+        "canonical": "oklch(61.8% 0.130 160)",
+        "tonalRamp": [
+          "#001203",
+          "#003017",
+          "#005130",
+          "#00744b",
+          "#1c9968",
+          "#5bbb8d",
+          "#8dddb4",
+          "#beffdc"
+        ]
+      },
+      "gorse-amber": {
+        "role": "secondary",
+        "displayName": "Gorse Amber",
+        "canonical": "oklch(76.9% 0.165 70)",
+        "tonalRamp": [
+          "#180600",
+          "#3a1d00",
+          "#613700",
+          "#895300",
+          "#b57100",
+          "#e29101",
+          "#ffb64a",
+          "#ffdf88"
+        ]
+      },
+      "alert-red": {
+        "role": "tertiary",
+        "displayName": "Alert Red",
+        "canonical": "oklch(64.3% 0.215 28)",
+        "tonalRamp": [
+          "#280000",
+          "#520000",
+          "#800404",
+          "#b0221a",
+          "#e43b2f",
+          "#ff6959",
+          "#ff9a88",
+          "#ffc9b7"
+        ]
+      },
+      "night-slate": {
+        "role": "neutral",
+        "displayName": "Night Slate (dark bg)",
+        "canonical": "rgb(14, 17, 22)",
+        "tonalRamp": [
+          "#090b10",
+          "#22252a",
+          "#3f4247",
+          "#5f6166",
+          "#808286",
+          "#a3a5a8",
+          "#c8c9cb",
+          "#edeef0"
+        ]
+      },
+      "peat": {
+        "role": "neutral",
+        "displayName": "Peat (dark recessed surface)",
+        "canonical": "oklch(20.1% 0.022 251)",
+        "tonalRamp": [
+          "#050c14",
+          "#1e262f",
+          "#3b434b",
+          "#5b626a",
+          "#7d8389",
+          "#a1a5ab",
+          "#c6c9cd",
+          "#eceff1"
+        ]
+      },
+      "slate-card": {
+        "role": "neutral",
+        "displayName": "Slate Card (dark modal)",
+        "canonical": "oklch(20.6% 0.023 268)",
+        "tonalRamp": [
+          "#080b14",
+          "#212530",
+          "#3e424c",
+          "#5d616a",
+          "#7f828a",
+          "#a2a5ab",
+          "#c7c9ce",
+          "#edeef2"
+        ]
+      },
+      "slate-card-raised": {
+        "role": "neutral",
+        "displayName": "Slate Card Raised (dark card)",
+        "canonical": "oklch(25.7% 0.026 255)",
+        "tonalRamp": [
+          "#050b15",
+          "#1d2632",
+          "#3a434e",
+          "#5a626c",
+          "#7c838c",
+          "#a0a6ad",
+          "#c5c9cf",
+          "#eceff3"
+        ]
+      },
+      "slate-hairline": {
+        "role": "neutral",
+        "displayName": "Slate Hairline (dark border)",
+        "canonical": "oklch(29.0% 0.025 255)",
+        "tonalRamp": [
+          "#060b14",
+          "#1d2631",
+          "#3a434e",
+          "#5a626d",
+          "#7c838c",
+          "#a0a6ad",
+          "#c5cad0",
+          "#ebeff3"
+        ]
+      },
+      "lichen-grey": {
+        "role": "neutral",
+        "displayName": "Lichen Grey (dark muted text)",
+        "canonical": "oklch(71.9% 0.022 248)",
+        "tonalRamp": [
+          "#090b0e",
+          "#21262a",
+          "#3c4349",
+          "#5a626a",
+          "#7a848e",
+          "#9ba7b3",
+          "#c0cbd5",
+          "#e6f0f9"
+        ]
+      },
+      "pale-sky": {
+        "role": "neutral",
+        "displayName": "Pale Sky (dark primary text)",
+        "canonical": "oklch(94.6% 0.016 253)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242527",
+          "#404245",
+          "#5e6266",
+          "#7e8388",
+          "#a0a6ad",
+          "#c3cad2",
+          "#e7eff9"
+        ]
+      },
+      "mist": {
+        "role": "neutral",
+        "displayName": "Mist (light bg)",
+        "canonical": "oklch(97.2% 0.005 258)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#414243",
+          "#606162",
+          "#818284",
+          "#a4a5a7",
+          "#c7c9cc",
+          "#edeff1"
+        ]
+      },
+      "mist-surface": {
+        "role": "neutral",
+        "displayName": "Mist Surface (light card and well)",
+        "canonical": "oklch(95.7% 0.006 255)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#414243",
+          "#606163",
+          "#818285",
+          "#a3a5a8",
+          "#c7c9cd",
+          "#eceff3"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper (light modal, on-primary text)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "mist-hairline": {
+        "role": "neutral",
+        "displayName": "Mist Hairline (light border)",
+        "canonical": "oklch(91.7% 0.010 252)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#404244",
+          "#5f6164",
+          "#808386",
+          "#a2a5aa",
+          "#c5cacf",
+          "#eaeff5"
+        ]
+      },
+      "stone-grey": {
+        "role": "neutral",
+        "displayName": "Stone Grey (light muted text)",
+        "canonical": "oklch(50.5% 0.023 250)",
+        "tonalRamp": [
+          "#070c11",
+          "#1f262d",
+          "#3a434d",
+          "#58626e",
+          "#79848f",
+          "#9da6b0",
+          "#c2cad3",
+          "#e9eff6"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink (light primary text)",
+        "canonical": "oklch(19.9% 0.014 258)",
+        "tonalRamp": [
+          "#080b11",
+          "#21252b",
+          "#3e4248",
+          "#5e6167",
+          "#808287",
+          "#a3a5a9",
+          "#c7c9cc",
+          "#edeef0"
+        ]
+      },
+      "moss-green-deep": {
+        "role": "primary",
+        "displayName": "Deep Moss (button fill)",
+        "canonical": "#17805a"
+      },
+      "moss-text-light": {
+        "role": "primary",
+        "displayName": "Moss text (light)",
+        "canonical": "#136b4c"
+      },
+      "moss-text-dark": {
+        "role": "primary",
+        "displayName": "Moss text (dark)",
+        "canonical": "#2fb37d"
+      },
+      "gorse-text-light": {
+        "role": "secondary",
+        "displayName": "Gorse text (light)",
+        "canonical": "#8a5200"
+      },
+      "alert-text-light": {
+        "role": "tertiary",
+        "displayName": "Alert text (light)",
+        "canonical": "#b71c1c"
+      },
+      "alert-text-dark": {
+        "role": "tertiary",
+        "displayName": "Alert text (dark)",
+        "canonical": "#ff6659"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Home hero title only."
+      },
+      "title-large": {
+        "displayName": "Title Large",
+        "purpose": "Screen, category and swipe-card titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Tile, trophy and modal titles; button text."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Hero subtitle, error text, empty states."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Fun facts, lore, stat rows, tile subtitles."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Subtitles, progress text, option descriptions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase spaced field names, 11-13px."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "swipe-fling",
+        "value": "220ms timing",
+        "purpose": "Swipe-matcher card flung off-screen after passing 25% of screen width."
+      },
+      {
+        "name": "swipe-snap-back",
+        "value": "spring, friction 6",
+        "purpose": "Swipe-matcher card returning to centre when released short of the threshold."
+      },
+      {
+        "name": "press-fade",
+        "value": "TouchableOpacity default",
+        "purpose": "Pressed feedback on every touchable."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid green action per screen: Take a Photo, Save sighting.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/></svg>Take a Photo</button>",
+      "css": ".ds-btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: #17805a; color: #ffffff; font: 700 16px Roboto, system-ui, sans-serif; padding: 14px 20px; border: none; border-radius: 12px; cursor: pointer; transition: opacity 0.15s; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:active { opacity: 0.7; } .ds-btn-primary:focus-visible { outline: 2px solid #e6eef8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Raised-slate companion to the primary action in the result footer.",
+      "html": "<button class=\"ds-btn-secondary\">Back to Home</button>",
+      "css": ".ds-btn-secondary { width: 100%; background: #1b2430; color: #e6eef8; font: 700 15px Roboto, system-ui, sans-serif; padding: 14px 20px; border: none; border-radius: 14px; cursor: pointer; transition: opacity 0.15s; } .ds-btn-secondary:hover { opacity: 0.9; } .ds-btn-secondary:active { opacity: 0.7; } .ds-btn-secondary:focus-visible { outline: 2px solid #1f9d6b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Menu Tile",
+      "kind": "card",
+      "refersTo": "tile",
+      "description": "Home-screen entry into a collection screen, with a tinted icon well and a count badge.",
+      "html": "<button class=\"ds-tile\"><span class=\"ds-tile-left\"><span class=\"ds-tile-icon\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1f9d6b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\"/></svg></span><span><span class=\"ds-tile-title\">My Sightings Log</span><span class=\"ds-tile-sub\">Your recorded sightings</span></span></span><span class=\"ds-tile-count\">12 / 60</span></button>",
+      "css": ".ds-tile { display: flex; align-items: center; justify-content: space-between; width: 100%; background: #1b2430; border: 1px solid #232c38; border-radius: 12px; padding: 16px; cursor: pointer; text-align: left; transition: border-color 0.15s; } .ds-tile:hover { border-color: #1f9d6b; } .ds-tile:focus-visible { outline: 2px solid #1f9d6b; outline-offset: 2px; } .ds-tile-left { display: flex; align-items: center; } .ds-tile-icon { width: 54px; height: 54px; border-radius: 14px; background: rgba(31,157,107,0.16); display: flex; align-items: center; justify-content: center; margin-right: 12px; } .ds-tile-title { display: block; color: #e6eef8; font: 700 16px Roboto, system-ui, sans-serif; } .ds-tile-sub { display: block; color: #9aa6b2; font: 400 13px Roboto, system-ui, sans-serif; margin-top: 2px; } .ds-tile-count { background: #0f1720; color: #2fb37d; font: 700 12px Roboto, system-ui, sans-serif; border-radius: 8px; padding: 4px 8px; }"
+    },
+    {
+      "name": "Film Badge",
+      "kind": "chip",
+      "refersTo": "badge-film",
+      "description": "Header badge showing the remaining Film balance, on an amber tint.",
+      "html": "<span class=\"ds-badge-film\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"2.18\"/><path d=\"M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5\"/></svg>5</span>",
+      "css": ".ds-badge-film { display: inline-flex; align-items: center; gap: 4px; background: rgba(245,158,11,0.14); color: #f59e0b; font: 700 13px Roboto, system-ui, sans-serif; border-radius: 12px; padding: 4px 8px; }"
+    },
+    {
+      "name": "Species Chip",
+      "kind": "chip",
+      "refersTo": "chip-species",
+      "description": "Species in an expanded trophy; caught species switch to a green tint.",
+      "html": "<span class=\"ds-chip\">Barn Owl</span> <span class=\"ds-chip ds-chip-caught\">Dunnock</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; background: #0f1720; color: #9aa6b2; font: 400 12px Roboto, system-ui, sans-serif; border-radius: 20px; padding: 6px 10px; } .ds-chip-caught { background: rgba(31,157,107,0.16); color: #e6eef8; font-weight: 600; }"
+    },
+    {
+      "name": "Rarity Meter",
+      "kind": "custom",
+      "description": "Five amber segment pips in a recessed Peat row with the tier label right-aligned.",
+      "html": "<div class=\"ds-rarity\"><span class=\"ds-rarity-label\">Rarity</span><span class=\"ds-rarity-pips\"><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i></i><i></i></span><span class=\"ds-rarity-tier\">Uncommon</span></div>",
+      "css": ".ds-rarity { display: flex; align-items: center; background: #0f1720; border-radius: 10px; padding: 10px 12px; } .ds-rarity-label { color: #9aa6b2; font: 700 13px Roboto, system-ui, sans-serif; margin-right: 10px; } .ds-rarity-pips { display: flex; gap: 5px; margin-right: 10px; } .ds-rarity-pips i { width: 18px; height: 9px; border-radius: 3px; background: rgba(154,166,178,0.25); } .ds-rarity-pips i.on { background: #f59e0b; } .ds-rarity-tier { flex: 1; text-align: right; color: #e6eef8; font: 700 13px Roboto, system-ui, sans-serif; }"
+    },
+    {
+      "name": "Trophy Card",
+      "kind": "card",
+      "description": "Collectible trophy with icon well, progress bar; unlocked state stamps an amber border.",
+      "html": "<div class=\"ds-trophy ds-trophy-unlocked\"><div class=\"ds-trophy-head\"><span class=\"ds-trophy-icon\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z\"/><path d=\"M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3\"/></svg></span><span><span class=\"ds-trophy-name\">Rare Collector</span><span class=\"ds-trophy-progress\">12 of 12 species</span></span></div><div class=\"ds-trophy-track\"><div class=\"ds-trophy-fill\" style=\"width:100%\"></div></div></div>",
+      "css": ".ds-trophy { background: #1b2430; border: 1px solid #232c38; border-radius: 16px; padding: 14px; } .ds-trophy-unlocked { border-color: #f59e0b; } .ds-trophy-head { display: flex; align-items: center; } .ds-trophy-icon { width: 48px; height: 48px; border-radius: 24px; background: rgba(245,158,11,0.18); display: flex; align-items: center; justify-content: center; margin-right: 12px; } .ds-trophy-name { display: block; color: #e6eef8; font: 800 16px Roboto, system-ui, sans-serif; } .ds-trophy-progress { display: block; color: #9aa6b2; font: 400 12px Roboto, system-ui, sans-serif; margin-top: 2px; } .ds-trophy-track { height: 6px; border-radius: 3px; background: #0f1720; overflow: hidden; margin-top: 10px; } .ds-trophy-fill { height: 100%; border-radius: 3px; background: #f59e0b; }"
+    },
+    {
+      "name": "Confidence Badge",
+      "kind": "chip",
+      "refersTo": "badge-confidence",
+      "description": "Result confidence pill: green when confident, amber below 90%.",
+      "html": "<span class=\"ds-conf\">96% match</span> <span class=\"ds-conf ds-conf-low\">72% match</span>",
+      "css": ".ds-conf { display: inline-block; background: #17805a; color: #ffffff; font: 700 14px Roboto, system-ui, sans-serif; border-radius: 20px; padding: 6px 12px; } .ds-conf-low { background: #f59e0b; color: #0e1116; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Field Journal",
+    "overview": "It's a naturalist's notebook opened at dusk. The pages are quiet slate, the ink is moss green, and every sighting is stamped in gorse amber. The interface stays calm and lets the bird photo be the brightest thing on screen. The two brand colours are kept for the moments that matter: green for \"go and identify\", amber for things you've earned, things that are rare, and things to be careful about.\n\nThe journal is also a collection. Cards, tiles and trophies behave like physical things you keep. They're rounded, flat and sit on hairline borders, and when something is unlocked or caught its border changes to green or amber, like a stamp in the margin. On the home screen a faint line-drawn pattern of birds, feathers, nests and binoculars sits behind everything, like doodles at the edge of a notebook page.\n\nLight and dark are equal partners. Every screen, texture and state is designed and checked in both, and neither theme is a derivative of the other. The journal is aimed at grown-up casual birders. It should never look cartoonish or childish, it should never look clinical or like a lab tool, and the collecting side should never feel like a casino or loot box.",
+    "keyCharacteristics": [
+      "Equal light and dark themes that switch only the neutral colours.",
+      "One signature green, plus amber for rarity, rewards, Film and low confidence.",
+      "Hairline borders instead of shadows.",
+      "Rounded, tactile cards that change border colour when caught or unlocked.",
+      "The system font in heavy weights. Hierarchy comes from weight, not from a display face.",
+      "The bird photo is always the brightest thing on screen."
+    ],
+    "rules": [
+      {
+        "name": "The One Green Rule",
+        "body": "Moss Green marks the main action and \"caught\" state. A screen has one solid green button. Everything else that's green is a low-opacity tint or a border.",
+        "section": "colors"
+      },
+      {
+        "name": "The Amber Means Earned Rule",
+        "body": "Amber is for rarity, rewards, Film and caution. It is never used for a plain action button, so its warmth keeps that meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The Brand Is Constant Rule",
+        "body": "The three brand colours keep the same values in light and dark for fills, tints, borders, pips and graphics (BRAND in client/src/styles.js). Text is the exception: it uses the brand text colours, which are tuned per theme so they stay readable.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Carries Hierarchy Rule",
+        "body": "Make a heading stand out with weight (700 → 800) before size. Don't bring in a second typeface for headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Scale-With-System Rule",
+        "body": "Sizes are React Native font units, so they follow the user's system font-size setting. Never turn off allowFontScaling on text that matters.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Not Shadow Rule",
+        "body": "A card is raised with a 1px Slate Hairline border and one tonal step, never with elevation or shadow*.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Stamp Rule",
+        "body": "A change of state shows as a change of border colour: green when caught or selected, amber when unlocked. Don't add a glow, extra lift or a badge on top.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Text Passes Rule",
+        "body": "No text uses a raw brand colour. Green, amber and red text, and the icons that sit beside it, come from primaryText, accentText and dangerText; solid green buttons use primaryFill with onPrimary text.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do design and judge every screen in both light and dark, including decorative textures like the home bird pattern, which needs a stroke colour for each theme.",
+      "Do take every colour from PALETTE (useAppStyles()), so both themes resolve correctly.",
+      "Do use one solid Moss Green action per screen. Make other emphasis a tint or a border.",
+      "Do keep amber for rarity, rewards, Film and caution.",
+      "Do raise cards with a 1px hairline and a tonal step, and show caught or unlocked state with a border colour change.",
+      "Do use white (#ffffff) text on Deep Moss buttons and Night Slate text on Gorse Amber fills.",
+      "Do keep heading weight at 700–800 and use uppercase spaced labels only for small field names (11–13px).",
+      "Do give every touch target at least 48×48dp, padding the hit area with hitSlop where the visible control is smaller.",
+      "Do let the bird photo be the brightest, most saturated thing on screen."
+    ],
+    "donts": [
+      "Don't add drop shadows or Android elevation to cards, tiles or buttons.",
+      "Don't hard-code dark-only colours (#ffffff text, #2a2a2a panels, #b9c6dc) in components. They break the light theme.",
+      "Don't make it look cartoonish or childish: no bubbly mascots, primary-colour kids'-game styling or novelty fonts.",
+      "Don't make it look clinical: no dense data tables or lab-tool layouts. Species facts stay short and friendly.",
+      "Don't make rewards or Film look like a casino: no confetti storms, flashing loot reveals, countdown pressure or pushy upsell styling around the unlock.",
+      "Don't bring in a second typeface. Hierarchy comes from weight within the system font.",
+      "Don't use Alert Red for anything except real errors and the streak flame."
+    ]
+  }
+}

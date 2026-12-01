@@ -21,29 +21,12 @@ export default function SpeciesFactsCard({ speciesId, speciesName }) {
 
   if (!speciesName) return null;
 
-  if (isLoading) {
-    return (
-      <View style={styles.referenceLoading}>
-        <ActivityIndicator size="small" color={styles.PALETTE.primary} />
-        <Text style={styles.referenceLoadingText}>{t('components.speciesFactsCard.loadingFacts')}</Text>
-      </View>
-    );
-  }
-
-  if (isError) {
-    return (
-      <View style={styles.referenceErrorCard}>
-        <Text style={styles.referenceErrorText}>{t('components.speciesFactsCard.loadError')}</Text>
-        <TouchableOpacity onPress={() => refetch()} accessibilityRole="button" accessibilityLabel={t('components.speciesFactsCard.retryAccessibilityLabel')}>
-          <Text style={styles.referenceErrorRetry}>{t('common.retry')}</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
-  if (!info) return null;
-
-  const stats = [
+  // The name and the bundled profile (fun fact, prey, migration, lore)
+  // ship with the app, so the card always shows them, offline included.
+  // Only the photo, scientific name and family/order/status come from
+  // iNaturalist; those fill in when they arrive, and a notice in their
+  // place says when they couldn't be fetched.
+  const stats = !info ? [] : [
     info.family && { key: 'family', label: t('components.speciesFactsCard.family'), value: info.family },
     info.order && { key: 'order', label: t('components.speciesFactsCard.order'), value: info.order },
     info.conservationStatus && {
@@ -61,20 +44,46 @@ export default function SpeciesFactsCard({ speciesId, speciesName }) {
   return (
     <View style={styles.factsCard}>
       <View style={styles.factsCardTopRow}>
-        {info.photoUrl ? (
+        {info?.photoUrl ? (
           <Image source={{ uri: info.photoUrl }} style={styles.factsCardImage} />
         ) : (
           <View style={[styles.factsCardImage, styles.factsCardImagePlaceholder]}>
-            <MaterialCommunityIcons name="bird" size={28} color={styles.PALETTE.mutedText} />
+            {isLoading ? (
+              <ActivityIndicator size="small" color={styles.PALETTE.primary} />
+            ) : (
+              <MaterialCommunityIcons name="bird" size={28} color={styles.PALETTE.mutedText} />
+            )}
           </View>
         )}
         <View style={styles.factsCardHeaderText}>
-          <Text style={styles.factsCardName}>{info.commonName || speciesName}</Text>
-          {info.scientificName && <Text style={styles.factsCardSciName}>{info.scientificName}</Text>}
+          <Text style={styles.factsCardName} accessibilityRole="header">{info?.commonName || speciesName}</Text>
+          {info?.scientificName && <Text style={styles.factsCardSciName}>{info.scientificName}</Text>}
         </View>
       </View>
 
       <RarityMeter rarity={rarity} />
+
+      {isLoading && (
+        <View style={styles.factsNotice}>
+          <ActivityIndicator size="small" color={styles.PALETTE.mutedText} />
+          <Text style={styles.factsNoticeText}>{t('components.speciesFactsCard.loadingFacts')}</Text>
+        </View>
+      )}
+
+      {isError && !info && (
+        <View style={styles.factsNotice}>
+          <MaterialCommunityIcons name="wifi-off" size={14} color={styles.PALETTE.mutedText} />
+          <Text style={styles.factsNoticeText}>{t('components.speciesFactsCard.loadError')}</Text>
+          <TouchableOpacity
+            onPress={() => refetch()}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            accessibilityRole="button"
+            accessibilityLabel={t('components.speciesFactsCard.retryAccessibilityLabel')}
+          >
+            <Text style={styles.referenceErrorRetry}>{t('common.retry')}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {stats.length > 0 && (
         <View style={styles.referenceStatsGrid}>
@@ -130,7 +139,7 @@ export default function SpeciesFactsCard({ speciesId, speciesName }) {
       {deepDiveLoreUnlocked && deepDive && (
         <View style={styles.deepDiveBox}>
           <View style={styles.deepDiveLabelRow}>
-            <MaterialCommunityIcons name="book-open-page-variant" size={13} color={styles.PALETTE.primary} />
+            <MaterialCommunityIcons name="book-open-page-variant" size={13} color={styles.PALETTE.primaryText} />
             <Text style={styles.deepDiveLabel}>{t('components.speciesFactsCard.deepDive')}</Text>
           </View>
           <Text style={styles.deepDiveText}>{deepDive}</Text>

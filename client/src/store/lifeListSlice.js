@@ -1,14 +1,19 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { loadSightings, addSighting, removeSighting } from '../services/lifeListStorage';
+import { loadSightings, addSighting, removeSighting, pruneOrphanedPhotos } from '../services/lifeListStorage';
 
 export const hydrateLifeList = createAsyncThunk('lifeList/hydrate', async () => {
-  return loadSightings();
+  const sightings = await loadSightings();
+  // Housekeeping only: a failure here must never block loading the log.
+  pruneOrphanedPhotos(sightings).catch((err) => {
+    console.warn('Could not prune orphaned sighting photos:', err?.message || err);
+  });
+  return sightings;
 });
 
 export const recordSighting = createAsyncThunk(
   'lifeList/recordSighting',
-  async ({ speciesId, confidence, sourceUri }) => {
-    return addSighting({ speciesId, confidence, sourceUri });
+  async ({ speciesId, confidence, sourceUri, capturedAt }) => {
+    return addSighting({ speciesId, confidence, sourceUri, capturedAt });
   }
 );
 

@@ -1,6 +1,4 @@
-import { StyleSheet, Dimensions } from 'react-native';
-
-const { width } = Dimensions.get('window');
+import { StyleSheet } from 'react-native';
 
 // Brand colors stay the same in both themes — only the neutral surfaces and
 // text below flip. Exported on its own for the rare non-component context
@@ -12,10 +10,39 @@ export const BRAND = {
   danger: '#f44336', // reserved strictly for real errors
 };
 
+// The brand colours above are for fills, tints, borders and graphics. As
+// text they don't reach WCAG AA (4.5:1) on every surface, so text and
+// solid buttons use these instead. primaryFill is a deeper Moss Green that
+// carries white text in both themes; the *Text colours are tuned per theme
+// to pass on that theme's backgrounds and on the brand tints.
+const BRAND_TEXT = {
+  light: { primaryText: '#136b4c', accentText: '#8a5200', dangerText: '#b71c1c' },
+  dark: { primaryText: '#2fb37d', accentText: '#f59e0b', dangerText: '#ff6659' },
+};
+const PRIMARY_FILL = '#17805a';
+
+// Widest the app's content column and dialogs get. The app is designed for
+// phones held upright; wider windows centre the content at this width.
+const APP_MAX_WIDTH = 560;
+const MODAL_MAX_WIDTH = 440;
+const ON_PRIMARY = '#ffffff';
+
 function buildPalette(theme) {
+  const brandText = {
+    ...BRAND_TEXT[theme === 'light' ? 'light' : 'dark'],
+    primaryFill: PRIMARY_FILL,
+    onPrimary: ON_PRIMARY,
+    // Brand washes behind icons, chips, badges and boxes. One strength per
+    // colour so the same meaning always reads the same.
+    primaryTint: 'rgba(31, 157, 107, 0.14)',
+    primaryTintStrong: 'rgba(31, 157, 107, 0.28)',
+    accentTint: 'rgba(245, 158, 11, 0.14)',
+    dangerTint: 'rgba(244, 67, 54, 0.14)',
+  };
   if (theme === 'light') {
     return {
       ...BRAND,
+      ...brandText,
       bg: '#f4f6f9',
       surface: '#eef1f5',
       card: '#ffffff',
@@ -30,6 +57,7 @@ function buildPalette(theme) {
   // Field-guide dark theme (the app's original, and still the default).
   return {
     ...BRAND,
+    ...brandText,
     bg: 'rgb(14, 17, 22)', // very dark slate
     surface: '#0f1720',
     card: '#131722', // slightly lighter card
@@ -48,6 +76,19 @@ export function createStyles(theme) {
   const PALETTE = buildPalette(theme);
 
   return StyleSheet.create({
+  // Root frame and column (App.js). The column caps every screen at phone
+  // width so tablets and unfolded foldables get a centred layout rather
+  // than stretched cards; on a phone it is simply full width.
+  appFrame: {
+    flex: 1,
+    backgroundColor: PALETTE.bg,
+    alignItems: 'center',
+  },
+  appColumn: {
+    flex: 1,
+    width: '100%',
+    maxWidth: APP_MAX_WIDTH,
+  },
   container: {
     flex: 1,
     backgroundColor: PALETTE.bg,
@@ -72,6 +113,20 @@ export function createStyles(theme) {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 4,
+  },
+  // Large-text header: logo and settings align to the top of the name
+  // instead of the middle of the taller text block.
+  brandRowStacked: {
+    alignItems: 'flex-start',
+  },
+  headerBadges: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  headerBadgesStacked: {
+    flexWrap: 'wrap',
+    marginTop: 8,
   },
   logoMark: {
     width: 40,
@@ -109,15 +164,14 @@ export function createStyles(theme) {
   streakBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(244, 67, 54, 0.14)',
+    backgroundColor: PALETTE.dangerTint,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 4,
     gap: 4,
-    marginRight: 8,
   },
   streakBadgeText: {
-    color: PALETTE.danger,
+    color: PALETTE.dangerText,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -139,14 +193,14 @@ export function createStyles(theme) {
   filmBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    backgroundColor: PALETTE.accentTint,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 4,
     gap: 4,
   },
   filmBadgeText: {
-    color: PALETTE.accent,
+    color: PALETTE.accentText,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -162,9 +216,15 @@ export function createStyles(theme) {
   statusUnhealthy: {
     backgroundColor: PALETTE.danger,
   },
+  // Settings cog: a 48dp touch area around the 20px icon. The negative
+  // right margin keeps the icon where it sat against the gutter.
   settingsButton: {
-    marginLeft: 10,
-    padding: 2,
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: -2,
+    marginRight: -12,
   },
   healthBanner: {
     flexDirection: 'row',
@@ -178,7 +238,7 @@ export function createStyles(theme) {
     marginLeft: 8,
   },
   healthBannerError: {
-    backgroundColor: 'rgba(244, 67, 54, 0.12)',
+    backgroundColor: PALETTE.dangerTint,
     borderRadius: 10,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -186,7 +246,7 @@ export function createStyles(theme) {
     alignItems: 'center',
   },
   healthBannerErrorText: {
-    color: PALETTE.danger,
+    color: PALETTE.dangerText,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -197,12 +257,6 @@ export function createStyles(theme) {
     marginBottom: 14,
     borderWidth: 1,
     borderColor: PALETTE.cardBorder,
-  },
-  image: {
-    width: width - 96,
-    height: width - 240,
-    borderRadius: 8,
-    resizeMode: 'cover',
   },
 
   // Home screen hero CTA — the one thing this app does
@@ -216,11 +270,32 @@ export function createStyles(theme) {
     borderWidth: 1,
     borderColor: PALETTE.cardBorder,
   },
+  // The camera action fills the hero card; "Choose from photos" sits under
+  // it as a quieter, separately focusable link.
+  heroCameraArea: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  choosePhotoButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    marginTop: 8,
+    marginBottom: -12,
+  },
+  choosePhotoText: {
+    color: PALETTE.primaryText,
+    fontSize: 15,
+    fontWeight: '700',
+  },
   heroIconCircle: {
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -239,14 +314,14 @@ export function createStyles(theme) {
     marginBottom: 20,
   },
   heroButton: {
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     paddingVertical: 14,
     borderRadius: 12,
     width: '100%',
     alignItems: 'center',
   },
   heroButtonText: {
-    color: '#ffffff',
+    color: PALETTE.onPrimary,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -268,52 +343,6 @@ export function createStyles(theme) {
     paddingVertical: 18,
   },
 
-  placeholderContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 40,
-  },
-  placeholderCard: {
-    backgroundColor: PALETTE.card,
-    borderRadius: 12,
-    padding: 18,
-    alignItems: 'flex-start',
-    marginBottom: 14,
-  },
-  placeholderIcon: {
-    fontSize: 72,
-    marginBottom: 18,
-    opacity: 0.85,
-  },
-  placeholderTitle: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#ffffff',
-    textAlign: 'center',
-    marginBottom: 12,
-  },
-  placeholderText: {
-    fontSize: 15,
-    color: '#b9c6dc',
-    textAlign: 'center',
-    lineHeight: 24,
-    marginBottom: 22,
-  },
-  placeholderHint: {
-    backgroundColor: '#2a2a2a',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 25,
-    borderWidth: 1,
-    borderColor: '#444',
-  },
-  placeholderHintText: {
-    color: '#ffffff',
-    fontSize: 14,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
   errorCard: {
     backgroundColor: PALETTE.card,
     borderRadius: 12,
@@ -324,7 +353,7 @@ export function createStyles(theme) {
     borderColor: PALETTE.cardBorder,
   },
   errorTitle: {
-    color: PALETTE.danger,
+    color: PALETTE.dangerText,
     fontSize: 16,
     fontWeight: '700',
     marginBottom: 6,
@@ -362,20 +391,12 @@ export function createStyles(theme) {
     width: 86,
     height: 86,
     borderRadius: 43,
-    backgroundColor: 'rgba(31, 157, 107, 0.12)',
+    backgroundColor: PALETTE.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(31, 157, 107, 0.28)',
+    borderColor: PALETTE.primaryTintStrong,
     marginBottom: 14,
-  },
-  loadingEyebrow: {
-    color: PALETTE.primary,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    marginBottom: 8,
   },
   loadingText: {
     color: PALETTE.textOnDark,
@@ -422,17 +443,45 @@ export function createStyles(theme) {
     resizeMode: 'cover',
   },
   confidenceBadgeRow: {
-    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
     marginBottom: 12,
   },
+  // First-time species stamp (NewSpeciesStamp.js): a pill with a 1.5px
+  // stamp border, green by default and amber for a Rare or Very rare find.
+  newSpeciesStamp: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1.5,
+    borderColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryTint,
+    borderRadius: 20,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+  },
+  newSpeciesStampRare: {
+    borderColor: PALETTE.accent,
+    backgroundColor: PALETTE.accentTint,
+  },
+  newSpeciesStampText: {
+    color: PALETTE.primaryText,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  newSpeciesStampTextRare: {
+    color: PALETTE.accentText,
+  },
   confidenceBadge: {
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
   },
   confidenceText: {
-    color: '#ffffff',
+    color: PALETTE.onPrimary,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -453,23 +502,8 @@ export function createStyles(theme) {
     fontSize: 13,
     marginLeft: 8,
   },
-  referenceErrorCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: PALETTE.cardAlt,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 20,
-  },
-  referenceErrorText: {
-    flex: 1,
-    color: PALETTE.mutedText,
-    fontSize: 12,
-    marginRight: 12,
-  },
   referenceErrorRetry: {
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -496,7 +530,7 @@ export function createStyles(theme) {
     fontWeight: '700',
   },
   referenceStatStatus: {
-    color: PALETTE.accent,
+    color: PALETTE.accentText,
   },
   birdClass: {
     fontSize: 14,
@@ -544,14 +578,14 @@ export function createStyles(theme) {
   },
   resultActionButton: {
     flex: 1,
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     borderRadius: 14,
     paddingVertical: 14,
     alignItems: 'center',
     marginRight: 8,
   },
   resultActionText: {
-    color: PALETTE.card,
+    color: PALETTE.onPrimary,
     fontWeight: '700',
   },
   resultActionButtonSecondary: {
@@ -569,7 +603,7 @@ export function createStyles(theme) {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     borderRadius: 14,
     paddingVertical: 15,
     marginBottom: 16,
@@ -579,14 +613,84 @@ export function createStyles(theme) {
     borderWidth: 1,
     borderColor: PALETTE.primary,
   },
+  // Confirmation line under the facts once the sighting is in the log;
+  // a status, not a button, so the footer keeps the screen's one green
+  // action.
+  savedStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    marginBottom: 16,
+  },
+  savedStatusText: {
+    color: PALETTE.mutedText,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
+  // Bottom-of-content confirmation with an optional action (Undo).
+  snackbar: {
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    bottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: PALETTE.card,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: PALETTE.cardBorder,
+    paddingVertical: 6,
+    paddingLeft: 16,
+    paddingRight: 6,
+    minHeight: 48,
+  },
+  snackbarText: {
+    flex: 1,
+    color: PALETTE.textOnDark,
+    fontSize: 14,
+    paddingVertical: 8,
+  },
+  snackbarAction: {
+    minHeight: 40,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+  },
+  snackbarActionText: {
+    color: PALETTE.primaryText,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+
+  // Facts card notices (loading / couldn't load) for the online-only part
+  // of the card; sits on the recessed surface so it reads inside the card.
+  factsNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: PALETTE.surface,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginTop: 4,
+    marginBottom: 12,
+    gap: 8,
+  },
+  factsNoticeText: {
+    flex: 1,
+    color: PALETTE.mutedText,
+    fontSize: 12,
+  },
+
   saveButtonText: {
-    color: '#ffffff',
+    color: PALETTE.onPrimary,
     fontSize: 15,
     fontWeight: '700',
     marginLeft: 8,
   },
   saveButtonTextSaved: {
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
   },
 
   // Tinder-style candidate matcher (low-confidence result)
@@ -655,9 +759,9 @@ export function createStyles(theme) {
     marginBottom: 14,
   },
   swipeArrowButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: PALETTE.cardAlt,
     borderWidth: 1,
     borderColor: PALETTE.cardBorder,
@@ -667,14 +771,14 @@ export function createStyles(theme) {
   matchButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: PALETTE.primary,
+    backgroundColor: PALETTE.primaryFill,
     borderRadius: 30,
     paddingVertical: 14,
     paddingHorizontal: 22,
     gap: 8,
   },
   matchButtonText: {
-    color: '#ffffff',
+    color: PALETTE.onPrimary,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -695,7 +799,7 @@ export function createStyles(theme) {
     backgroundColor: PALETTE.primary,
   },
   swipeAgainLink: {
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
     fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
@@ -703,35 +807,48 @@ export function createStyles(theme) {
     textDecorationLine: 'underline',
   },
 
-  actionPanel: {
-    position: 'absolute',
-    bottom: 18,
-    left: 20,
-    right: 20,
-    backgroundColor: 'transparent',
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    alignItems: 'center',
+  // Quiet text action under the swipe matcher, and "Compare again" on the
+  // no-match card. Padded to a 48dp touch target.
+  noneOfTheseButton: {
+    alignSelf: 'center',
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    marginTop: 8,
   },
-  mainActionButton: {
-    backgroundColor: PALETTE.primary,
-    paddingVertical: 16,
+  noneOfTheseText: {
+    color: PALETTE.mutedText,
+    fontSize: 14,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
+  },
+
+  // Shown after "None of these": the bird isn't one the app knows.
+  noMatchCard: {
+    backgroundColor: PALETTE.cardAlt,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: PALETTE.cardBorder,
+    paddingVertical: 20,
     paddingHorizontal: 20,
-    borderRadius: 12,
     alignItems: 'center',
-    width: '100%'
+    marginBottom: 16,
   },
-  mainActionText: {
-    color: PALETTE.card,
+  noMatchTitle: {
+    color: PALETTE.textOnDark,
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '800',
+    textAlign: 'center',
+    marginTop: 12,
+    marginBottom: 6,
   },
-  mainActionSubtext: {
-    color: PALETTE.card,
-    fontSize: 13,
-    marginTop: 4,
-    opacity: 0.95,
+  noMatchBody: {
+    color: PALETTE.mutedText,
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: 'center',
   },
+
 
   // Home-screen menu tile (Trophy Cabinet, My Sightings Log)
   tile: {
@@ -749,7 +866,7 @@ export function createStyles(theme) {
     width: 54,
     height: 54,
     borderRadius: 14,
-    backgroundColor: 'rgba(31, 157, 107, 0.16)',
+    backgroundColor: PALETTE.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -762,7 +879,7 @@ export function createStyles(theme) {
     paddingVertical: 4,
   },
   tileCountBadgeText: {
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -912,7 +1029,7 @@ export function createStyles(theme) {
   trophyCategoryProgress: {
     fontSize: 13,
     fontWeight: '700',
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
   },
   trophyCategoryDescription: {
     fontSize: 12,
@@ -947,7 +1064,7 @@ export function createStyles(theme) {
     justifyContent: 'center',
   },
   trophyIconCircleUnlocked: {
-    backgroundColor: 'rgba(245, 158, 11, 0.18)',
+    backgroundColor: PALETTE.accentTint,
   },
   // Shows what a milestone trophy actually grants (frame/reroll/etc),
   // right on the trophy icon — the reward otherwise only shows up
@@ -996,18 +1113,19 @@ export function createStyles(theme) {
   trophySpeciesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 12,
   },
   trophySpeciesChip: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: PALETTE.surface,
     borderRadius: 20,
+    minHeight: 36,
     paddingVertical: 6,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
   },
   trophySpeciesChipCaught: {
-    backgroundColor: 'rgba(31, 157, 107, 0.16)',
+    backgroundColor: PALETTE.primaryTint,
   },
   trophySpeciesChipText: {
     fontSize: 12,
@@ -1100,13 +1218,13 @@ export function createStyles(theme) {
 
   // "Did you know?" fun fact (species facts card)
   funFactBox: {
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    backgroundColor: PALETTE.accentTint,
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
   },
   funFactLabel: {
-    color: PALETTE.accent,
+    color: PALETTE.accentText,
     fontSize: 11,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -1122,7 +1240,7 @@ export function createStyles(theme) {
   // Deep dive lore — unlocked as a milestone reward (rewardsSlice.js), so
   // styled distinctly (green, not amber) from the always-visible fun fact.
   deepDiveBox: {
-    backgroundColor: 'rgba(31, 157, 107, 0.12)',
+    backgroundColor: PALETTE.primaryTint,
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
@@ -1134,7 +1252,7 @@ export function createStyles(theme) {
     marginBottom: 4,
   },
   deepDiveLabel: {
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
     fontSize: 11,
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -1249,11 +1367,11 @@ export function createStyles(theme) {
   },
   galleryDeleteButton: {
     position: 'absolute',
-    top: 5,
-    right: 5,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    top: 4,
+    right: 4,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: 'rgba(14, 17, 22, 0.75)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1310,6 +1428,39 @@ export function createStyles(theme) {
   },
 
   // Out-of-Film modal
+  // BottomSheet.js: dimmed backdrop, tap-to-close area, and the sheet.
+  sheetBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(5, 7, 10, 0.72)',
+    justifyContent: 'flex-end',
+  },
+  sheetDismissArea: {
+    flex: 1,
+  },
+  sheetCard: {
+    width: '100%',
+    maxWidth: APP_MAX_WIDTH,
+    maxHeight: '88%',
+    alignSelf: 'center',
+    backgroundColor: PALETTE.card,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: PALETTE.cardBorder,
+    paddingHorizontal: 24,
+    paddingTop: 10,
+    paddingBottom: 24,
+  },
+  sheetHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: PALETTE.mutedText,
+    opacity: 0.4,
+    alignSelf: 'center',
+    marginBottom: 18,
+  },
   filmModalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(5, 7, 10, 0.72)',
@@ -1319,6 +1470,7 @@ export function createStyles(theme) {
   },
   filmModalCard: {
     width: '100%',
+    maxWidth: MODAL_MAX_WIDTH,
     backgroundColor: PALETTE.card,
     borderRadius: 20,
     borderWidth: 1,
@@ -1380,6 +1532,31 @@ export function createStyles(theme) {
     color: PALETTE.mutedText,
     fontSize: 13,
     fontWeight: '600',
+  },
+
+  // Film and streak explainer (BadgeInfoSheet.js), opened from the header
+  // badges. Reuses the Out of Film card and option layout.
+  badgeInfoRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+  },
+  badgeInfoIconFilm: {
+    backgroundColor: PALETTE.accentTint,
+  },
+  badgeInfoIconStreak: {
+    backgroundColor: PALETTE.dangerTint,
+  },
+  badgeInfoBody: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: PALETTE.mutedText,
+    marginTop: 4,
+  },
+  badgeInfoPerksButton: {
+    flex: 0,
+    width: '100%',
+    marginTop: 4,
   },
 
   // Settings screen

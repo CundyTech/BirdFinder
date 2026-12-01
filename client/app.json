@@ -3,6 +3,7 @@
     "name": "Bird Finder UK",
     "slug": "BirdFinderClient",
     "version": "1.0.0",
+    "orientation": "portrait",
     "sdkVersion": "52.0.0",
     "updates": {
       "enabled": false
@@ -34,6 +35,7 @@
         }
       ],
       "./plugins/withIapStoreFlavor.js",
+      "./plugins/withAbiFilters.js",
       "expo-localization",
       "onnxruntime-react-native"
     ],

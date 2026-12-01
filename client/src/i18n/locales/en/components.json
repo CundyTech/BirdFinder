@@ -6,13 +6,17 @@
     "brandSubtitle": "UK bird identification",
     "checkingConnection": "Checking connection...",
     "cantReachServer": "Can't reach the server, tap to retry",
-    "openSettings": "Open settings"
+    "openSettings": "Open settings",
+    "filmBalance_one": "{{count}} Film left",
+    "filmBalance_other": "{{count}} Film left",
+    "filmUnlimited": "Unlimited Film",
+    "streak_one": "{{count}}-day streak",
+    "streak_other": "{{count}}-day streak",
+    "badgeHint": "Explains Film and streaks"
   },
   "loadingCard": {
     "usingFilm": "Using 1 Film for this ID",
     "usingReroll": "Using 1 reroll token for this ID",
-    "freeViaAd": "Free — covered by your ad",
-    "eyebrow": "Bird recognition",
     "scanning": "Scanning image...",
     "matchingPatterns": "Matching feather patterns"
   },
@@ -21,24 +25,33 @@
     "strongMatch": "Strong match",
     "notRightChooseAgain": "Not the right bird, choose again",
     "notRightLink": "Not right? Choose again",
-    "savedAccessibilityLabel": "Saved to sightings log",
     "saveAccessibilityLabel": "Save {{name}} to sightings log",
-    "savedAs": "Saved as {{name}}",
-    "saveAs": "Save as {{name}}"
+    "saveAs": "Save as {{name}}",
+    "inSightingsLog": "In your Sightings Log",
+    "noMatchTitle": "Not one BirdFinder knows yet",
+    "noMatchBody": "BirdFinder knows 60 common UK birds, and none of them matched this photo. Nothing was saved to your Sightings Log.",
+    "compareAgain": "Compare again",
+    "newSpeciesStamp": "New species · {{number}} of {{total}}",
+    "newSpeciesStampRare": "New species · {{number}} of {{total}} · {{rarity}}",
+    "newSpeciesStampA11y": "New species for your log, {{number}} of {{total}}",
+    "notRightCompare": "Not right? Compare others",
+    "notRightCompareA11y": "Not the right bird, compare it with the other likely birds"
   },
   "swipeMatcher": {
     "title": "Which one looks right?",
-    "hint": "Swipe to compare, then tap \"It's a match!\"",
+    "hint": "Swipe or use the arrows to compare, then tap \"It's a match!\"",
     "yourPhoto": "Your photo",
     "reference": "Reference",
     "previousCandidate": "Previous candidate",
     "matchWith": "Match with {{name}}",
     "matchButton": "It's a match!",
-    "nextCandidate": "Next candidate"
+    "nextCandidate": "Next candidate",
+    "noneOfThese": "None of these",
+    "noneOfTheseAccessibilityLabel": "None of these birds match my photo"
   },
   "speciesFactsCard": {
     "loadingFacts": "Looking up species facts...",
-    "loadError": "Couldn't load species facts.",
+    "loadError": "Couldn't load the photo and family details. Check your connection.",
     "retryAccessibilityLabel": "Retry loading species facts",
     "family": "Family",
     "order": "Order",
@@ -58,13 +71,6 @@
     "breeds": "Breeds",
     "winters": "Winters"
   },
-  "placeholderCard": {
-    "title": "Ready to Identify Birds?",
-    "subtitle": "Take a photo and our model will identify the species. Works best with clear photos."
-  },
-  "actionPanel": {
-    "takePhoto": "Take Photo"
-  },
   "rarityMeter": {
     "ukRarity": "UK rarity"
   },
@@ -75,5 +81,19 @@
     "progressBehavior": "{{current}} / {{target}} {{unitLabel}}",
     "progressSpecies": "{{current}} / {{target}} caught",
     "viewSightingSpecies": "View this sighting's species"
+  },
+  "badgeInfo": {
+    "title": "Film and streaks",
+    "filmTitle_one": "Film: {{count}} left",
+    "filmTitle_other": "Film: {{count}} left",
+    "filmTitleUnlimited": "Film: unlimited",
+    "filmBody": "Every bird you identify uses 1 Film. If something goes wrong and you don't get a result, that one's on us.\n\nRunning low? You get 2 free every day and 10 for each trophy you earn. And if you run out, a short ad tops you up with 5 more.",
+    "filmBodyUnlimited": "You've unlocked unlimited Film, so identifying birds is always free.",
+    "streakTitle_one": "Streak: {{count}} day",
+    "streakTitle_other": "Streak: {{count}} days",
+    "streakBody_one": "Save a sighting every day to keep it going. A streak-protection token covers one missed day; you have {{count}}.",
+    "streakBody_other": "Save a sighting every day to keep it going. A streak-protection token covers one missed day; you have {{count}}.",
+    "seePerks": "See your perks",
+    "close": "Got it"
   }
 }

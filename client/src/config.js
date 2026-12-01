@@ -21,9 +21,10 @@ if (!API_KEY) {
 // guess as if it were settled.
 export const LOW_CONFIDENCE_THRESHOLD = 90;
 
-// Minimum time the loading screen stays up, even if the server responds
-// faster — avoids a jarring flash on quick responses.
-export const MIN_LOADING_DURATION_MS = 5000;
+// Minimum time the loading screen stays up, even if on-device inference
+// finishes sooner. Just long enough to avoid a jarring flash between the
+// camera and the result; anything longer is waiting the user can feel.
+export const MIN_LOADING_DURATION_MS = 1200;
 
 // Dev-only escape hatch: when true, every trophy/milestone shows as already
 // unlocked (see useTrophyCategories.js) and the one-time unlock is treated
