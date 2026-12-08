@@ -5,7 +5,8 @@ import { useSelector } from 'react-redux';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
-import { DAILY_REFILL_AMOUNT, TROPHY_REWARD_AMOUNT, AD_REWARD_AMOUNT } from '../store/filmSlice';
+import { DAILY_REFILL_AMOUNT, AD_REWARD_AMOUNT, AD_DAILY_CAP } from '../store/filmSlice';
+import { PERKS_ENABLED } from '../config';
 
 // Opened from the header's Film and streak badges: the numbers there mean
 // nothing until someone explains them, and this is the moment they ask.
@@ -37,14 +38,14 @@ export default function BadgeInfoSheet({ visible, onClose, onOpenPerks }) {
               ? t('components.badgeInfo.filmBodyUnlimited')
               : t('components.badgeInfo.filmBody', {
                   daily: DAILY_REFILL_AMOUNT,
-                  trophy: TROPHY_REWARD_AMOUNT,
                   ad: AD_REWARD_AMOUNT,
+                  adCap: AD_DAILY_CAP,
                 })}
           </Text>
         </View>
       </View>
 
-      <View style={styles.badgeInfoRow}>
+      {PERKS_ENABLED && <View style={styles.badgeInfoRow}>
         <View style={[styles.filmModalOptionIcon, styles.badgeInfoIconStreak]}>
           <MaterialCommunityIcons name="fire" size={22} color={styles.PALETTE.dangerText} />
         </View>
@@ -52,15 +53,15 @@ export default function BadgeInfoSheet({ visible, onClose, onOpenPerks }) {
           <Text style={styles.filmModalOptionTitle}>{t('components.badgeInfo.streakTitle', { count: currentStreak })}</Text>
           <Text style={styles.badgeInfoBody}>{t('components.badgeInfo.streakBody', { count: protectionTokens })}</Text>
         </View>
-      </View>
+      </View>}
 
-      <TouchableOpacity
+      {PERKS_ENABLED && <TouchableOpacity
         style={[styles.resultActionButtonSecondary, styles.badgeInfoPerksButton]}
         onPress={onOpenPerks}
         accessibilityRole="button"
       >
         <Text style={styles.resultActionTextSecondary}>{t('components.badgeInfo.seePerks')}</Text>
-      </TouchableOpacity>
+      </TouchableOpacity>}
 
       <TouchableOpacity style={styles.filmModalClose} onPress={onClose} accessibilityRole="button">
         <Text style={styles.filmModalCloseText}>{t('components.badgeInfo.close')}</Text>

@@ -21,6 +21,10 @@ if (!API_KEY) {
 // guess as if it were settled.
 export const LOW_CONFIDENCE_THRESHOLD = 90;
 
+// Temporarily disables trophy rewards, streak perks, cosmetics, and the
+// unlimited-Film offer. The Trophy Cabinet, Film allowance, and rewarded ads remain active.
+export const PERKS_ENABLED = false;
+
 // Minimum time the loading screen stays up, even if on-device inference
 // finishes sooner. Just long enough to avoid a jarring flash between the
 // camera and the result; anything longer is waiting the user can feel.
