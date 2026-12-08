@@ -72,4 +72,22 @@ describe('OutOfFilmModal', () => {
 
     expect(showAd).toHaveBeenCalledTimes(1);
   });
+
+  it('lets the user retry when the ad fails to load', () => {
+    const retryLoad = jest.fn();
+    useFilmRewardedAd.mockReturnValue({
+      isLoaded: false,
+      showAd: jest.fn(),
+      retryLoad,
+      error: new Error('ad load failed'),
+    });
+    const root = renderModal();
+
+    expect(findByText(root, 'Ad unavailable. Tap to try again.')).toHaveLength(1);
+    expect(findRowNamed(root, 'Watch an ad').props.disabled).toBe(false);
+
+    act(() => findRowNamed(root, 'Watch an ad').props.onPress());
+
+    expect(retryLoad).toHaveBeenCalledTimes(1);
+  });
 });

@@ -7,6 +7,7 @@
     "rerollTokensAvailable_other": "Covers this photo without using Film. You have {{count}}.",
     "watchAd": "Watch an ad",
     "adFreeFilm": "+5 Film, free",
+    "adLoadFailed": "Ad unavailable. Tap to try again.",
     "adLimitReached": "You've watched today's {{count}} ad rewards. Come back tomorrow.",
     "unlockUnlimited": "Unlock unlimited Film",
     "processing": "Processing...",

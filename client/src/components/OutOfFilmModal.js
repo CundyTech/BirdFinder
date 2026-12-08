@@ -14,7 +14,12 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
   const { t } = useTranslation();
   const styles = useAppStyles();
   const dispatch = useDispatch();
-  const { isLoaded: adLoaded, showAd } = useFilmRewardedAd(() => dispatch(grantAdReward()));
+  const { isLoaded: adLoaded, showAd, retryLoad, error: adError } = useFilmRewardedAd(() => dispatch(grantAdReward()));
+
+  const handleAdPress = () => {
+    if (adError) retryLoad();
+    else showAd();
+  };
 
   return (
     <BottomSheet visible={visible} onClose={onClose}>
@@ -36,11 +41,11 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
       )}
 
       {canWatchAd ? <TouchableOpacity
-        style={[styles.filmModalOption, !adLoaded && styles.filmModalOptionDisabled]}
-        onPress={showAd}
-        disabled={!adLoaded}
+        style={[styles.filmModalOption, !adLoaded && !adError && styles.filmModalOptionDisabled]}
+        onPress={handleAdPress}
+        disabled={!adLoaded && !adError}
         accessibilityRole="button"
-        accessibilityState={{ disabled: !adLoaded, busy: !adLoaded }}
+        accessibilityState={{ disabled: !adLoaded && !adError, busy: !adLoaded && !adError }}
         activeOpacity={0.85}
       >
         <View style={[styles.filmModalOptionIcon, { backgroundColor: styles.PALETTE.primaryTint }]}>
@@ -49,7 +54,11 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
         <View style={styles.filmModalOptionText}>
           <Text style={styles.filmModalOptionTitle}>{t('modals.outOfFilm.watchAd')}</Text>
           <Text style={styles.filmModalOptionSub}>
-            {adLoaded ? t('modals.outOfFilm.adFreeFilm') : t('common.loadingAd')}
+            {adError
+              ? t('modals.outOfFilm.adLoadFailed')
+              : adLoaded
+                ? t('modals.outOfFilm.adFreeFilm')
+                : t('common.loadingAd')}
           </Text>
         </View>
       </TouchableOpacity> : (
