@@ -21,6 +21,10 @@ if (!API_KEY) {
 // guess as if it were settled.
 export const LOW_CONFIDENCE_THRESHOLD = 90;
 
+// Temporarily disables trophies, streak rewards, perk cosmetics, and the
+// unlimited-Film offer. The daily Film allowance and rewarded ads remain on.
+export const PERKS_ENABLED = false;
+
 // Minimum time the loading screen stays up, even if the server responds
 // faster — avoids a jarring flash on quick responses.
 export const MIN_LOADING_DURATION_MS = 5000;

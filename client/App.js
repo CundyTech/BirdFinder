@@ -3,6 +3,7 @@ import { StatusBar, BackHandler } from 'react-native';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import './src/i18n';
 import { store } from './src/store';
+import { PERKS_ENABLED } from './src/config';
 import { hydrateLifeList } from './src/store/lifeListSlice';
 import { hydrateFilm, claimDailyRefill, claimTrophyRewards } from './src/store/filmSlice';
 import { hydratePremium } from './src/store/premiumSlice';
@@ -31,14 +32,16 @@ function RootNavigator() {
   const screen = stack[stack.length - 1];
   const filmHydrated = useSelector((state) => state.film.hydrated);
   const rewardsHydrated = useSelector((state) => state.rewards.hydrated);
-  const trophyCategories = useTrophyCategories();
+  const trophyCategories = useTrophyCategories(PERKS_ENABLED);
 
   useEffect(() => {
     dispatch(hydrateLifeList());
     dispatch(hydrateFilm());
     dispatch(hydratePremium());
-    dispatch(hydrateStreak());
-    dispatch(hydrateRewards());
+    if (PERKS_ENABLED) {
+      dispatch(hydrateStreak());
+      dispatch(hydrateRewards());
+    }
     dispatch(hydrateSettings());
   }, [dispatch]);
 
@@ -54,7 +57,7 @@ function RootNavigator() {
   // not a bug. Milestones (category id 'milestones') are excluded here —
   // they grant a different, non-Film reward via a separate effect below.
   useEffect(() => {
-    if (!filmHydrated) return;
+    if (!PERKS_ENABLED || !filmHydrated) return;
     const unlockedKeys = trophyCategories
       .filter((category) => category.id !== 'milestones')
       .flatMap((category) =>
@@ -69,7 +72,7 @@ function RootNavigator() {
   // claim above, but each milestone carries its own reward spec (reroll
   // token, cosmetic frame, etc.) instead of a uniform Film amount.
   useEffect(() => {
-    if (!rewardsHydrated) return;
+    if (!PERKS_ENABLED || !rewardsHydrated) return;
     const milestonesCategory = trophyCategories.find((category) => category.id === 'milestones');
     const unlockedMilestones = (milestonesCategory?.trophies || [])
       .filter((trophy) => trophy.unlocked)

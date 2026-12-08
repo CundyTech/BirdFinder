@@ -54,6 +54,12 @@ export function makeTrophy(key, label, species, caughtSpeciesIds) {
   };
 }
 
+export function filterPerkMilestones(categories, includePerkMilestones) {
+  return includePerkMilestones
+    ? categories
+    : categories.filter((category) => category.id !== 'milestones');
+}
+
 // Every trophy belongs to one of five top-level categories:
 //  - Rarity: tier-based (same ranking as useSpeciesRarity)
 //  - Bird Families / Habitats / Migration: informal groupings in species.js
@@ -62,7 +68,7 @@ export function makeTrophy(key, label, species, caughtSpeciesIds) {
 // A category's `trophies` is null while its underlying data (only Rarity
 // needs a network fetch) is still loading, so the screen can show a
 // per-category loading state instead of blocking on everything at once.
-export default function useTrophyCategories() {
+export default function useTrophyCategories(includePerkMilestones = true) {
   const { data: rarityMap } = useGetUkRarityMapQuery();
   const sightings = useSelector((state) => state.lifeList.sightings);
   const longestStreak = useSelector((state) => state.streak.longestStreak);
@@ -110,13 +116,15 @@ export default function useTrophyCategories() {
         list.every((t) => t.unlocked)
       );
 
-    const milestoneTrophies = computeMilestoneTrophies({
-      sightingsCount: sightings.length,
-      longestStreak,
-      distinctDays: regularBirderTrophy.current,
-      rarityComplete,
-      cabinetComplete,
-    });
+    const milestoneTrophies = includePerkMilestones
+      ? computeMilestoneTrophies({
+          sightingsCount: sightings.length,
+          longestStreak,
+          distinctDays: regularBirderTrophy.current,
+          rarityComplete,
+          cabinetComplete,
+        })
+      : [];
 
     const categories = [
       {
@@ -157,10 +165,12 @@ export default function useTrophyCategories() {
       },
     ];
 
-    if (!DEBUG_UNLOCK_EVERYTHING) return categories;
-    return categories.map((category) => ({
+    const visibleCategories = filterPerkMilestones(categories, includePerkMilestones);
+
+    if (!DEBUG_UNLOCK_EVERYTHING) return visibleCategories;
+    return visibleCategories.map((category) => ({
       ...category,
       trophies: category.trophies ? category.trophies.map(forceUnlocked) : category.trophies,
     }));
-  }, [rarityMap, sightings, longestStreak]);
+  }, [includePerkMilestones, rarityMap, sightings, longestStreak]);
 }

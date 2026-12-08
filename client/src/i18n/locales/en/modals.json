@@ -7,6 +7,7 @@
     "rerollTokensAvailable_other": "{{count}} reroll tokens available, earned from milestones",
     "watchAd": "Watch an ad",
     "adFreeFilm": "+5 Film, free",
+    "adLimitReached": "You've watched today's {{count}} ad rewards. Come back tomorrow.",
     "unlockUnlimited": "Unlock unlimited Film",
     "processing": "Processing...",
     "unlockSub": "One-time purchase, removes ads too{{price}}",

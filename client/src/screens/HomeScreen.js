@@ -10,9 +10,11 @@ import i18n from '../i18n';
 import { predictBirdOnDevice, warmLocalInference } from '../services/localInference';
 import { recordSighting } from '../store/lifeListSlice';
 import { spendFilm } from '../store/filmSlice';
+import { AD_DAILY_CAP } from '../store/filmSlice';
 import { recordActivity } from '../store/streakSlice';
 import { spendReroll } from '../store/rewardsSlice';
 import useTrophyCategories from '../hooks/useTrophyCategories';
+import { PERKS_ENABLED } from '../config';
 
 import Header from '../components/Header';
 import PlaceholderCard from '../components/PlaceholderCard';
@@ -41,12 +43,15 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const dispatch = useDispatch();
     const sightingsCount = useSelector((state) => state.lifeList.sightings.length);
     const filmBalance = useSelector((state) => state.film.balance);
+    const adsWatchedToday = useSelector((state) => state.film.adsWatchedToday);
+    const adsWatchedDate = useSelector((state) => state.film.adsWatchedDate);
     const rerollTokens = useSelector((state) => state.rewards.rerollTokens);
     const unlockedForever = useSelector((state) => state.premium.unlockedForever);
-    const trophyCategories = useTrophyCategories();
+    const trophyCategories = useTrophyCategories(PERKS_ENABLED);
     const allTrophies = trophyCategories.flatMap((c) => c.trophies || []);
     const unlockedTrophyCount = allTrophies.filter((trophy) => trophy.unlocked).length;
     const totalTrophyCount = allTrophies.length;
+    const canWatchAd = adsWatchedDate !== new Date().toISOString().slice(0, 10) || adsWatchedToday < AD_DAILY_CAP;
 
     // What this identification will actually cost — mirrors the spend
     // decision in uploadImage's success handler below (an ad-earned free
@@ -125,7 +130,8 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             setShowOutOfFilm(true);
             return;
         }
-        setShowFilmChoice(true);
+        if (PERKS_ENABLED) setShowFilmChoice(true);
+        else await openCamera();
     };
 
     const handleUseReroll = async () => {
@@ -182,7 +188,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
 
     const handleSaveSighting = (speciesId, confidence) => {
         dispatch(recordSighting({ speciesId, confidence, sourceUri: imageUri }));
-        dispatch(recordActivity());
+        if (PERKS_ENABLED) dispatch(recordActivity());
     };
 
     useEffect(() => {
@@ -288,17 +294,18 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             <OutOfFilmModal
                 visible={showOutOfFilm}
                 onClose={() => setShowOutOfFilm(false)}
-                rerollTokens={rerollTokens}
+                rerollTokens={PERKS_ENABLED ? rerollTokens : 0}
                 onUseReroll={handleUseReroll}
+                canWatchAd={canWatchAd}
             />
 
-            <FilmChoiceModal
+            {PERKS_ENABLED && <FilmChoiceModal
                 visible={showFilmChoice}
                 onClose={() => setShowFilmChoice(false)}
                 filmBalance={filmBalance}
                 onUseFilm={handleUseFilm}
                 onAdEarned={handleAdEarnedFreeId}
-            />
+            />}
 
         </SafeAreaView>
     );

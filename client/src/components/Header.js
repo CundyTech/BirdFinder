@@ -5,6 +5,7 @@ import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { getFrame } from '../domain/frames';
+import { PERKS_ENABLED } from '../config';
 import PerksModal from './PerksModal';
 
 export default function Header({ onOpenSettings }) {
@@ -16,13 +17,14 @@ export default function Header({ onOpenSettings }) {
   const equippedFrameId = useSelector((state) => state.rewards.equippedFrameId);
   const [showPerks, setShowPerks] = useState(false);
 
-  const equippedFrame = getFrame(equippedFrameId);
+  const equippedFrame = PERKS_ENABLED ? getFrame(equippedFrameId) : null;
 
   return (
     <View style={styles.header}>
       <View style={styles.brandRow}>
         <TouchableOpacity
           onPress={() => setShowPerks(true)}
+          disabled={!PERKS_ENABLED}
           activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel={
@@ -51,7 +53,7 @@ export default function Header({ onOpenSettings }) {
           <Text style={styles.brandTitle}>{t('components.header.brandTitle')}</Text>
           <Text style={styles.brandSubtitle}>{t('components.header.brandSubtitle')}</Text>
         </View>
-        {currentStreak > 0 && (
+        {PERKS_ENABLED && currentStreak > 0 && (
           <View style={styles.streakBadge}>
             <MaterialCommunityIcons name="fire" size={14} color={styles.PALETTE.danger} />
             <Text style={styles.streakBadgeText}>{currentStreak}</Text>
@@ -76,7 +78,7 @@ export default function Header({ onOpenSettings }) {
         </TouchableOpacity>
       </View>
 
-      <PerksModal visible={showPerks} onClose={() => setShowPerks(false)} />
+      {PERKS_ENABLED && <PerksModal visible={showPerks} onClose={() => setShowPerks(false)} />}
     </View>
   );
 }

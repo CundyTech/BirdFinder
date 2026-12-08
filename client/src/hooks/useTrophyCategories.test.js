@@ -1,4 +1,4 @@
-import { groupSpecies, makeTrophy, forceUnlocked } from './useTrophyCategories';
+import { groupSpecies, makeTrophy, forceUnlocked, filterPerkMilestones } from './useTrophyCategories';
 import { SPECIES } from '../domain/species';
 
 describe('groupSpecies', () => {
@@ -63,6 +63,25 @@ describe('makeTrophy', () => {
     const trophy = makeTrophy('Empty', 'Empty', [], new Set());
     expect(trophy.total).toBe(0);
     expect(trophy.unlocked).toBe(false);
+  });
+});
+
+describe('filterPerkMilestones', () => {
+  const categories = [
+    { id: 'rarity' },
+    { id: 'achievements' },
+    { id: 'milestones' },
+  ];
+
+  it('keeps the trophy cabinet categories but hides perk milestones when disabled', () => {
+    expect(filterPerkMilestones(categories, false).map((category) => category.id)).toEqual([
+      'rarity',
+      'achievements',
+    ]);
+  });
+
+  it('keeps milestones available when perks are enabled', () => {
+    expect(filterPerkMilestones(categories, true)).toBe(categories);
   });
 });
 

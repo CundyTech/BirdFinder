@@ -9,6 +9,7 @@ import useSpeciesRarity from '../hooks/useSpeciesRarity';
 import RarityMeter from './RarityMeter';
 import MigrationMap from './MigrationMap';
 import { BIRD_PROFILES, MIGRATION_ROUTES, DEEP_DIVE } from '../domain/birdProfiles';
+import { PERKS_ENABLED } from '../config';
 
 export default function SpeciesFactsCard({ speciesId, speciesName }) {
   const { t } = useTranslation();
@@ -127,7 +128,7 @@ export default function SpeciesFactsCard({ speciesId, speciesName }) {
         )}
       </View>
 
-      {deepDiveLoreUnlocked && deepDive && (
+      {PERKS_ENABLED && deepDiveLoreUnlocked && deepDive && (
         <View style={styles.deepDiveBox}>
           <View style={styles.deepDiveLabelRow}>
             <MaterialCommunityIcons name="book-open-page-variant" size={13} color={styles.PALETTE.primary} />

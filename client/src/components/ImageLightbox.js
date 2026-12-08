@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { getFrame } from '../domain/frames';
 import FrameBorder from './FrameBorder';
+import { PERKS_ENABLED } from '../config';
 
 const MAX_WIDTH_FRACTION = 0.92;
 const MAX_HEIGHT_FRACTION = 0.75;
@@ -34,7 +35,7 @@ function fitBox(aspectRatio, maxWidth, maxHeight) {
 export default function ImageLightbox({ uri, label, onClose }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
-  const equippedFrame = useSelector((state) => getFrame(state.rewards.equippedFrameId));
+  const equippedFrame = useSelector((state) => PERKS_ENABLED ? getFrame(state.rewards.equippedFrameId) : null);
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
   let framedBox = null;
