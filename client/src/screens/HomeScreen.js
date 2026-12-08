@@ -5,14 +5,14 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
-import { MIN_LOADING_DURATION_MS } from '../config';
+import { MIN_LOADING_DURATION_MS, PERKS_ENABLED } from '../config';
 import i18n from '../i18n';
 import { predictBirdOnDevice, warmLocalInference } from '../services/localInference';
 import { recordSighting, deleteSighting } from '../store/lifeListSlice';
 import { getTopPredictions, needsComparison } from '../domain/prediction';
 import { photoTakenAt, isSameLocalDay } from '../domain/photoDate';
 import { formatSpeciesName, SPECIES_COUNT } from '../domain/species';
-import { spendFilm } from '../store/filmSlice';
+import { AD_DAILY_CAP, spendFilm } from '../store/filmSlice';
 import { recordActivity } from '../store/streakSlice';
 import { spendReroll } from '../store/rewardsSlice';
 import useTrophyCategories from '../hooks/useTrophyCategories';
@@ -65,10 +65,13 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const filmBalance = useSelector((state) => state.film.balance);
     const rerollTokens = useSelector((state) => state.rewards.rerollTokens);
     const unlockedForever = useSelector((state) => state.premium.unlockedForever);
-    const trophyCategories = useTrophyCategories();
+    const adsWatchedToday = useSelector((state) => state.film.adsWatchedToday);
+    const adsWatchedDate = useSelector((state) => state.film.adsWatchedDate);
+    const trophyCategories = useTrophyCategories(PERKS_ENABLED);
     const allTrophies = trophyCategories.flatMap((c) => c.trophies || []);
     const unlockedTrophyCount = allTrophies.filter((trophy) => trophy.unlocked).length;
     const totalTrophyCount = allTrophies.length;
+    const canWatchAd = adsWatchedDate !== new Date().toISOString().slice(0, 10) || adsWatchedToday < AD_DAILY_CAP;
 
     // What this identification will actually cost — mirrors the spend
     // decision in uploadImage's success handler below (Film first, then a
@@ -197,7 +200,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             const updated = await dispatch(
                 recordSighting({ speciesId, confidence, sourceUri: uri, capturedAt: (takenAt ?? new Date()).toISOString() })
             ).unwrap();
-            if (seenToday) dispatch(recordActivity());
+            if (PERKS_ENABLED && seenToday) dispatch(recordActivity());
             setSavedSighting({ id: updated[0].id, speciesId, isNewSpecies, speciesNumber });
             const name = formatSpeciesName(speciesId);
             const date = seenToday ? null : takenAt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -444,8 +447,9 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             <OutOfFilmModal
                 visible={showOutOfFilm}
                 onClose={() => setShowOutOfFilm(false)}
-                rerollTokens={rerollTokens}
+                rerollTokens={PERKS_ENABLED ? rerollTokens : 0}
                 onUseReroll={handleUseReroll}
+                canWatchAd={canWatchAd}
             />
 
         </SafeAreaView>

@@ -5,6 +5,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { getFrame } from '../domain/frames';
+import { PERKS_ENABLED } from '../config';
 import PerksModal from './PerksModal';
 import BadgeInfoSheet from './BadgeInfoSheet';
 
@@ -32,7 +33,7 @@ export default function Header({ onOpenSettings }) {
     setTimeout(() => setShowPerks(true), MODAL_HANDOFF_MS);
   };
 
-  const equippedFrame = getFrame(equippedFrameId);
+  const equippedFrame = PERKS_ENABLED ? getFrame(equippedFrameId) : null;
 
   // One row normally: logo, name, status badges, settings. With a large
   // system font or a narrow screen that row can't hold the name, so the
@@ -43,7 +44,7 @@ export default function Header({ onOpenSettings }) {
 
   const badges = (
     <View style={[styles.headerBadges, stacked && styles.headerBadgesStacked]}>
-      {currentStreak > 0 && (
+      {PERKS_ENABLED && currentStreak > 0 && (
         <TouchableOpacity
           style={styles.streakBadge}
           onPress={() => setShowBadgeInfo(true)}
@@ -85,6 +86,7 @@ export default function Header({ onOpenSettings }) {
       <View style={[styles.brandRow, stacked && styles.brandRowStacked]}>
         <TouchableOpacity
           onPress={() => setShowPerks(true)}
+          disabled={!PERKS_ENABLED}
           activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel={
@@ -126,7 +128,7 @@ export default function Header({ onOpenSettings }) {
         </TouchableOpacity>
       </View>
 
-      <PerksModal visible={showPerks} onClose={() => setShowPerks(false)} />
+      {PERKS_ENABLED && <PerksModal visible={showPerks} onClose={() => setShowPerks(false)} />}
       <BadgeInfoSheet visible={showBadgeInfo} onClose={() => setShowBadgeInfo(false)} onOpenPerks={openPerksFromInfo} />
     </View>
   );

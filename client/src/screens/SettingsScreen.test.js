@@ -99,9 +99,9 @@ describe('SettingsScreen', () => {
     expect(store.getState().settings.theme).toBe('dark');
   });
 
-  it('shows the debug tools in a __DEV__ build', () => {
+  it('keeps wipe-data tools available but hides perk tools while perks are disabled', () => {
     const root = renderScreen(makeStore());
-    expect(findByText(root, 'Unlock All Perks')).toHaveLength(1);
+    expect(findByText(root, 'Unlock All Perks')).toHaveLength(0);
     expect(findByText(root, 'Wipe All Data')).toHaveLength(1);
   });
 
@@ -115,27 +115,6 @@ describe('SettingsScreen', () => {
     } finally {
       global.__DEV__ = originalDev;
     }
-  });
-
-  it('Unlock All Perks grants every milestone reward at once, regardless of live progress', async () => {
-    const store = makeStore();
-    const root = renderScreen(store);
-
-    await act(async () => {
-      pressRowNamed(root, 'Unlock All Perks');
-      // Flush the grantMilestoneRewards thunk's storage round-trip.
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-
-    const state = store.getState().rewards;
-    expect(new Set(state.ownedFrameIds)).toEqual(
-      new Set(['floral-frame', 'polaroid-frame', 'wood-frame', 'calendar-frame', 'baroque-frame'])
-    );
-    expect(state.rerollTokens).toBe(1);
-    expect(state.streakProtectionTokens).toBe(1);
-    expect(state.deepDiveLoreUnlocked).toBe(true);
-    expect(state.claimedMilestoneKeys).toHaveLength(MILESTONES.length);
   });
 
   it('Wipe All Data confirms before clearing storage and reloading', async () => {

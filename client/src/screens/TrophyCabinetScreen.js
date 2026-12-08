@@ -5,11 +5,12 @@ import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import useTrophyCategories from '../hooks/useTrophyCategories';
 import TrophyCard from '../components/TrophyCard';
+import { PERKS_ENABLED } from '../config';
 
 export default function TrophyCabinetScreen({ onBack, onOpenSpecies }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
-  const categories = useTrophyCategories();
+  const categories = useTrophyCategories(PERKS_ENABLED);
   const [expandedKey, setExpandedKey] = useState(null);
 
   const allTrophies = categories.flatMap((c) => c.trophies || []);

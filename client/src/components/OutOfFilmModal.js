@@ -7,21 +7,21 @@ import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { useFilmRewardedAd } from '../hooks/useFilmRewardedAd';
 import { usePurchases } from '../hooks/usePurchases';
-import { grantAdReward, DAILY_REFILL_AMOUNT } from '../store/filmSlice';
+import { grantAdReward, DAILY_REFILL_AMOUNT, AD_DAILY_CAP } from '../store/filmSlice';
+import { PERKS_ENABLED } from '../config';
 
-export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onUseReroll }) {
+export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onUseReroll, canWatchAd = true }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   const dispatch = useDispatch();
   const { isLoaded: adLoaded, showAd } = useFilmRewardedAd(() => dispatch(grantAdReward()));
-  const { product, purchasing, purchaseUnlock } = usePurchases();
 
   return (
     <BottomSheet visible={visible} onClose={onClose}>
       <Text style={styles.filmModalTitle}>{t('modals.outOfFilm.title')}</Text>
       <Text style={styles.filmModalSubtitle}>{t('modals.outOfFilm.subtitle', { count: DAILY_REFILL_AMOUNT })}</Text>
 
-      {rerollTokens > 0 && (
+      {PERKS_ENABLED && rerollTokens > 0 && (
         <TouchableOpacity style={styles.filmModalOption} onPress={onUseReroll} activeOpacity={0.85} accessibilityRole="button">
           <View style={[styles.filmModalOptionIcon, { backgroundColor: styles.PALETTE.primaryTint }]}>
             <MaterialCommunityIcons name="dice-multiple-outline" size={22} color={styles.PALETTE.primaryText} />
@@ -35,7 +35,7 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
         </TouchableOpacity>
       )}
 
-      <TouchableOpacity
+      {canWatchAd ? <TouchableOpacity
         style={[styles.filmModalOption, !adLoaded && styles.filmModalOptionDisabled]}
         onPress={showAd}
         disabled={!adLoaded}
@@ -52,32 +52,42 @@ export default function OutOfFilmModal({ visible, onClose, rerollTokens = 0, onU
             {adLoaded ? t('modals.outOfFilm.adFreeFilm') : t('common.loadingAd')}
           </Text>
         </View>
-      </TouchableOpacity>
+      </TouchableOpacity> : (
+        <Text style={styles.filmModalOptionSub}>{t('modals.outOfFilm.adLimitReached', { count: AD_DAILY_CAP })}</Text>
+      )}
 
-      <TouchableOpacity
-        style={[styles.filmModalOption, purchasing && styles.filmModalOptionDisabled]}
-        onPress={purchaseUnlock}
-        disabled={purchasing}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: purchasing, busy: purchasing }}
-        activeOpacity={0.85}
-      >
-        <View style={[styles.filmModalOptionIcon, { backgroundColor: styles.PALETTE.accentTint }]}>
-          <MaterialCommunityIcons name="infinity" size={22} color={styles.PALETTE.accentText} />
-        </View>
-        <View style={styles.filmModalOptionText}>
-          <Text style={styles.filmModalOptionTitle}>{t('modals.outOfFilm.unlockUnlimited')}</Text>
-          <Text style={styles.filmModalOptionSub}>
-            {purchasing
-              ? t('modals.outOfFilm.processing')
-              : t('modals.outOfFilm.unlockSub', { price: product?.localizedPrice ? ` — ${product.localizedPrice}` : '' })}
-          </Text>
-        </View>
-      </TouchableOpacity>
+      {PERKS_ENABLED && <UnlimitedPurchaseOption styles={styles} t={t} />}
 
       <TouchableOpacity style={styles.filmModalClose} onPress={onClose} accessibilityRole="button">
         <Text style={styles.filmModalCloseText}>{t('modals.outOfFilm.maybeLater')}</Text>
       </TouchableOpacity>
     </BottomSheet>
+  );
+}
+
+function UnlimitedPurchaseOption({ styles, t }) {
+  const { product, purchasing, purchaseUnlock } = usePurchases();
+
+  return (
+    <TouchableOpacity
+      style={[styles.filmModalOption, purchasing && styles.filmModalOptionDisabled]}
+      onPress={purchaseUnlock}
+      disabled={purchasing}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: purchasing, busy: purchasing }}
+      activeOpacity={0.85}
+    >
+      <View style={[styles.filmModalOptionIcon, { backgroundColor: styles.PALETTE.accentTint }]}>
+        <MaterialCommunityIcons name="infinity" size={22} color={styles.PALETTE.accentText} />
+      </View>
+      <View style={styles.filmModalOptionText}>
+        <Text style={styles.filmModalOptionTitle}>{t('modals.outOfFilm.unlockUnlimited')}</Text>
+        <Text style={styles.filmModalOptionSub}>
+          {purchasing
+            ? t('modals.outOfFilm.processing')
+            : t('modals.outOfFilm.unlockSub', { price: product?.localizedPrice ? ` — ${product.localizedPrice}` : '' })}
+        </Text>
+      </View>
+    </TouchableOpacity>
   );
 }

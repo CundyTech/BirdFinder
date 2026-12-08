@@ -8,6 +8,7 @@ import useAppStyles from '../hooks/useAppStyles';
 import { setTheme } from '../store/settingsSlice';
 import { grantMilestoneRewards } from '../store/rewardsSlice';
 import useTrophyCategories from '../hooks/useTrophyCategories';
+import { PERKS_ENABLED } from '../config';
 
 const THEME_OPTIONS = [
   { value: 'system', icon: 'cellphone', labelKey: 'settings.appearance.system', subKey: 'settings.appearance.systemSub' },
@@ -20,7 +21,7 @@ export default function SettingsScreen({ onBack }) {
   const styles = useAppStyles();
   const dispatch = useDispatch();
   const theme = useSelector((state) => state.settings.theme);
-  const categories = useTrophyCategories();
+  const categories = useTrophyCategories(PERKS_ENABLED);
 
   // Dev-only shortcut for testing the reward flow without actually grinding
   // for it. milestones already carries every milestone's static {key,
@@ -101,7 +102,7 @@ export default function SettingsScreen({ onBack }) {
         {__DEV__ && (
           <View style={styles.settingsSection}>
             <Text style={styles.sectionLabel}>{t('settings.debug.sectionLabel')}</Text>
-            <TouchableOpacity style={styles.filmModalOption} onPress={handleUnlockAllPerks} activeOpacity={0.85} accessibilityRole="button">
+            {PERKS_ENABLED && <TouchableOpacity style={styles.filmModalOption} onPress={handleUnlockAllPerks} activeOpacity={0.85} accessibilityRole="button">
               <View style={[styles.filmModalOptionIcon, { backgroundColor: styles.PALETTE.accentTint }]}>
                 <MaterialCommunityIcons name="star-outline" size={20} color={styles.PALETTE.accentText} />
               </View>
@@ -109,7 +110,7 @@ export default function SettingsScreen({ onBack }) {
                 <Text style={styles.filmModalOptionTitle}>{t('settings.debug.unlockAllPerksTitle')}</Text>
                 <Text style={styles.filmModalOptionSub}>{t('settings.debug.unlockAllPerksSub')}</Text>
               </View>
-            </TouchableOpacity>
+            </TouchableOpacity>}
             <TouchableOpacity style={styles.filmModalOption} onPress={handleWipeAllData} activeOpacity={0.85} accessibilityRole="button">
               <View style={[styles.filmModalOptionIcon, { backgroundColor: styles.PALETTE.dangerTint }]}>
                 <MaterialCommunityIcons name="trash-can-outline" size={20} color={styles.PALETTE.dangerText} />
