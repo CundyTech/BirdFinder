@@ -20,7 +20,7 @@ ADB_CMD := & "$(ADB)" $(ADB_TARGET)
 .DEFAULT_GOAL := help
 .PHONY: help setup prebuild build-debug build-release install-debug install-release \
 	debug release start launch uninstall logs devices pair connect clean test \
-	test-api api sync-model
+	test-api coverage-client coverage-api coverage api sync-model
 
 help: ## List the available commands
 	@Select-String -Path Makefile -Pattern '^([a-z-]+):.*?## (.*)$$' | ForEach-Object { '  make {0,-16} {1}' -f $$_.Matches[0].Groups[1].Value, $$_.Matches[0].Groups[2].Value }
@@ -99,6 +99,14 @@ test: ## Run the client's Jest tests
 
 test-api: ## Run the Go API tests
 	cd api; go test ./...
+
+coverage-client: ## Run client tests and generate an LCOV coverage report
+	cd client; npm run test:coverage
+
+coverage-api: ## Run API tests and generate a Go coverage report
+	cd api; go test -coverprofile coverage.out -covermode atomic ./...
+
+coverage: coverage-client coverage-api ## Generate client and API coverage reports for SonarQube
 
 api: ## Run the optional API server locally (needs the API_KEY env var)
 	cd api; go run .
