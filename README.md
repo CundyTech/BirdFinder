@@ -36,6 +36,16 @@ make connect    # reconnect a paired phone over wireless debugging
 make logs       # stream the app's JS logs and crashes
 ```
 
+### SonarQube coverage
+
+Generate coverage reports for the React Native client and Go API with:
+
+```bash
+make coverage
+```
+
+The reports are written to `client/coverage/lcov.info` and `api/coverage.out`, and are ignored by Git. The `.sonar/sonar-project.properties` file configures SonarQube to import both reports; update `sonar.projectKey` there if your server project uses a different key. GitHub Actions always runs the coverage tests; to enable the scanner, add repository or organization Actions secrets named `SONAR_HOST_URL` and `SONAR_TOKEN`.
+
 ### 2. Test the application
 
 1. Open the mobile app

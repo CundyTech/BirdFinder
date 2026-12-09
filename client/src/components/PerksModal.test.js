@@ -14,6 +14,8 @@ import { FRAMES } from '../domain/frames';
 // state, the Frames rollup) from all of that.
 jest.mock('../hooks/useTrophyCategories');
 
+jest.mock('./BottomSheet', () => ({ visible, children }) => visible ? children : null);
+
 // @expo/vector-icons' real Icon component reads expo-font's native module
 // state (`loadedNativeFonts`), which isn't set up under Jest and throws on
 // render — no existing test in this project renders a real icon, so this
