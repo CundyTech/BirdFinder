@@ -34,7 +34,7 @@ jobs:
 
       - name: Apply trusted package patches
         working-directory: client
-        run: npm exec -- patch-package
+        run: ./node_modules/.bin/patch-package
 
       - name: Run client tests with coverage
         working-directory: client
