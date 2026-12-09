@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Image, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
@@ -16,10 +16,13 @@ import { getTopPredictions, isLowConfidence, needsComparison } from '../domain/p
 // savedSpeciesId says which species, if any, this photo is currently saved
 // as, so the card can show "In your Sightings Log" or offer to save again
 // after an Undo.
-export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumber, onSave, onUnsave }) {
+export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumber, onSave, onUnsave, availableWidth = 0, availableHeight = 0 }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
+  const { width: windowWidth } = useWindowDimensions();
   const [viewerOpen, setViewerOpen] = useState(false);
+  const [imageAspectRatio, setImageAspectRatio] = useState(null);
+  const [messagePanelHeight, setMessagePanelHeight] = useState(0);
   // null until the user matches a candidate in the swipe matcher; falls
   // back to the model's top prediction.
   const [selectedClass, setSelectedClass] = useState(null);
@@ -31,12 +34,37 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
   // Set when the user doubts a confident result: the swipe matcher opens
   // with the other likely birds, just as it does for a low-confidence one.
   const [comparing, setComparing] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setImageAspectRatio(null);
+    if (!uri) return undefined;
+    Image.getSize(
+      uri,
+      (width, height) => {
+        if (active && width > 0 && height > 0) setImageAspectRatio(width / height);
+      },
+      () => {
+        if (active) setImageAspectRatio(null);
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [uri]);
+
   const rarity = useSpeciesRarity(selectedClass || getTopPredictions(result)[0]?.class);
 
   if (!result) return null;
 
   const topPredictions = getTopPredictions(result);
   const hasAlternatives = topPredictions.length > 1;
+  const lowConfidenceResult = needsComparison(result) && !matched;
+  const previewWidth = Math.max(1, (availableWidth || windowWidth) - 40);
+  const previewHeight = Math.min(
+    previewWidth / (imageAspectRatio || 1.3),
+    Math.max(0, availableHeight - messagePanelHeight - 28)
+  );
 
   const lightbox = (
     <ImageLightbox uri={viewerOpen ? uri : null} label={t('common.photoFullScreen')} onClose={() => setViewerOpen(false)} />
@@ -51,37 +79,50 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
   const confidenceLabel = lowConfidence ? t('components.resultCard.possibleMatch') : t('components.resultCard.strongMatch');
   const saved = savedSpeciesId === effectiveSelectedClass;
 
-  if (noMatch) {
+  if (noMatch || lowConfidenceResult) {
     return (
-      <View style={styles.resultCard}>
+      <View style={[styles.resultCard, lowConfidenceResult && styles.unrecognizedResultCard]}>
         {uri && (
           <TouchableOpacity
-            style={styles.resultHeroImageWrapper}
+            style={lowConfidenceResult
+              ? [styles.unrecognizedImageWrapper, { height: previewHeight }]
+              : styles.resultHeroImageWrapper}
             onPress={() => setViewerOpen(true)}
             accessibilityRole="imagebutton"
             accessibilityLabel={t('common.viewPhotoLarger')}
           >
-            <Image source={{ uri }} style={styles.resultHeroImage} />
+            <Image
+              source={{ uri }}
+              style={styles.resultHeroImage}
+              resizeMode={lowConfidenceResult ? 'contain' : 'cover'}
+            />
           </TouchableOpacity>
         )}
-        <View style={styles.noMatchCard}>
+        <View
+          style={[styles.noMatchCard, lowConfidenceResult && styles.noMatchCardCompact]}
+          onLayout={lowConfidenceResult
+            ? (event) => setMessagePanelHeight(event.nativeEvent.layout.height)
+            : undefined}
+        >
           <MaterialCommunityIcons name="bird" size={28} color={styles.PALETTE.mutedText} accessible={false} />
-          <Text style={styles.noMatchTitle} accessibilityRole="header">{t('components.resultCard.noMatchTitle')}</Text>
-          <Text style={styles.noMatchBody}>{t('components.resultCard.noMatchBody')}</Text>
-          <TouchableOpacity
-            onPress={() => setNoMatch(false)}
-            style={styles.noneOfTheseButton}
-            accessibilityRole="button"
-          >
-            <Text style={styles.noneOfTheseText}>{t('components.resultCard.compareAgain')}</Text>
-          </TouchableOpacity>
+          <Text style={[styles.noMatchTitle, lowConfidenceResult && styles.noMatchTitleCompact]} accessibilityRole="header">{t('components.resultCard.noMatchTitle')}</Text>
+          <Text style={[styles.noMatchBody, lowConfidenceResult && styles.noMatchBodyCompact]}>{t('components.resultCard.noMatchBody')}</Text>
+          {noMatch && (
+            <TouchableOpacity
+              onPress={() => setNoMatch(false)}
+              style={styles.noneOfTheseButton}
+              accessibilityRole="button"
+            >
+              <Text style={styles.noneOfTheseText}>{t('components.resultCard.compareAgain')}</Text>
+            </TouchableOpacity>
+          )}
         </View>
         {lightbox}
       </View>
     );
   }
 
-  if ((needsComparison(result) || comparing) && !matched) {
+  if (comparing && !matched) {
     return (
       <View style={styles.resultCard}>
         <SwipeMatcher
