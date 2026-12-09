@@ -102,6 +102,10 @@ export function createStyles(theme) {
     paddingTop: 8,
     paddingBottom: 32,
   },
+  unrecognizedScrollContainer: {
+    paddingTop: 0,
+    paddingBottom: 8,
+  },
   header: {
     backgroundColor: 'transparent',
     paddingTop: 18,
@@ -428,6 +432,11 @@ export function createStyles(theme) {
     padding: 14,
     marginHorizontal: -20,
     marginBottom: 14,
+  },
+  unrecognizedResultCard: {
+    paddingTop: 6,
+    paddingBottom: 0,
+    marginBottom: 0,
   },
   resultHeroImageWrapper: {
     width: '100%',
@@ -847,6 +856,27 @@ export function createStyles(theme) {
     fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',
+  },
+  noMatchCardCompact: {
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    marginBottom: 0,
+  },
+  noMatchTitleCompact: {
+    fontSize: 17,
+    marginTop: 0,
+    marginBottom: 4,
+  },
+  noMatchBodyCompact: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  unrecognizedImageWrapper: {
+    width: '100%',
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: PALETTE.surface,
+    marginBottom: 10,
   },
 
 

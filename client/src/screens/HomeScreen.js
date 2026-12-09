@@ -31,6 +31,8 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const [imageUri, setImageUri] = useState(null);
     const [result, setResult] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [resultViewportWidth, setResultViewportWidth] = useState(0);
+    const [resultViewportHeight, setResultViewportHeight] = useState(0);
     const [error, setError] = useState(null);
     const [showOutOfFilm, setShowOutOfFilm] = useState(false);
     // The sighting this result was saved as ({ id, speciesId }), or null
@@ -72,7 +74,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const unlockedTrophyCount = allTrophies.filter((trophy) => trophy.unlocked).length;
     const totalTrophyCount = allTrophies.length;
     const canWatchAd = adsWatchedDate !== new Date().toISOString().slice(0, 10) || adsWatchedToday < AD_DAILY_CAP;
-
+    const unrecognizedResult = Boolean(result && needsComparison(result));
     // What this identification will actually cost — mirrors the spend
     // decision in uploadImage's success handler below (Film first, then a
     // reroll token only once Film is at zero) so the loading screen never
@@ -309,7 +311,14 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
 
             <View style={styles.mainContent}>
             <ScrollView
-                contentContainerStyle={styles.scrollContainer}
+                contentContainerStyle={[
+                    styles.scrollContainer,
+                    unrecognizedResult && styles.unrecognizedScrollContainer,
+                ]}
+                onLayout={(event) => {
+                    setResultViewportWidth(event.nativeEvent.layout.width);
+                    setResultViewportHeight(event.nativeEvent.layout.height);
+                }}
                 showsVerticalScrollIndicator={false}
                 style={styles.mainContent}
             >
@@ -318,6 +327,8 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                     <ResultCard
                         uri={imageUri}
                         result={result}
+                        availableWidth={resultViewportWidth}
+                        availableHeight={resultViewportHeight}
                         savedSpeciesId={savedSighting?.speciesId ?? null}
                         newSpeciesNumber={savedSighting?.isNewSpecies ? savedSighting.speciesNumber : null}
                         onSave={(speciesId, confidence) => saveSighting(imageUri, speciesId, confidence)}
