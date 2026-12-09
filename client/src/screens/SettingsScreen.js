@@ -1,11 +1,11 @@
 import React from 'react';
-import { SafeAreaView, ScrollView, View, Text, TouchableOpacity, Alert, DevSettings } from 'react-native';
+import { SafeAreaView, ScrollView, View, Text, TouchableOpacity, Alert, DevSettings, Switch } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import useAppStyles from '../hooks/useAppStyles';
-import { setTheme } from '../store/settingsSlice';
+import { setTheme, setDevUnlimitedFilm } from '../store/settingsSlice';
 import { grantMilestoneRewards } from '../store/rewardsSlice';
 import useTrophyCategories from '../hooks/useTrophyCategories';
 import { PERKS_ENABLED } from '../config';
@@ -21,6 +21,7 @@ export default function SettingsScreen({ onBack }) {
   const styles = useAppStyles();
   const dispatch = useDispatch();
   const theme = useSelector((state) => state.settings.theme);
+  const devUnlimitedFilm = useSelector((state) => state.settings.devUnlimitedFilm);
   const categories = useTrophyCategories(PERKS_ENABLED);
 
   // Dev-only shortcut for testing the reward flow without actually grinding
@@ -102,6 +103,21 @@ export default function SettingsScreen({ onBack }) {
         {__DEV__ && (
           <View style={styles.settingsSection}>
             <Text style={styles.sectionLabel}>{t('settings.debug.sectionLabel')}</Text>
+            <View style={styles.filmModalOption}>
+              <View style={[styles.filmModalOptionIcon, { backgroundColor: styles.PALETTE.accentTint }]}>
+                <MaterialCommunityIcons name="infinity" size={20} color={styles.PALETTE.accentText} />
+              </View>
+              <View style={styles.filmModalOptionText}>
+                <Text style={styles.filmModalOptionTitle}>{t('settings.debug.unlimitedFilmTitle')}</Text>
+                <Text style={styles.filmModalOptionSub}>{t('settings.debug.unlimitedFilmSub')}</Text>
+              </View>
+              <Switch
+                value={devUnlimitedFilm}
+                onValueChange={(enabled) => dispatch(setDevUnlimitedFilm(enabled))}
+                trackColor={{ true: styles.PALETTE.primary }}
+                accessibilityLabel={t('settings.debug.unlimitedFilmTitle')}
+              />
+            </View>
             {PERKS_ENABLED && <TouchableOpacity style={styles.filmModalOption} onPress={handleUnlockAllPerks} activeOpacity={0.85} accessibilityRole="button">
               <View style={[styles.filmModalOptionIcon, { backgroundColor: styles.PALETTE.accentTint }]}>
                 <MaterialCommunityIcons name="star-outline" size={20} color={styles.PALETTE.accentText} />
