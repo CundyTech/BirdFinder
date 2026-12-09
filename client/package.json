@@ -8,6 +8,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "test": "cross-env EXPO_PUBLIC_API_KEY=test-api-key jest",
+    "test:coverage": "cross-env EXPO_PUBLIC_API_KEY=test-api-key jest --coverage --runInBand && node ../.sonar/scripts/prepare-sonar-lcov.js",
     "test:watch": "cross-env EXPO_PUBLIC_API_KEY=test-api-key jest --watch"
   },
   "dependencies": {
