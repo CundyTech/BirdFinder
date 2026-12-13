@@ -1,7 +1,16 @@
 diff --git a/node_modules/onnxruntime-react-native/android/build.gradle b/node_modules/onnxruntime-react-native/android/build.gradle
+index 41b4359..1baced7 100644
 --- a/node_modules/onnxruntime-react-native/android/build.gradle
 +++ b/node_modules/onnxruntime-react-native/android/build.gradle
-@@ -243,9 +243,9 @@ dependencies {
+@@ -128,6 +128,7 @@ android {
+       "META-INF/**",
+       "**/libjsi.so",
+       "**/libfbjni.so",
++      "**/libreactnative.so",
+       "**/libreact_nativemodule_core.so",
+       "**/libturbomodulejsijni.so"
+     ]
+@@ -242,9 +243,9 @@ dependencies {
    implementation "junit:junit:4.12"
  
    if (useQnn) {
