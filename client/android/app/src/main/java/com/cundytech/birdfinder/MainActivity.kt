@@ -9,9 +9,33 @@ import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 
+import com.facebook.react.modules.core.PermissionListener
+
 import expo.modules.ReactActivityDelegateWrapper
 
 class MainActivity : ReactActivity() {
+  // ReactActivityDelegate holds a permission result back until the next
+  // onResume. When the permission is already granted, Android answers
+  // without pausing the activity, so no onResume follows and the request
+  // waits until something else does pause it: tapping "Take a Photo" did
+  // nothing until the photo picker was opened, and then the camera
+  // appeared. The listener is kept here and called as soon as the result
+  // arrives.
+  private var permissionListener: PermissionListener? = null
+
+  override fun requestPermissions(permissions: Array<String>, requestCode: Int, listener: PermissionListener?) {
+    permissionListener = listener
+    requestPermissions(permissions, requestCode)
+  }
+
+  override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+    super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    val listener = permissionListener ?: return
+    if (listener.onRequestPermissionsResult(requestCode, permissions, grantResults)) {
+      permissionListener = null
+    }
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     // Set the theme to AppTheme BEFORE onCreate to support
     // coloring the background, status bar, and navigation bar.
