@@ -1,5 +1,9 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { loadSettingsState, setTheme as setThemeInStorage } from '../services/settingsStorage';
+import {
+  loadSettingsState,
+  setTheme as setThemeInStorage,
+  setDevUnlimitedFilm as setDevUnlimitedFilmInStorage,
+} from '../services/settingsStorage';
 
 export const hydrateSettings = createAsyncThunk('settings/hydrate', async () => {
   return loadSettingsState();
@@ -9,10 +13,15 @@ export const setTheme = createAsyncThunk('settings/setTheme', async (theme) => {
   return setThemeInStorage(theme);
 });
 
+export const setDevUnlimitedFilm = createAsyncThunk('settings/setDevUnlimitedFilm', async (enabled) => {
+  return setDevUnlimitedFilmInStorage(enabled);
+});
+
 const settingsSlice = createSlice({
   name: 'settings',
   initialState: {
     theme: 'system',
+    devUnlimitedFilm: false,
     hydrated: false,
   },
   reducers: {},
@@ -20,12 +29,22 @@ const settingsSlice = createSlice({
     builder
       .addCase(hydrateSettings.fulfilled, (state, action) => {
         state.theme = action.payload.theme;
+        state.devUnlimitedFilm = action.payload.devUnlimitedFilm === true;
         state.hydrated = true;
       })
       .addCase(setTheme.fulfilled, (state, action) => {
         state.theme = action.payload.theme;
+      })
+      .addCase(setDevUnlimitedFilm.fulfilled, (state, action) => {
+        state.devUnlimitedFilm = action.payload.devUnlimitedFilm;
       });
   },
 });
+
+// Whether identifications currently cost nothing: the one-time unlock, or
+// the debug toggle in Settings. The toggle is ignored outside __DEV__ so a
+// value left in storage from a dev build can never leak into a release.
+export const selectUnlimitedFilm = (state) =>
+  state.premium.unlockedForever || (__DEV__ && state.settings.devUnlimitedFilm === true);
 
 export default settingsSlice.reducer;

@@ -6,6 +6,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { DAILY_REFILL_AMOUNT, AD_REWARD_AMOUNT, AD_DAILY_CAP } from '../store/filmSlice';
+import { selectUnlimitedFilm } from '../store/settingsSlice';
 import { PERKS_ENABLED } from '../config';
 
 // Opened from the header's Film and streak badges: the numbers there mean
@@ -15,7 +16,7 @@ export default function BadgeInfoSheet({ visible, onClose, onOpenPerks }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   const filmBalance = useSelector((state) => state.film.balance);
-  const unlockedForever = useSelector((state) => state.premium.unlockedForever);
+  const unlockedForever = useSelector(selectUnlimitedFilm);
   const currentStreak = useSelector((state) => state.streak.currentStreak);
   const protectionTokens = useSelector((state) => state.rewards.streakProtectionTokens);
 

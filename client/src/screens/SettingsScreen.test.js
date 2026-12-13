@@ -1,11 +1,11 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Text, TouchableOpacity, Alert, DevSettings } from 'react-native';
+import { Text, TouchableOpacity, Alert, DevSettings, Switch } from 'react-native';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SettingsScreen from './SettingsScreen';
-import settingsReducer, { hydrateSettings } from '../store/settingsSlice';
+import settingsReducer, { hydrateSettings, selectUnlimitedFilm } from '../store/settingsSlice';
 import rewardsReducer, { hydrateRewards } from '../store/rewardsSlice';
 import useTrophyCategories from '../hooks/useTrophyCategories';
 
@@ -117,6 +117,25 @@ describe('SettingsScreen', () => {
     }
   });
 
+  it('Unlimited Film switch persists and makes Film unlimited', async () => {
+    await AsyncStorage.removeItem('settings.state.v1');
+    const store = makeStore();
+    const root = renderScreen(store);
+    const toggle = root.findByType(Switch);
+    expect(toggle.props.value).toBe(false);
+
+    await act(async () => {
+      toggle.props.onValueChange(true);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(store.getState().settings.devUnlimitedFilm).toBe(true);
+    expect(root.findByType(Switch).props.value).toBe(true);
+    const stored = JSON.parse(await AsyncStorage.getItem('settings.state.v1'));
+    expect(stored.devUnlimitedFilm).toBe(true);
+  });
+
   it('Wipe All Data confirms before clearing storage and reloading', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert');
     const reloadSpy = jest.spyOn(DevSettings, 'reload').mockImplementation(() => {});
@@ -145,5 +164,25 @@ describe('SettingsScreen', () => {
     alertSpy.mockRestore();
     reloadSpy.mockRestore();
     clearSpy.mockRestore();
+  });
+});
+
+describe('selectUnlimitedFilm', () => {
+  const state = (unlockedForever, devUnlimitedFilm) => ({ premium: { unlockedForever }, settings: { devUnlimitedFilm } });
+
+  it('is true with the one-time unlock or the dev toggle', () => {
+    expect(selectUnlimitedFilm(state(false, false))).toBe(false);
+    expect(selectUnlimitedFilm(state(true, false))).toBe(true);
+    expect(selectUnlimitedFilm(state(false, true))).toBe(true);
+  });
+
+  it('ignores the dev toggle outside a __DEV__ build', () => {
+    const originalDev = global.__DEV__;
+    global.__DEV__ = false;
+    try {
+      expect(selectUnlimitedFilm(state(false, true))).toBe(false);
+    } finally {
+      global.__DEV__ = originalDev;
+    }
   });
 });

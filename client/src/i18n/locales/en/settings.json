@@ -9,6 +9,8 @@
   },
   "debug": {
     "sectionLabel": "Debug (this build only)",
+    "unlimitedFilmTitle": "Unlimited Film",
+    "unlimitedFilmSub": "Identifications don't spend Film",
     "unlockAllPerksTitle": "Unlock All Perks",
     "unlockAllPerksSub": "Grants every milestone reward immediately",
     "wipeAllDataTitle": "Wipe All Data",

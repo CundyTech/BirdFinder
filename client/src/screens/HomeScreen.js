@@ -15,6 +15,7 @@ import { formatSpeciesName, SPECIES_COUNT } from '../domain/species';
 import { AD_DAILY_CAP, spendFilm } from '../store/filmSlice';
 import { recordActivity } from '../store/streakSlice';
 import { spendReroll } from '../store/rewardsSlice';
+import { selectUnlimitedFilm } from '../store/settingsSlice';
 import useTrophyCategories from '../hooks/useTrophyCategories';
 
 import Header from '../components/Header';
@@ -66,7 +67,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const pendingRemovalIdsRef = useRef(new Set());
     const filmBalance = useSelector((state) => state.film.balance);
     const rerollTokens = useSelector((state) => state.rewards.rerollTokens);
-    const unlockedForever = useSelector((state) => state.premium.unlockedForever);
+    const unlockedForever = useSelector(selectUnlimitedFilm);
     const adsWatchedToday = useSelector((state) => state.film.adsWatchedToday);
     const adsWatchedDate = useSelector((state) => state.film.adsWatchedDate);
     const trophyCategories = useTrophyCategories(PERKS_ENABLED);
