@@ -159,7 +159,7 @@ export default function SpeciesGalleryScreen({ speciesId, onBack, onOpenMap, onO
 
         <View style={styles.speciesSection}>
           <Text style={styles.sectionLabel}>{t('speciesGallery.aboutLabel')}</Text>
-          <SpeciesFactsCard speciesId={speciesId} speciesName={speciesName} variant="sections" />
+          <SpeciesFactsCard speciesId={speciesId} speciesName={speciesName} />
         </View>
       </ScrollView>
     </SafeAreaView>
