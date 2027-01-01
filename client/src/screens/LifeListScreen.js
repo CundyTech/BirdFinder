@@ -6,8 +6,10 @@ import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { SPECIES, SPECIES_COUNT } from '../domain/species';
 import SpeciesTile from '../components/SpeciesTile';
+import { hasLocation } from '../domain/sightingLocation';
+import { MAPS_ENABLED } from '../config';
 
-export default function LifeListScreen({ onBack, onOpenSpecies }) {
+export default function LifeListScreen({ onBack, onOpenSpecies, onOpenMap }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   const sightings = useSelector((state) => state.lifeList.sightings);
@@ -27,6 +29,8 @@ export default function LifeListScreen({ onBack, onOpenSpecies }) {
     [bySpecies]
   );
   const progress = SPECIES_COUNT > 0 ? caughtCount / SPECIES_COUNT : 0;
+  // Only offered once there's something to put on the map.
+  const showMapButton = MAPS_ENABLED && Boolean(onOpenMap) && sightings.some(hasLocation);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -44,6 +48,17 @@ export default function LifeListScreen({ onBack, onOpenSpecies }) {
           <Text style={styles.subHeaderTitle}>{t('lifeList.title')}</Text>
           <Text style={styles.subHeaderSubtitle}>{t('lifeList.subtitle', { count: caughtCount, total: SPECIES_COUNT })}</Text>
         </View>
+        {showMapButton && (
+          <TouchableOpacity
+            style={styles.subHeaderActionButton}
+            hitSlop={6}
+            onPress={onOpenMap}
+            accessibilityRole="button"
+            accessibilityLabel={t('sightingMap.openAllMap')}
+          >
+            <MaterialCommunityIcons name="map-outline" size={20} color={styles.PALETTE.textOnDark} />
+          </TouchableOpacity>
+        )}
       </View>
 
       <View style={styles.progressBarTrack}>

@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 
 // Deliberately schematic, not a real projected map — just a curved path
-// between two labeled points. Keeps this on react-native-svg (already a
-// dependency) instead of a native maps library, which would need a custom
-// dev client and break Expo Go.
+// between two labeled points on react-native-svg. Breeding and wintering
+// ranges are whole regions, so a real map (like the sighting maps, see
+// SightingMap.js) would add detail without adding meaning.
 export default function MigrationMap({ breeding, wintering }) {
   const { t } = useTranslation();
   const styles = useAppStyles();

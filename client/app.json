@@ -34,6 +34,15 @@
           "iosAppId": "ca-app-pub-3940256099942544~1458002511"
         }
       ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow BirdFinder to save where you take each photo, for your sightings map.",
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
+        }
+      ],
+      "./plugins/withGoogleMapsApiKey.js",
       "./plugins/withIapStoreFlavor.js",
       "./plugins/withAbiFilters.js",
       "expo-localization",

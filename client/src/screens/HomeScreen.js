@@ -8,14 +8,17 @@ import useAppStyles from '../hooks/useAppStyles';
 import { MIN_LOADING_DURATION_MS, PERKS_ENABLED } from '../config';
 import i18n from '../i18n';
 import { predictBirdOnDevice, warmLocalInference } from '../services/localInference';
-import { recordSighting, deleteSighting } from '../store/lifeListSlice';
+import { recordSighting, deleteSighting, attachSightingLocation } from '../store/lifeListSlice';
 import { getTopPredictions, needsComparison } from '../domain/prediction';
 import { photoTakenAt, isSameLocalDay } from '../domain/photoDate';
+import { photoLocation } from '../domain/sightingLocation';
+import { getSightingPosition } from '../services/locationService';
 import { formatSpeciesName, SPECIES_COUNT } from '../domain/species';
 import { AD_DAILY_CAP, spendFilm } from '../store/filmSlice';
 import { recordActivity } from '../store/streakSlice';
 import { spendReroll } from '../store/rewardsSlice';
-import { selectUnlimitedFilm } from '../store/settingsSlice';
+import { selectUnlimitedFilm, markLocationPromptSeen } from '../store/settingsSlice';
+import useEnableLocations from '../hooks/useEnableLocations';
 import useTrophyCategories from '../hooks/useTrophyCategories';
 
 import Header from '../components/Header';
@@ -25,6 +28,7 @@ import LoadingCard from '../components/LoadingCard';
 import ResultCard from '../components/ResultCard';
 import BirdPatternBackground from '../components/BirdPatternBackground';
 import OutOfFilmModal from '../components/OutOfFilmModal';
+import LocationPromptSheet from '../components/LocationPromptSheet';
 
 export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSettings }) {
     const { t } = useTranslation();
@@ -54,6 +58,19 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     // Which way an identification was started, so the Out of Film reroll
     // carries on the same way.
     const pendingSourceRef = useRef('camera');
+    // Where the photo being identified was taken, kept for the whole
+    // result like photoTakenAtRef. A gallery photo's comes from its GPS
+    // data (null if it has none). A camera photo's is the phone's position
+    // when the camera came back: a request started then, resolving to a
+    // location or null, so identification never waits for a GPS fix.
+    const photoSourceRef = useRef('camera');
+    const photoLocationRef = useRef(null);
+    const devicePositionRef = useRef(null);
+    // Set when a save has qualified for the one-time location prompt; the
+    // prompt opens once that save's snackbar (and its Undo) has gone.
+    const locationPromptDueRef = useRef(false);
+    const [showLocationPrompt, setShowLocationPrompt] = useState(false);
+    const enableLocations = useEnableLocations();
 
     const dispatch = useDispatch();
     const sightings = useSelector((state) => state.lifeList.sightings);
@@ -65,6 +82,14 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     // Sightings removed by Undo or "Choose again" whose deletion may not
     // have reached the store yet; excluded when deciding what's new.
     const pendingRemovalIdsRef = useRef(new Set());
+    // Read in async handlers too, so a change made in the prompt counts
+    // for the photo already on screen.
+    const saveLocations = useSelector((state) => state.settings.saveLocations);
+    const saveLocationsRef = useRef(saveLocations);
+    saveLocationsRef.current = saveLocations;
+    const locationPromptSeen = useSelector((state) => state.settings.locationPromptSeen);
+    const locationPromptSeenRef = useRef(locationPromptSeen);
+    locationPromptSeenRef.current = locationPromptSeen;
     const filmBalance = useSelector((state) => state.film.balance);
     const rerollTokens = useSelector((state) => state.rewards.rerollTokens);
     const unlockedForever = useSelector(selectUnlimitedFilm);
@@ -122,6 +147,9 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             if (!result.canceled) {
                 const uri = result.assets[0].uri;
                 photoTakenAtRef.current = null;
+                photoSourceRef.current = 'camera';
+                photoLocationRef.current = null;
+                devicePositionRef.current = saveLocationsRef.current ? getSightingPosition() : null;
                 setImageUri(uri);
                 uploadImage(uri);
             }
@@ -151,6 +179,11 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             if (result.canceled) return;
             const asset = result.assets[0];
             photoTakenAtRef.current = photoTakenAt(asset.exif);
+            // Read even while saving locations is off, so agreeing in the
+            // prompt can still place this photo.
+            photoSourceRef.current = 'library';
+            photoLocationRef.current = photoLocation(asset.exif);
+            devicePositionRef.current = null;
             setImageUri(asset.uri);
             uploadImage(asset.uri);
         } catch (error) {
@@ -176,6 +209,40 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const handleUseReroll = async () => {
         setShowOutOfFilm(false);
         await startIdentify(pendingSourceRef.current);
+    };
+
+    // Adds the photo's location to a just-saved sighting, if there is one
+    // and the person has agreed to saving them. Runs after the save, so a
+    // slow or failed fix never holds up the sighting or its snackbar.
+    const attachLocation = async (sightingId, { fetchNow = false } = {}) => {
+        if (!saveLocationsRef.current) return;
+        let location = photoLocationRef.current;
+        if (photoSourceRef.current === 'camera') {
+            if (fetchNow && !devicePositionRef.current) devicePositionRef.current = getSightingPosition();
+            location = await devicePositionRef.current;
+        }
+        if (location) dispatch(attachSightingLocation({ id: sightingId, location }));
+    };
+
+    const handleLocationPromptDone = async (allow) => {
+        setShowLocationPrompt(false);
+        dispatch(markLocationPromptSeen());
+        if (!allow) return;
+        const enabled = await enableLocations();
+        // Seconds after the photo, the phone is still where it was taken.
+        const current = savedSightingRef.current;
+        if (enabled && current) {
+            saveLocationsRef.current = true;
+            attachLocation(current.id, { fetchNow: true });
+        }
+    };
+
+    const handleSnackbarDismiss = () => {
+        setSnackbar(null);
+        if (locationPromptDueRef.current && savedSightingRef.current) {
+            locationPromptDueRef.current = false;
+            setShowLocationPrompt(true);
+        }
     };
 
     // Saving is automatic: a sighting is the whole point of the collection,
@@ -205,6 +272,8 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             ).unwrap();
             if (PERKS_ENABLED && seenToday) dispatch(recordActivity());
             setSavedSighting({ id: updated[0].id, speciesId, isNewSpecies, speciesNumber });
+            attachLocation(updated[0].id);
+            if (!saveLocationsRef.current && !locationPromptSeenRef.current) locationPromptDueRef.current = true;
             const name = formatSpeciesName(speciesId);
             const date = seenToday ? null : takenAt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
             setSnackbar({
@@ -232,6 +301,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     };
 
     const undoSave = () => {
+        locationPromptDueRef.current = false;
         removeSavedSighting();
         setSnackbar(null);
     };
@@ -440,7 +510,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                 message={snackbar?.message}
                 actionLabel={snackbar?.actionLabel}
                 onAction={snackbar?.onAction}
-                onDismiss={() => setSnackbar(null)}
+                onDismiss={handleSnackbarDismiss}
             />
             </View>
 
@@ -462,6 +532,12 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                 rerollTokens={PERKS_ENABLED ? rerollTokens : 0}
                 onUseReroll={handleUseReroll}
                 canWatchAd={canWatchAd}
+            />
+
+            <LocationPromptSheet
+                visible={showLocationPrompt}
+                onAllow={() => handleLocationPromptDone(true)}
+                onNotNow={() => handleLocationPromptDone(false)}
             />
 
         </SafeAreaView>

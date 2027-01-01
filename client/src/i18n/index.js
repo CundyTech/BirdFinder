@@ -19,6 +19,7 @@ import species from './locales/en/species.json';
 import birdProfiles from './locales/en/birdProfiles.json';
 import deepDive from './locales/en/deepDive.json';
 import migrationRoutes from './locales/en/migrationRoutes.json';
+import sightingMap from './locales/en/sightingMap.json';
 
 // Every language this build ships resources for. To add a language: drop a
 // matching set of locales/<code>/*.json files (same keys as locales/en),
@@ -48,6 +49,7 @@ const resources = {
       birdProfiles,
       deepDive,
       migrationRoutes,
+      sightingMap,
     },
   },
 };

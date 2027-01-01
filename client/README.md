@@ -42,6 +42,24 @@ The model and labels are copies of `model/h5/bird_classifier_model.onnx` and `mo
 
 The API client (`src/services/api.js`, `API_BASE` and `EXPO_PUBLIC_API_KEY` in `src/config.js`) is still in the codebase, but no screen calls it any more, so `.env` doesn't need setting up to use the app.
 
+## Sighting maps
+
+With the person's agreement, each sighting saves where its photo was taken: the phone's position (`expo-location`, "while using the app" only) for a camera photo, or the GPS data inside a gallery photo. Each species page then shows those spots on a Google map. Locations stay on the phone.
+
+The maps need a Google Maps key in `client/.env`:
+
+```
+EXPO_PUBLIC_GOOGLE_MAPS_API_KEY=your-key
+```
+
+1. In Google Cloud, create a project with billing turned on and enable **Maps SDK for Android**.
+2. Create an API key. Restrict it to the Maps SDK for Android and to Android apps with package `com.cundytech.birdfinder` and the SHA-1 of each signing certificate you build with (debug and release).
+3. Put it in `.env` and rebuild (`make debug` or `make release`). Metro alone won't pick it up, because Gradle writes it into the Android manifest at build time (see `plugins/withGoogleMapsApiKey.js`).
+
+Without a key the app still saves locations but hides the maps, because the Maps SDK crashes a screen that opens a map with no key.
+
+The Maps SDK for Android has no charge when maps are loaded without a map ID. Keep it that way: the dark look comes from JSON styling (`src/components/mapStyle.js`), and the code never passes a `mapId`. Place names use Android's built-in geocoder and the Directions button is a plain Google Maps link, so neither calls a paid API.
+
 ## Building an Android APK locally
 
 This builds a real `.apk` on your machine via `expo prebuild` + Gradle — no Expo account or EAS cloud build needed (`eas build --local` isn't supported on native Windows).

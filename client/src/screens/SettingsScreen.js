@@ -5,7 +5,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import useAppStyles from '../hooks/useAppStyles';
-import { setTheme, setDevUnlimitedFilm } from '../store/settingsSlice';
+import { setTheme, setDevUnlimitedFilm, setSaveLocations } from '../store/settingsSlice';
+import { removeAllSightingLocations } from '../store/lifeListSlice';
+import { hasLocation } from '../domain/sightingLocation';
+import useEnableLocations from '../hooks/useEnableLocations';
 import { grantMilestoneRewards } from '../store/rewardsSlice';
 import useTrophyCategories from '../hooks/useTrophyCategories';
 import { PERKS_ENABLED } from '../config';
@@ -22,7 +25,24 @@ export default function SettingsScreen({ onBack }) {
   const dispatch = useDispatch();
   const theme = useSelector((state) => state.settings.theme);
   const devUnlimitedFilm = useSelector((state) => state.settings.devUnlimitedFilm);
+  const saveLocations = useSelector((state) => state.settings.saveLocations);
+  const hasSavedLocations = useSelector((state) => (state.lifeList?.sightings || []).some(hasLocation));
   const categories = useTrophyCategories(PERKS_ENABLED);
+  const enableLocations = useEnableLocations();
+
+  // Turning on goes through Android's permission; turning off only stops
+  // new locations being saved.
+  const handleSaveLocationsChange = (enabled) => {
+    if (enabled) enableLocations();
+    else dispatch(setSaveLocations(false));
+  };
+
+  const handleRemoveLocations = () => {
+    Alert.alert(t('settings.privacy.removeConfirmTitle'), t('settings.privacy.removeConfirmMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('settings.privacy.remove'), style: 'destructive', onPress: () => dispatch(removeAllSightingLocations()) },
+    ]);
+  };
 
   // Dev-only shortcut for testing the reward flow without actually grinding
   // for it. milestones already carries every milestone's static {key,
@@ -98,6 +118,38 @@ export default function SettingsScreen({ onBack }) {
               </TouchableOpacity>
             );
           })}
+        </View>
+
+        <View style={styles.settingsSection}>
+          <Text style={styles.sectionLabel}>{t('settings.privacy.sectionLabel')}</Text>
+          <View style={styles.settingsRow}>
+            <View style={styles.settingsRowTextWrap}>
+              <Text style={styles.settingsRowTitle}>{t('settings.privacy.saveLocationsTitle')}</Text>
+              <Text style={styles.settingsRowSub}>{t('settings.privacy.saveLocationsSub')}</Text>
+            </View>
+            <Switch
+              value={saveLocations}
+              onValueChange={handleSaveLocationsChange}
+              trackColor={{ true: styles.PALETTE.primary }}
+              accessibilityLabel={t('settings.privacy.saveLocationsTitle')}
+            />
+          </View>
+          {hasSavedLocations && (
+            <TouchableOpacity
+              style={styles.filmModalOption}
+              onPress={handleRemoveLocations}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+            >
+              <View style={[styles.filmModalOptionIcon, { backgroundColor: styles.PALETTE.dangerTint }]}>
+                <MaterialCommunityIcons name="map-marker-remove-outline" size={20} color={styles.PALETTE.dangerText} />
+              </View>
+              <View style={styles.filmModalOptionText}>
+                <Text style={styles.filmModalOptionTitle}>{t('settings.privacy.removeLocationsTitle')}</Text>
+                <Text style={styles.filmModalOptionSub}>{t('settings.privacy.removeLocationsSub')}</Text>
+              </View>
+            </TouchableOpacity>
+          )}
         </View>
 
         {__DEV__ && (

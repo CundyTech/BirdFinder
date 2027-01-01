@@ -3,6 +3,8 @@ import {
   loadSettingsState,
   setTheme as setThemeInStorage,
   setDevUnlimitedFilm as setDevUnlimitedFilmInStorage,
+  setSaveLocations as setSaveLocationsInStorage,
+  markLocationPromptSeen as markLocationPromptSeenInStorage,
 } from '../services/settingsStorage';
 
 export const hydrateSettings = createAsyncThunk('settings/hydrate', async () => {
@@ -17,11 +19,21 @@ export const setDevUnlimitedFilm = createAsyncThunk('settings/setDevUnlimitedFil
   return setDevUnlimitedFilmInStorage(enabled);
 });
 
+export const setSaveLocations = createAsyncThunk('settings/setSaveLocations', async (enabled) => {
+  return setSaveLocationsInStorage(enabled);
+});
+
+export const markLocationPromptSeen = createAsyncThunk('settings/markLocationPromptSeen', async () => {
+  return markLocationPromptSeenInStorage();
+});
+
 const settingsSlice = createSlice({
   name: 'settings',
   initialState: {
     theme: 'system',
     devUnlimitedFilm: false,
+    saveLocations: false,
+    locationPromptSeen: false,
     hydrated: false,
   },
   reducers: {},
@@ -30,6 +42,8 @@ const settingsSlice = createSlice({
       .addCase(hydrateSettings.fulfilled, (state, action) => {
         state.theme = action.payload.theme;
         state.devUnlimitedFilm = action.payload.devUnlimitedFilm === true;
+        state.saveLocations = action.payload.saveLocations === true;
+        state.locationPromptSeen = action.payload.locationPromptSeen === true;
         state.hydrated = true;
       })
       .addCase(setTheme.fulfilled, (state, action) => {
@@ -37,6 +51,12 @@ const settingsSlice = createSlice({
       })
       .addCase(setDevUnlimitedFilm.fulfilled, (state, action) => {
         state.devUnlimitedFilm = action.payload.devUnlimitedFilm;
+      })
+      .addCase(setSaveLocations.fulfilled, (state, action) => {
+        state.saveLocations = action.payload.saveLocations;
+      })
+      .addCase(markLocationPromptSeen.fulfilled, (state, action) => {
+        state.locationPromptSeen = action.payload.locationPromptSeen;
       });
   },
 });
