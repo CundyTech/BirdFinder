@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { birdInfoApi, useGetSpeciesInfoQuery } from '../services/birdInfoApi';
 import { formatSpeciesName } from '../domain/species';
+import { referencePhoto } from '../domain/referencePhotos';
 
 // Swipe distances scale with the current window width, which changes in
 // split-screen and on foldables even with the app locked to portrait.
@@ -29,21 +30,46 @@ const MIN_FLICK_DURATION_MS = 80;
 // currentData (not data) so a new candidate never shows the previous
 // candidate's photo while its own loads. fadeDuration 0: the card's own
 // arrival fade is the only motion.
-function CandidateReferenceImage({ candidateId }) {
+// `style` sizes it: the card's large reference, or a thumbnail below.
+// The iNaturalist photo when it loads; otherwise (no signal, or it fails)
+// the photo bundled with the app, so comparing still works in the field.
+// onSource reports which one is showing, for the credit line.
+function CandidateReferenceImage({ candidateId, style, onSource }) {
   const styles = useAppStyles();
   const { currentData: info, isFetching } = useGetSpeciesInfoQuery(candidateId, { skip: !candidateId });
-  if (!info?.photoUrl) {
+  const [onlineFailed, setOnlineFailed] = useState(false);
+  useEffect(() => setOnlineFailed(false), [candidateId]);
+  const bundled = referencePhoto(candidateId);
+  const online = info?.photoUrl && !onlineFailed ? info.photoUrl : null;
+  let source = null;
+  if (online) source = 'online';
+  else if (isFetching) source = 'loading';
+  else if (bundled) source = 'bundled';
+  useEffect(() => onSource?.(source), [source, onSource]);
+
+  if (source === 'online') {
     return (
-      <View style={[styles.swipeCardImage, styles.swipeCardImagePlaceholder]}>
-        {isFetching ? (
-          <ActivityIndicator size="small" color={styles.PALETTE.mutedText} />
-        ) : (
-          <MaterialCommunityIcons name="bird" size={26} color={styles.PALETTE.mutedText} />
-        )}
-      </View>
+      <Image
+        key={candidateId}
+        source={{ uri: online }}
+        style={style}
+        fadeDuration={0}
+        onError={() => setOnlineFailed(true)}
+      />
     );
   }
-  return <Image key={candidateId} source={{ uri: info.photoUrl }} style={styles.swipeCardImage} fadeDuration={0} />;
+  if (source === 'bundled') {
+    return <Image key={`${candidateId}-bundled`} source={bundled.source} style={style} fadeDuration={0} />;
+  }
+  return (
+    <View style={[style, styles.swipeCardImagePlaceholder]}>
+      {isFetching ? (
+        <ActivityIndicator size="small" color={styles.PALETTE.mutedText} />
+      ) : (
+        <MaterialCommunityIcons name="bird" size={26} color={styles.PALETTE.mutedText} />
+      )}
+    </View>
+  );
 }
 
 // Tinder-style card mechanics (drag → rotate → fling-or-snap-back) via
@@ -150,6 +176,27 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
     }).start(showNext);
   };
 
+  // Straight to one candidate (a thumbnail tap): a quick fade, no fling.
+  const goTo = (nextIndex) => {
+    if (busyRef.current || nextIndex === index) return;
+    busyRef.current = true;
+    Animated.timing(opacity, {
+      toValue: 0,
+      duration: REDUCED_EXIT_DURATION_MS,
+      useNativeDriver: false,
+    }).start(() => {
+      pan.setValue({ x: 0, y: 0 });
+      setIndex(nextIndex);
+      busyRef.current = false;
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: ARRIVE_DURATION_MS,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: false,
+      }).start();
+    });
+  };
+
   const snapBack = () => {
     if (reduceMotionRef.current) {
       Animated.timing(pan, {
@@ -189,14 +236,30 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
 
   const candidate = candidates[index];
   const candidateName = formatSpeciesName(candidate.class);
+  // Which reference the card is showing: 'online', 'bundled', 'loading',
+  // or null (offline with no bundled photo).
+  const [referenceSource, setReferenceSource] = useState(null);
+  const bundledCredit = referenceSource === 'bundled' ? referencePhoto(candidate.class) : null;
+  // Candidates arrive best first, so the first card is the model's top guess.
+  const bestGuess = index === 0;
+  const cardLabel = t(bestGuess ? 'components.swipeMatcher.cardA11yBest' : 'components.swipeMatcher.cardA11y', {
+    index: index + 1,
+    count: candidates.length,
+    name: candidateName,
+  });
 
   return (
     <View style={styles.swipeMatcherContainer}>
       <Text style={styles.swipeMatcherTitle}>{t('components.swipeMatcher.title')}</Text>
       <Text style={styles.swipeMatcherHint}>{t('components.swipeMatcher.hint')}</Text>
 
+      {/* One element for TalkBack, announced as it changes, since the
+          name and photos swap in place. */}
       <Animated.View
         {...panResponder.panHandlers}
+        accessible
+        accessibilityLabel={cardLabel}
+        accessibilityLiveRegion="polite"
         style={[
           styles.swipeCard,
           {
@@ -213,11 +276,24 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
             <Text style={styles.swipeCardImageCaption}>{t('components.swipeMatcher.yourPhoto')}</Text>
           </View>
           <View style={styles.swipeCardImageColumn}>
-            <CandidateReferenceImage candidateId={candidate.class} />
+            <CandidateReferenceImage candidateId={candidate.class} style={styles.swipeCardImage} onSource={setReferenceSource} />
             <Text style={styles.swipeCardImageCaption}>{t('components.swipeMatcher.reference')}</Text>
+            {bundledCredit?.creator ? (
+              <Text style={styles.swipeCardCredit} numberOfLines={2}>
+                {t('components.swipeMatcher.referenceCredit', { creator: bundledCredit.creator, licence: bundledCredit.licence })}
+              </Text>
+            ) : null}
+            {referenceSource === null && !bundledCredit && (
+              <Text style={styles.swipeCardCredit}>{t('components.swipeMatcher.referenceOffline')}</Text>
+            )}
           </View>
         </View>
         <Text style={styles.swipeCardName}>{candidateName}</Text>
+        {bestGuess && (
+          <View style={styles.swipeBestGuess}>
+            <Text style={styles.swipeBestGuessText}>{t('components.swipeMatcher.bestGuess')}</Text>
+          </View>
+        )}
       </Animated.View>
 
       <View style={styles.swipeControlsRow}>
@@ -250,9 +326,20 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
         </TouchableOpacity>
       </View>
 
-      <View style={styles.swipeDotsRow}>
+      {/* Every candidate at a glance, so comparing doesn't mean
+          remembering the ones already passed. */}
+      <View style={styles.swipeThumbRow}>
         {candidates.map((c, i) => (
-          <View key={c.class || i} style={[styles.swipeDot, i === index && styles.swipeDotActive]} />
+          <TouchableOpacity
+            key={c.class || i}
+            style={[styles.swipeThumb, i === index && styles.swipeThumbActive]}
+            onPress={() => goTo(i)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: i === index }}
+            accessibilityLabel={t('components.swipeMatcher.showCandidate', { name: formatSpeciesName(c.class) })}
+          >
+            <CandidateReferenceImage candidateId={c.class} style={styles.swipeThumbImage} />
+          </TouchableOpacity>
         ))}
       </View>
 

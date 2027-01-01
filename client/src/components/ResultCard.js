@@ -8,6 +8,7 @@ import SwipeMatcher from './SwipeMatcher';
 import ImageLightbox from './ImageLightbox';
 import NewSpeciesStamp from './NewSpeciesStamp';
 import useSpeciesRarity from '../hooks/useSpeciesRarity';
+import { useGetSpeciesInfoQuery } from '../services/birdInfoApi';
 import { formatSpeciesName } from '../domain/species';
 import { getTopPredictions, isLowConfidence, isUnrecognized, needsComparison } from '../domain/prediction';
 import { outcomeForPick } from '../domain/identificationStats';
@@ -16,7 +17,9 @@ import { outcomeForPick } from '../domain/identificationStats';
 // as soon as it arrives, and a matched candidate is saved via onSave.
 // savedSpeciesId says which species, if any, this photo is currently saved
 // as, so the card can show "In your Sightings Log" or offer to save again
-// after an Undo.
+// after an Undo. Comparing never removes a saved sighting by itself: only
+// picking a different bird (which replaces it) or "None of these" does, so
+// leaving the swipe page part-way keeps the original match.
 // onOutcome(outcome, pickedClass) reports what the user chose in the swipe
 // matcher, for the debug identification log (domain/identificationStats.js).
 export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumber, onSave, onUnsave, onOutcome, availableWidth = 0, availableHeight = 0 }) {
@@ -56,7 +59,10 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
     };
   }, [uri]);
 
-  const rarity = useSpeciesRarity(selectedClass || getTopPredictions(result)[0]?.class);
+  const shownClass = selectedClass || getTopPredictions(result)[0]?.class;
+  const rarity = useSpeciesRarity(shownClass);
+  // The facts card below makes the same request; RTK Query shares it.
+  const { data: info } = useGetSpeciesInfoQuery(shownClass, { skip: !shownClass });
 
   if (!result) return null;
 
@@ -113,7 +119,10 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
           <Text style={[styles.noMatchBody, unrecognizedResult && styles.noMatchBodyCompact]}>{t('components.resultCard.noMatchBody')}</Text>
           {noMatch && (
             <TouchableOpacity
-              onPress={() => setNoMatch(false)}
+              onPress={() => {
+                setNoMatch(false);
+                setComparing(true);
+              }}
               style={styles.noneOfTheseButton}
               accessibilityRole="button"
             >
@@ -131,6 +140,11 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
   if ((comparing || needsComparison(result)) && !matched) {
     return (
       <View style={styles.resultCard}>
+        {savedSpeciesId && (
+          <Text style={styles.swipeSavedNote}>
+            {t('components.resultCard.savedWhileComparing', { name: formatSpeciesName(savedSpeciesId) })}
+          </Text>
+        )}
         <SwipeMatcher
           uri={uri}
           candidates={topPredictions.slice(0, 3)}
@@ -138,11 +152,17 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
             const candidate = topPredictions.find((p) => p.class === candidateClass);
             setSelectedClass(candidateClass);
             setMatched(true);
-            onSave?.(candidateClass, candidate?.score || 0);
+            setComparing(false);
+            if (candidateClass !== savedSpeciesId) {
+              if (savedSpeciesId) onUnsave?.();
+              onSave?.(candidateClass, candidate?.score || 0);
+            }
             onOutcome?.(outcomeForPick(topPredictions, candidateClass), candidateClass);
           }}
           onNoMatch={() => {
             setNoMatch(true);
+            setComparing(false);
+            if (savedSpeciesId) onUnsave?.();
             onOutcome?.('none', null);
           }}
         />
@@ -151,8 +171,16 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
     );
   }
 
+  // The answer leads: the bird's name as the screen's heading, then how sure
+  // the match is and whether it's new to the log, then the photo and facts.
   return (
     <View style={styles.resultCard}>
+      <View style={styles.resultHeading}>
+        <Text style={styles.resultName} accessibilityRole="header">
+          {info?.commonName || selectedName}
+        </Text>
+        {info?.scientificName ? <Text style={styles.resultSciName}>{info.scientificName}</Text> : null}
+      </View>
       {(!matched || (saved && newSpeciesNumber)) && (
         <View style={styles.confidenceBadgeRow}>
           {!matched && (
@@ -172,16 +200,19 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
           accessibilityLabel={t('common.viewPhotoLarger')}
         >
           <Image source={{ uri }} style={styles.resultHeroImage} />
+          <View style={styles.photoEntryExpand} pointerEvents="none">
+            <MaterialCommunityIcons name="arrow-expand" size={18} color="#ffffff" />
+          </View>
         </TouchableOpacity>
       )}
 
-      <SpeciesFactsCard speciesId={effectiveSelectedClass} speciesName={selectedName} showName />
+      <SpeciesFactsCard speciesId={effectiveSelectedClass} speciesName={selectedName} />
 
       {matched && hasAlternatives && (
         <TouchableOpacity
           onPress={() => {
-            onUnsave?.();
             setMatched(false);
+            setComparing(true);
           }}
           accessibilityRole="button"
           accessibilityLabel={t('components.resultCard.notRightChooseAgain')}
@@ -196,10 +227,7 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
           puts the comparison one tap away instead of only behind Undo. */}
       {!matched && hasAlternatives && (
         <TouchableOpacity
-          onPress={() => {
-            onUnsave?.();
-            setComparing(true);
-          }}
+          onPress={() => setComparing(true)}
           accessibilityRole="button"
           accessibilityLabel={t('components.resultCard.notRightCompareA11y')}
           style={styles.noneOfTheseButton}

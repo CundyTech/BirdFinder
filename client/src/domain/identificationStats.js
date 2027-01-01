@@ -6,7 +6,7 @@ import { toDisplayPercent, resultBand } from './prediction';
 // Bands (resultBand() in prediction.js):
 //   matched     strong match, saved straight away
 //   compared    unsure: the swipe matcher asked the user to pick
-//   unmatched   "We couldn't identify this image", nothing saved
+//   unmatched   "We couldn't identify this photo", nothing saved
 //
 // Outcomes start as the band, then record the user's choice in the swipe
 // matcher (opened for an unsure result, or by doubting a strong match):

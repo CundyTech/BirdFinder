@@ -160,13 +160,13 @@ Cool slate neutrals sit under one living green and one warm amber. Red is reserv
 - **Moss Green** (#1f9d6b): The signature colour, the same in both themes. Used for the main action on every screen (Take a Photo, Save sighting, This one), the logo mark, the confident-result badge, progress fills, caught-species borders, the selected settings row, and the Deep-Dive Lore panel. On low-opacity backgrounds it's used at 12 to 16% (`rgba(31, 157, 107, 0.12–0.16)`) for icon wells, caught chips and the loading orb.
 
 ### Secondary
-- **Gorse Amber** (#f59e0b): The colour for earned and noticeable things: the Film badge, rarity pips, trophy progress, unlocked-trophy borders, and the low-confidence result badge. On low-opacity backgrounds it's used at 12 to 18%.
+- **Gorse Amber** (#f59e0b): The colour for earned and noticeable things: the Film badge, rarity pips, trophy progress, unlocked-trophy borders, the "Did you know?" label in the facts card, and the low-confidence result badge. On low-opacity backgrounds it's used at 12 to 18%.
 
 ### Brand text and fills
 The brand colours are too light to use as text on every surface, so text, text-adjacent icons and solid buttons use these instead (`BRAND_TEXT`, `PRIMARY_FILL` in `client/src/styles.js`). Each passes WCAG AA (4.5:1) on its theme's backgrounds and on the brand tints.
 - **Deep Moss** (#17805a): the fill for every solid green button and the confidence badge, in both themes. White text on it is 4.9:1.
 - **Moss text**: #136b4c in light, #2fb37d in dark. Links, counts, the save status and other green text.
-- **Gorse text**: #8a5200 in light, #f59e0b in dark. The Film badge and other amber text.
+- **Gorse text**: #8a5200 in light, #f59e0b in dark. The Film badge, the "Did you know?" label and other amber text.
 - **Alert text**: #b71c1c in light, #ff6659 in dark. The streak count and error titles.
 
 ### Tertiary
@@ -208,9 +208,9 @@ The brand colours are too light to use as text on every surface, so text, text-a
 **Character:** One familiar face, set heavy. Titles go to weight 800 and body text stays at 400, so a heading reads like a confident handwritten entry heading and the notes underneath read quietly. Small uppercase labels with spaced-out letters act like the printed field names on a journal page.
 
 ### Hierarchy
-- **Headline** (800, 22px): The hero title on the home screen ("Identify a Bird").
+- **Headline** (800, 22px): The hero title on the home screen ("Identify a Bird") and the bird's name heading an identification result.
 - **Title Large** (800, 19–20px): Screen titles, brand title, trophy category titles, swipe-matcher title, and the species name on swipe cards.
-- **Title** (700–800, 16–18px): Tile names, trophy names, facts-card species name (18), loading headline (18), modal titles (18), and button text (15–16).
+- **Title** (700–800, 16–18px): Tile names, trophy names, loading headline (18), modal titles (18), and button text (15–16).
 - **Body** (400, 14px, line height 20): Hero subtitle, error text, and empty states.
 - **Body Small** (400, 13px, line height 19): Fun facts, lore, tile subtitles, and stat rows.
 - **Caption** (400, 12px): Subtitles under titles, progress text, and modal option descriptions.
@@ -228,7 +228,7 @@ The layout is a single scrolling column with a 20px side gutter (`scrollContaine
 
 - **Home:** brand header, then a centred hero card (photo button), then an uppercase section label, then stacked menu tiles. The bird pattern sits behind it all.
 - **Sub-screens** (Sightings Log, Species Gallery, Trophy Cabinet, Settings): a back button and title in the sub-header, then content.
-- **Species page:** a journal entry, top to bottom. The sub-header names the bird once (common name, scientific name in italics below), then "Your sightings" (photos, then the map of where they were taken), then "About this bird". Sections sit 28px apart. "About this bird" is one Slate Card Raised card of equal rows separated by hairlines, each a small uppercase label over its content, with no boxes inside it: the reference photo with family and order, then UK rarity, Did you know, Eats, Eaten by and Migration. The identification result uses the same facts card, with the bird's name and scientific name beside the reference photo, since that screen has no header naming the bird.
+- **Species page:** a journal entry, top to bottom. The sub-header names the bird once (common name, scientific name in italics below), then "Your sightings" (photos, then the map of where they were taken), then "About this bird". Sections sit 28px apart. "About this bird" is one Slate Card Raised card of equal rows separated by hairlines, each a small uppercase label over its content, with no boxes inside it: the reference photo with family and order, then UK rarity, Did you know, Eats, Eaten by and Migration. The identification result uses the same facts card, under a heading that names the bird (Headline size, scientific name in italics below) with the match badge and any new-species stamp beneath it.
 - **Grids:** species tiles in two columns (48% wide), and the photo gallery in three columns (31.5%), with one photo filling the row (4:3) and two sharing it. The trophy species list is wrapping chips with 8px gaps.
 - **Result:** a full-width hero photo (aspect 1.3) that extends past the gutter, followed by badges, facts and a footer action row above a hairline.
 - **Sheets:** short choices and explanations (Out of Film, Perks, frames, the Film explainer) are Material bottom sheets: they slide up from the bottom edge (250ms ease-out, or appear in place with Reduce Motion), have a grab handle and 24px top corners, sit on a 72% black backdrop that closes them when tapped, and are capped at the 560dp column width. The full-screen photo lightbox uses a 94% backdrop.
