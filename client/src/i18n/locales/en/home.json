@@ -30,5 +30,12 @@
   "photosErrorTitle": "Couldn't open your photos",
   "photosErrorMessage": "Try again. If it keeps happening, restart BirdFinder.",
   "savedToLogOnDate": "Saved {{name}} to your log for {{date}}",
-  "savedNewSpeciesOnDate": "New species for your log: {{name}}, {{number}} of {{total}} (seen {{date}})"
+  "savedNewSpeciesOnDate": "New species for your log: {{name}}, {{number}} of {{total}} (seen {{date}})",
+  "debugScores": {
+    "title": "Debug: model scores",
+    "a11y": "Debug panel with the model's scores for this photo",
+    "match": "Saved: {{high}}% or more",
+    "compare": "Swipe page: {{low}} to {{high}}%",
+    "unrecognized": "Couldn't identify: under {{low}}%"
+  }
 }

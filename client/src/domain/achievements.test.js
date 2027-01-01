@@ -23,11 +23,11 @@ describe('computeSharpEyeTrophy', () => {
     expect(trophy.unlocked).toBe(false);
   });
 
-  it('only counts sightings at or above the confidence threshold (90%)', () => {
+  it('only counts sightings at or above the confidence threshold (80%)', () => {
     const sightings = [
       sighting({ confidence: 0.95 }),
-      sighting({ confidence: 0.9 }),
-      sighting({ confidence: 0.89 }),
+      sighting({ confidence: 0.8 }),
+      sighting({ confidence: 0.79 }),
       sighting({ confidence: 0.5 }),
     ];
     const trophy = computeSharpEyeTrophy(sightings);

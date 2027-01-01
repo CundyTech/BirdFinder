@@ -9,7 +9,7 @@ import { MIN_LOADING_DURATION_MS, PERKS_ENABLED } from '../config';
 import i18n from '../i18n';
 import { predictBirdOnDevice, warmLocalInference } from '../services/localInference';
 import { recordSighting, deleteSighting, attachSightingLocation } from '../store/lifeListSlice';
-import { getTopPredictions, needsComparison } from '../domain/prediction';
+import { getTopPredictions, isUnrecognized, resultBand } from '../domain/prediction';
 import { photoTakenAt, isSameLocalDay } from '../domain/photoDate';
 import { photoLocation } from '../domain/sightingLocation';
 import { getSightingPosition } from '../services/locationService';
@@ -26,6 +26,9 @@ import ImageCard from '../components/ImageCard';
 import Snackbar from '../components/Snackbar';
 import LoadingCard from '../components/LoadingCard';
 import ResultCard from '../components/ResultCard';
+import DebugScoresPanel from '../components/DebugScoresPanel';
+import { logIdentification, setIdentificationOutcome } from '../services/identificationLog';
+import { initialBand } from '../domain/identificationStats';
 import BirdPatternBackground from '../components/BirdPatternBackground';
 import OutOfFilmModal from '../components/OutOfFilmModal';
 import LocationPromptSheet from '../components/LocationPromptSheet';
@@ -51,6 +54,9 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     };
     const [snackbar, setSnackbar] = useState(null);
     const savingRef = useRef(false);
+    // Debug builds log every identification and what was chosen from it
+    // (Settings > Debug shows the totals). This is the current one's id.
+    const debugLogIdRef = useRef(null);
     // When the photo being identified was taken: null for a camera photo
     // (taken now), or the gallery photo's own date. Kept for the whole
     // result so Retry and a later swipe-matcher pick use it too.
@@ -100,7 +106,7 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
     const unlockedTrophyCount = allTrophies.filter((trophy) => trophy.unlocked).length;
     const totalTrophyCount = allTrophies.length;
     const canWatchAd = adsWatchedDate !== new Date().toISOString().slice(0, 10) || adsWatchedToday < AD_DAILY_CAP;
-    const unrecognizedResult = Boolean(result && needsComparison(result));
+    const unrecognizedResult = Boolean(result && isUnrecognized(result));
     // What this identification will actually cost — mirrors the spend
     // decision in uploadImage's success handler below (Film first, then a
     // reroll token only once Film is at zero) so the loading screen never
@@ -324,6 +330,14 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             else if (spendKind === 'reroll') dispatch(spendReroll());
             identified = json;
             setResult(json);
+            if (__DEV__) {
+                const top = getTopPredictions(json);
+                const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+                debugLogIdRef.current = id;
+                logIdentification({ id, top, band: initialBand(json) }).catch((err) =>
+                    console.warn('Could not log the identification:', err)
+                );
+            }
         } catch (err) {
             // The underlying message is for developers (model or photo
             // decoding details); the user gets what to do next instead.
@@ -337,8 +351,9 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
             setLoading(false);
         }
         // A confident answer is saved as soon as it's shown. One that needs
-        // comparing waits for the user's pick in the swipe matcher.
-        if (identified && !needsComparison(identified)) {
+        // comparing waits for the user's pick in the swipe matcher, and an
+        // unrecognized photo isn't saved at all.
+        if (identified && resultBand(identified) === 'match') {
             const [top] = getTopPredictions(identified);
             saveSighting(uri, top.class, top.score || 0);
         }
@@ -393,6 +408,8 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                 showsVerticalScrollIndicator={false}
                 style={styles.mainContent}
             >
+                {__DEV__ && result && !loading && <DebugScoresPanel result={result} />}
+
                 {/* Main result card */}
                 {result && !loading && (
                     <ResultCard
@@ -403,6 +420,16 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
                         savedSpeciesId={savedSighting?.speciesId ?? null}
                         newSpeciesNumber={savedSighting?.isNewSpecies ? savedSighting.speciesNumber : null}
                         onSave={(speciesId, confidence) => saveSighting(imageUri, speciesId, confidence)}
+                        onOutcome={
+                            __DEV__
+                                ? (outcome, pickedClass) => {
+                                      if (!debugLogIdRef.current) return;
+                                      setIdentificationOutcome(debugLogIdRef.current, outcome, pickedClass).catch((err) =>
+                                          console.warn('Could not log the outcome:', err)
+                                      );
+                                  }
+                                : undefined
+                        }
                         onUnsave={() => {
                             removeSavedSighting();
                             setSnackbar(null);
