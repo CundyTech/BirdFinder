@@ -1,0 +1,25 @@
+{
+  "first": "First sighting",
+  "openFullScreen": "Your photo of {{speciesName}}. Opens full screen",
+  "position": "Sighting {{index}} of {{count}}",
+  "seenLabel": "Seen",
+  "whereLabel": "Where",
+  "idLabel": "Identification",
+  "placeUnknown": "Location saved",
+  "noLocation": "No location was saved with this photo.",
+  "openMap": "Show this sighting on the full-screen map",
+  "matchPercent": "{{percent}}% match",
+  "delete": "Delete photo",
+  "ago": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "days_one": "{{count}} day ago",
+    "days_other": "{{count}} days ago",
+    "weeks_one": "{{count}} week ago",
+    "weeks_other": "{{count}} weeks ago",
+    "months_one": "{{count}} month ago",
+    "months_other": "{{count}} months ago",
+    "years_one": "{{count}} year ago",
+    "years_other": "{{count}} years ago"
+  }
+}

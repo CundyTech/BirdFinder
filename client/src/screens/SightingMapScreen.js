@@ -19,8 +19,9 @@ function dateTime(iso) {
 // every species' when speciesId is left out (from the sightings log).
 // Tapping a pin, or stepping with the arrows (which is also how TalkBack
 // users move between them), shows that photo's card. On the all-species
-// map the card names the species and links to its page.
-export default function SightingMapScreen({ speciesId = null, onBack, onOpenSpecies }) {
+// map the card names the species and links to its page. initialSightingId
+// picks the pin shown first (a photo opened from the species page).
+export default function SightingMapScreen({ speciesId = null, initialSightingId = null, onBack, onOpenSpecies }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   const mapRef = useRef(null);
@@ -34,7 +35,9 @@ export default function SightingMapScreen({ speciesId = null, onBack, onOpenSpec
     [sightings, speciesId, allSpecies]
   );
   const located = useMemo(() => catches.filter(hasLocation), [catches]);
-  const [selectedId, setSelectedId] = useState(located[0]?.id ?? null);
+  const [selectedId, setSelectedId] = useState(
+    located.some((s) => s.id === initialSightingId) ? initialSightingId : located[0]?.id ?? null
+  );
   const selectedIndex = Math.max(0, located.findIndex((s) => s.id === selectedId));
   const selected = located[selectedIndex] ?? null;
   const unlocatedCount = catches.length - located.length;

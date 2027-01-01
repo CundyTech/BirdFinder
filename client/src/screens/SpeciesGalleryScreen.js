@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { SafeAreaView, ScrollView, View, Text, TouchableOpacity, Pressable, Image, Alert } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -7,7 +7,6 @@ import useAppStyles from '../hooks/useAppStyles';
 import { useGetSpeciesInfoQuery } from '../services/birdInfoApi';
 import { formatSpeciesName } from '../domain/species';
 import { hasLocation, countPlaces } from '../domain/sightingLocation';
-import ImageLightbox from '../components/ImageLightbox';
 import SpeciesFactsCard from '../components/SpeciesFactsCard';
 import SightingMap from '../components/SightingMap';
 import { deleteSighting } from '../store/lifeListSlice';
@@ -29,11 +28,10 @@ function tileLayout(count) {
 // One bird's page in the sightings log, read top to bottom as a journal
 // entry: its name, then what you've collected of it (your photos, and
 // where you took them), then facts about it, its UK rarity first.
-export default function SpeciesGalleryScreen({ speciesId, onBack, onOpenMap }) {
+export default function SpeciesGalleryScreen({ speciesId, onBack, onOpenMap, onOpenSighting }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   const dispatch = useDispatch();
-  const [lightboxUri, setLightboxUri] = useState(null);
   // Shared with the facts card below: RTK Query makes this one request.
   const { data: info } = useGetSpeciesInfoQuery(speciesId, { skip: !speciesId });
   // The proper common name ("Black-headed Gull") once iNaturalist has
@@ -65,7 +63,6 @@ export default function SpeciesGalleryScreen({ speciesId, onBack, onOpenMap }) {
         text: t('speciesGallery.delete'),
         style: 'destructive',
         onPress: () => {
-          if (lightboxUri === sighting.photoUri) setLightboxUri(null);
           dispatch(deleteSighting(sighting.id));
         },
       },
@@ -109,7 +106,7 @@ export default function SpeciesGalleryScreen({ speciesId, onBack, onOpenMap }) {
                 <View key={sighting.id} style={styles[layout.tile]}>
                   <TouchableOpacity
                     style={styles.galleryGridTileTouchable}
-                    onPress={() => setLightboxUri(sighting.photoUri)}
+                    onPress={() => onOpenSighting?.(sighting.id)}
                     accessibilityRole="imagebutton"
                     accessibilityLabel={t('speciesGallery.viewPhotoOf', { speciesName })}
                   >
@@ -165,12 +162,6 @@ export default function SpeciesGalleryScreen({ speciesId, onBack, onOpenMap }) {
           <SpeciesFactsCard speciesId={speciesId} speciesName={speciesName} variant="sections" />
         </View>
       </ScrollView>
-
-      <ImageLightbox
-        uri={lightboxUri}
-        label={t('speciesGallery.photoOfFullScreen', { speciesName })}
-        onClose={() => setLightboxUri(null)}
-      />
     </SafeAreaView>
   );
 }

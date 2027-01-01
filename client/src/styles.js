@@ -1848,6 +1848,123 @@ export function createStyles(theme) {
     flexDirection: 'row',
     marginTop: 10,
   },
+
+  // A photo's own page (SightingPhotoScreen.js): the photo heads the
+  // card, bleeding to its edges, and the details follow in About rows.
+  photoEntryCard: {
+    overflow: 'hidden',
+  },
+  photoEntryPhoto: {
+    marginHorizontal: -14,
+    backgroundColor: PALETTE.surface,
+  },
+  photoEntryImage: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  photoEntryBadge: {
+    position: 'absolute',
+    left: 10,
+    bottom: 10,
+    height: 26,
+    paddingHorizontal: 10,
+    borderRadius: 13,
+    backgroundColor: 'rgba(14, 17, 22, 0.8)',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  photoEntryBadgeText: {
+    marginLeft: 5,
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#e6eef8',
+  },
+  photoEntryExpand: {
+    position: 'absolute',
+    right: 10,
+    bottom: 10,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(14, 17, 22, 0.8)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoEntryRowFirst: {
+    borderTopWidth: 0,
+  },
+  photoEntryValue: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: PALETTE.textOnDark,
+  },
+  photoEntrySub: {
+    fontSize: 13,
+    color: PALETTE.mutedText,
+    marginTop: 3,
+  },
+  photoEntryMap: {
+    height: 120,
+    borderRadius: 10,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: PALETTE.cardBorder,
+    backgroundColor: PALETTE.surface,
+    marginTop: 10,
+  },
+  photoEntryLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    minHeight: 44,
+    marginBottom: -10,
+  },
+  photoEntryLinkText: {
+    color: PALETTE.primaryText,
+    fontSize: 14,
+    fontWeight: '700',
+    marginLeft: 6,
+  },
+  photoEntryMatchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  photoEntryMatchChip: {
+    backgroundColor: PALETTE.primaryTint,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginRight: 10,
+  },
+  photoEntryMatchChipLow: {
+    backgroundColor: PALETTE.accentTint,
+  },
+  photoEntryMatchChipText: {
+    color: PALETTE.primaryText,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  photoEntryMatchChipTextLow: {
+    color: PALETTE.accentText,
+  },
+  photoEntryMatchPercent: {
+    fontSize: 13,
+    color: PALETTE.mutedText,
+  },
+  photoEntryDelete: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    minHeight: 44,
+    paddingHorizontal: 16,
+    marginTop: 12,
+  },
+  photoEntryDeleteText: {
+    color: PALETTE.mutedText,
+    fontSize: 14,
+    fontWeight: '700',
+    marginLeft: 8,
+  },
   locationPromptIcon: {
     width: 64,
     height: 64,
