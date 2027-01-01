@@ -13,7 +13,6 @@ jobs:
   analyze:
     runs-on: ubuntu-latest
     env:
-      SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - name: Checkout
@@ -49,11 +48,15 @@ jobs:
         working-directory: api
         run: go test -coverprofile coverage.out -covermode atomic ./...
 
+      - name: Warn when the Sonar token is missing
+        if: ${{ env.SONAR_TOKEN == '' }}
+        run: echo "::warning::SONAR_TOKEN secret is not set, so the SonarQube Cloud scan was skipped."
+
       - name: Run SonarQube scan
-        if: ${{ env.SONAR_HOST_URL != '' && env.SONAR_TOKEN != '' }}
+        if: ${{ env.SONAR_TOKEN != '' }}
         uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703 # v5
         with:
           args: -Dproject.settings=.sonar/sonar-project.properties
         env:
-          SONAR_HOST_URL: ${{ env.SONAR_HOST_URL }}
+          SONAR_HOST_URL: https://sonarcloud.io
           SONAR_TOKEN: ${{ env.SONAR_TOKEN }}
