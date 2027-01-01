@@ -14,10 +14,9 @@ import { PERKS_ENABLED } from '../config';
 // One hairline card of equal rows, UK rarity first, each a small label
 // over its text, so the facts read as one list rather than a stack of
 // differently styled boxes. It heads with a reference photo and the
-// family, order and status. showName adds the bird's name there, for the
-// identification result; a species page leaves it out, since its header
-// already names the bird.
-export default function SpeciesFactsCard({ speciesId, speciesName, showName = false }) {
+// family, order and status. The bird's name is left to the screen: a
+// species page's header, or the identification result's heading.
+export default function SpeciesFactsCard({ speciesId, speciesName }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   const { data: info, isLoading, isError, refetch } = useGetSpeciesInfoQuery(speciesId, {
@@ -91,26 +90,18 @@ export default function SpeciesFactsCard({ speciesId, speciesName, showName = fa
     </>
   );
 
-  const row = (key, label, body) => (
+  const row = (key, label, body, labelStyle = null) => (
     <View key={key} style={styles.aboutRow}>
-      <Text style={styles.aboutRowLabel}>{label}</Text>
+      <Text style={[styles.aboutRowLabel, labelStyle]}>{label}</Text>
       {typeof body === 'string' ? <Text style={styles.aboutRowText}>{body}</Text> : body}
     </View>
   );
 
   return (
     <View style={styles.aboutCard}>
-      <View style={[styles.aboutReferenceRow, showName && styles.aboutReferenceRowNamed]}>
+      <View style={styles.aboutReferenceRow}>
         {photo}
         <View style={styles.aboutReferenceStats}>
-          {showName && (
-            <View style={styles.aboutNameBlock}>
-              <Text style={styles.aboutName} accessibilityRole="header">
-                {info?.commonName || speciesName}
-              </Text>
-              {info?.scientificName ? <Text style={styles.aboutSciName}>{info.scientificName}</Text> : null}
-            </View>
-          )}
           {stats.map((stat) => (
             <View key={stat.key} style={styles.aboutStat}>
               <Text style={styles.aboutStatLabel}>{stat.label}</Text>
@@ -128,7 +119,8 @@ export default function SpeciesFactsCard({ speciesId, speciesName, showName = fa
           t('components.rarityMeter.ukRarity'),
           <RarityMeter rarity={rarity} showLabel={false} style={styles.aboutRarityMeter} />
         )}
-      {profile?.fact && row('fact', t('components.speciesFactsCard.didYouKnow'), profile.fact)}
+      {/* Amber label: the one fact here that's a small find of its own. */}
+      {profile?.fact && row('fact', t('components.speciesFactsCard.didYouKnow'), profile.fact, styles.aboutRowLabelFact)}
       {profile && row('eats', t('components.speciesFactsCard.eats'), profile.prey)}
       {profile && row('eatenBy', t('components.speciesFactsCard.eatenBy'), profile.predators)}
       {row(

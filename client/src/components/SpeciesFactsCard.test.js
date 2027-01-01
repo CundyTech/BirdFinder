@@ -22,12 +22,12 @@ jest.mock('@expo/vector-icons', () => ({
 
 const store = configureStore({ reducer: { settings: settingsReducer, rewards: rewardsReducer } });
 
-function render({ showName = true } = {}) {
+function render() {
   let component;
   act(() => {
     component = renderer.create(
       <Provider store={store}>
-        <SpeciesFactsCard speciesId="European_Robin" speciesName="European Robin" showName={showName} />
+        <SpeciesFactsCard speciesId="European_Robin" speciesName="European Robin" />
       </Provider>
     );
   });
@@ -44,24 +44,22 @@ function textOf(component) {
 describe('SpeciesFactsCard', () => {
   const refetch = jest.fn();
 
-  it('shows the name and bundled profile while offline, with a notice in place of the online details', () => {
+  it('shows the bundled profile while offline, with a notice in place of the online details', () => {
     useGetSpeciesInfoQuery.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch });
 
     const text = textOf(render());
 
-    expect(text).toContain('European Robin');
     expect(text).toContain(BIRD_PROFILES.European_Robin.fact);
     expect(text).toContain(BIRD_PROFILES.European_Robin.prey);
     expect(text).toContain("Couldn't load the photo and family details");
     expect(text).not.toContain('Family');
   });
 
-  it('shows the name and bundled profile while the online details load', () => {
+  it('shows the bundled profile while the online details load', () => {
     useGetSpeciesInfoQuery.mockReturnValue({ data: undefined, isLoading: true, isError: false, refetch });
 
     const text = textOf(render());
 
-    expect(text).toContain('European Robin');
     expect(text).toContain(BIRD_PROFILES.European_Robin.fact);
     expect(text).toContain('Looking up species facts');
   });
@@ -76,7 +74,6 @@ describe('SpeciesFactsCard', () => {
 
     const text = textOf(render());
 
-    expect(text).toContain('Erithacus rubecula');
     expect(text).toContain('Muscicapidae');
     expect(text).not.toContain("Couldn't load");
   });
@@ -84,7 +81,7 @@ describe('SpeciesFactsCard', () => {
   describe('rows', () => {
     afterEach(() => useSpeciesRarity.mockReturnValue(null));
 
-    it('leads with UK rarity, and leaves the name to a species page header', () => {
+    it('leads with UK rarity, and leaves the name to the screen', () => {
       useSpeciesRarity.mockReturnValue({ pips: 2, label: 'Common' });
       useGetSpeciesInfoQuery.mockReturnValue({
         data: { commonName: 'European Robin', family: 'Muscicapidae', order: 'Passeriformes' },
@@ -93,7 +90,7 @@ describe('SpeciesFactsCard', () => {
         refetch,
       });
 
-      const text = textOf(render({ showName: false }));
+      const text = textOf(render());
 
       expect(text).not.toContain('European Robin');
       expect(text).toContain('Muscicapidae');

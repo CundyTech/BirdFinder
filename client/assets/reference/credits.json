@@ -1,0 +1,338 @@
+{
+  "Barn_Owl": {
+    "creator": "john.purvis",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/165796940/large.jpg",
+    "source": "https://www.inaturalist.org/photos/165796940"
+  },
+  "Barn_Swallow": {
+    "creator": "no rights reserved",
+    "licence": "CC0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/8209375/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/8209375"
+  },
+  "Black_headed_Gull": {
+    "creator": "Alexis Lours",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/372060792/large.jpg",
+    "source": "https://www.inaturalist.org/photos/372060792"
+  },
+  "Canada_Goose": {
+    "creator": "cwriggy",
+    "licence": "CC0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605051896/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938107607"
+  },
+  "Carrion_Crow": {
+    "creator": "Luciano 95",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1628225/large.jpg",
+    "source": "https://www.inaturalist.org/photos/1628225"
+  },
+  "Coal_Tit": {
+    "creator": "Luiz Lapa",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/436734934/large.jpg",
+    "source": "https://www.inaturalist.org/photos/436734934"
+  },
+  "Common_Blackcap": {
+    "creator": "Stefan Berndtsson",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/177683117/large.jpg",
+    "source": "https://www.inaturalist.org/photos/177683117"
+  },
+  "Common_Buzzard": {
+    "creator": "Christoph Moning",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/337150135/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/337150135"
+  },
+  "Common_Chiffchaff": {
+    "creator": "no rights reserved",
+    "licence": "CC0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/266531789/large.jpg",
+    "source": "https://www.inaturalist.org/photos/266531789"
+  },
+  "Common_Kestrel": {
+    "creator": "Thorsten Hackbarth",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/176132490/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/176132490"
+  },
+  "Common_Kingfisher": {
+    "creator": "Frank Sengpiel",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/33183952/large.jpg",
+    "source": "https://www.inaturalist.org/photos/33183952"
+  },
+  "Common_Moorhen": {
+    "creator": "Alexis Lours",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/171773229/large.jpg",
+    "source": "https://www.inaturalist.org/photos/171773229"
+  },
+  "Common_Pheasant": {
+    "creator": "John Krampl",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/127255624/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/127255624"
+  },
+  "Common_Raven": {
+    "creator": "danielarah",
+    "licence": "CC0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/606427223/original.jpg",
+    "source": "https://www.gbif.org/occurrence/6129883767"
+  },
+  "Common_Swift": {
+    "creator": "Константин Селивёрстов",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/57115088/large.jpg",
+    "source": "https://www.inaturalist.org/photos/57115088"
+  },
+  "Dunnock": {
+    "creator": "Dominic Best",
+    "licence": "CC0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/604497458/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938130996"
+  },
+  "Eurasian_Blackbird": {
+    "creator": "Codrin Bucur",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/186757250/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/186757250"
+  },
+  "Eurasian_Blue_Tit": {
+    "creator": "pete beard",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/405357261/large.jpg",
+    "source": "https://www.inaturalist.org/photos/405357261"
+  },
+  "Eurasian_Bullfinch": {
+    "creator": "Andrew Bazdyrev",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/112027404/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/112027404"
+  },
+  "Eurasian_Chaffinch": {
+    "creator": "Donald Davesne",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/136408487/large.jpg",
+    "source": "https://www.inaturalist.org/photos/136408487"
+  },
+  "Eurasian_Collared_Dove": {
+    "creator": "Jason Thompson",
+    "licence": "CC0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605631597/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938117439"
+  },
+  "Eurasian_Greenfinch": {
+    "creator": "Dave",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605486058/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938093869"
+  },
+  "Eurasian_Jackdaw": {
+    "creator": "Gergely Nigg",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/66946657/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/66946657"
+  },
+  "Eurasian_Magpie": {
+    "creator": "Bethany Milam",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/604621188/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938100060"
+  },
+  "Eurasian_Nuthatch": {
+    "creator": "Frank Vassen",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/98789726/large.jpg",
+    "source": "https://www.inaturalist.org/photos/98789726"
+  },
+  "Eurasian_Oystercatcher": {
+    "creator": "John Hepburn",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/610993572/original.jpg",
+    "source": "https://www.gbif.org/occurrence/6129933569"
+  },
+  "Eurasian_Skylark": {
+    "creator": "Ani Sarkisyan",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/7408707/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/7408707"
+  },
+  "Eurasian_Sparrowhawk": {
+    "creator": "Stanislav Murashkin",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/187277249/large.jpg",
+    "source": "https://www.inaturalist.org/photos/187277249"
+  },
+  "Eurasian_Treecreeper": {
+    "creator": "Charlie Farrell",
+    "licence": "CC0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605742828/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938050119"
+  },
+  "European_Goldfinch": {
+    "creator": "Albert Rainbow",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/604775287/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938048217"
+  },
+  "European_Herring_Gull": {
+    "creator": "ikelman",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605386038/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938092557"
+  },
+  "European_Robin": {
+    "creator": "Arjan Haverkamp",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/591732718/large.jpg",
+    "source": "https://www.inaturalist.org/photos/591732718"
+  },
+  "European_Starling": {
+    "creator": "Timothy Lindsey",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/488854941/large.jpg",
+    "source": "https://www.inaturalist.org/photos/488854941"
+  },
+  "Great_Spotted_Woodpecker": {
+    "creator": "Paolo Zucca",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/11783387/large.jpg",
+    "source": "https://www.inaturalist.org/photos/11783387"
+  },
+  "Great_Tit": {
+    "creator": "William Stephens",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/248486891/large.jpg",
+    "source": "https://www.inaturalist.org/photos/248486891"
+  },
+  "Green_Woodpecker": {
+    "creator": "Andrea Poggi",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/242668015/large.jpg",
+    "source": "https://www.inaturalist.org/photos/242668015"
+  },
+  "Grey_Heron": {
+    "creator": "Frank Sengpiel",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/73516715/large.jpg",
+    "source": "https://www.inaturalist.org/photos/73516715"
+  },
+  "Grey_Partridge": {
+    "creator": "Christoph Moning",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/340760633/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/340760633"
+  },
+  "Grey_Wagtail": {
+    "creator": "Andrew Cunnington",
+    "licence": "CC0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605081538/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938028334"
+  },
+  "House_Martin": {
+    "creator": "egorbirder",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/120619248/large.jpg",
+    "source": "https://www.inaturalist.org/photos/120619248"
+  },
+  "House_Sparrow": {
+    "creator": "Esteban Poveda",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/136543105/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/136543105"
+  },
+  "Long_tailed_Tit": {
+    "creator": "caroline legg",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/340558404/large.jpg",
+    "source": "https://www.inaturalist.org/photos/340558404"
+  },
+  "Mallard": {
+    "creator": "Andrew Cunnington",
+    "licence": "CC0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/604481663/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938062628"
+  },
+  "Mistle_Thrush": {
+    "creator": "Frank Sengpiel",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/256398718/large.jpg",
+    "source": "https://www.inaturalist.org/photos/256398718"
+  },
+  "Mute_Swan": {
+    "creator": "Codrin Bucur",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/113908808/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/113908808"
+  },
+  "Northern_Lapwing": {
+    "creator": "no rights reserved",
+    "licence": "CC0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/302094346/large.png",
+    "source": "https://www.inaturalist.org/photos/302094346"
+  },
+  "Pied_Wagtail": {
+    "creator": "Floss Prior",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605134676/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938180453"
+  },
+  "Red_Kite": {
+    "creator": "Noel Reynolds",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/27653798/large.jpg",
+    "source": "https://www.inaturalist.org/photos/27653798"
+  },
+  "Reed_Bunting": {
+    "creator": "Dave",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605488679/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938231524"
+  },
+  "Rook": {
+    "creator": "Austin 0201",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/11522126/large.jpg",
+    "source": "https://www.inaturalist.org/photos/11522126"
+  },
+  "Song_Thrush": {
+    "creator": "Phil James",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/605705512/original.jpg",
+    "source": "https://www.gbif.org/occurrence/5938058705"
+  },
+  "Stock_Dove": {
+    "creator": "Frank Sengpiel",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/154906957/large.jpg",
+    "source": "https://www.inaturalist.org/photos/154906957"
+  },
+  "Tawny_Owl": {
+    "creator": "caroline legg",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/451350360/large.jpg",
+    "source": "https://www.inaturalist.org/photos/451350360"
+  },
+  "Willow_Warbler": {
+    "creator": "Ani Sarkisyan",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/12158825/large.jpeg",
+    "source": "https://www.inaturalist.org/photos/12158825"
+  },
+  "Woodpigeon": {
+    "creator": "Alexis Lours",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/152647880/large.jpg",
+    "source": "https://www.inaturalist.org/photos/152647880"
+  },
+  "Yellowhammer": {
+    "creator": "Diego González Dopico",
+    "licence": "CC BY 4.0",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/500177041/large.jpg",
+    "source": "https://www.inaturalist.org/photos/500177041"
+  }
+}

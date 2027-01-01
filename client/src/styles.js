@@ -451,6 +451,21 @@ export function createStyles(theme) {
     height: '100%',
     resizeMode: 'cover',
   },
+  // The bird's name heading a result (ResultCard.js), at the headline size.
+  resultHeading: {
+    marginBottom: 10,
+  },
+  resultName: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: PALETTE.textOnDark,
+  },
+  resultSciName: {
+    fontSize: 13,
+    fontStyle: 'italic',
+    color: PALETTE.mutedText,
+    marginTop: 2,
+  },
   confidenceBadgeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -732,6 +747,14 @@ export function createStyles(theme) {
     letterSpacing: 0.4,
     marginTop: 6,
   },
+  // Who took a bundled reference photo, or why there isn't one.
+  swipeCardCredit: {
+    color: PALETTE.mutedText,
+    fontSize: 11,
+    lineHeight: 14,
+    textAlign: 'center',
+    marginTop: 2,
+  },
   swipeCardName: {
     fontSize: 20,
     fontWeight: '800',
@@ -769,21 +792,41 @@ export function createStyles(theme) {
     fontSize: 15,
     fontWeight: '700',
   },
-  swipeDotsRow: {
+  swipeThumbRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    alignItems: 'center',
-    gap: 6,
+    gap: 10,
   },
-  swipeDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: PALETTE.cardBorder,
+  swipeThumb: {
+    width: 52,
+    height: 52,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: 'transparent',
+    padding: 2,
   },
-  swipeDotActive: {
-    width: 18,
-    backgroundColor: PALETTE.primary,
+  swipeThumbActive: {
+    borderColor: PALETTE.primary,
+  },
+  swipeThumbImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 8,
+    backgroundColor: PALETTE.surface,
+  },
+  // Under the first candidate's name: the model's top guess.
+  swipeBestGuess: {
+    alignSelf: 'center',
+    backgroundColor: PALETTE.primaryTint,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    marginTop: 6,
+  },
+  swipeBestGuessText: {
+    color: PALETTE.primaryText,
+    fontSize: 12,
+    fontWeight: '700',
   },
   swipeAgainLink: {
     color: PALETTE.primaryText,
@@ -796,6 +839,14 @@ export function createStyles(theme) {
 
   // Quiet text action under the swipe matcher, and "Compare again" on the
   // no-match card. Padded to a 48dp touch target.
+  // Above the swipe matcher when a doubted match is still saved.
+  swipeSavedNote: {
+    color: PALETTE.mutedText,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+    marginBottom: 10,
+  },
   noneOfTheseButton: {
     alignSelf: 'center',
     minHeight: 48,
@@ -1547,25 +1598,6 @@ export function createStyles(theme) {
   aboutReferenceStats: {
     flex: 1,
   },
-  // With the bird's name beside the photo (the identification result),
-  // the photo sits level with the name rather than centred on the column.
-  aboutReferenceRowNamed: {
-    alignItems: 'flex-start',
-  },
-  aboutNameBlock: {
-    marginBottom: 6,
-  },
-  aboutName: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: PALETTE.textOnDark,
-  },
-  aboutSciName: {
-    fontSize: 13,
-    fontStyle: 'italic',
-    color: PALETTE.mutedText,
-    marginTop: 2,
-  },
   aboutStat: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1595,6 +1627,9 @@ export function createStyles(theme) {
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     marginBottom: 6,
+  },
+  aboutRowLabelFact: {
+    color: PALETTE.accentText,
   },
   // The rarity pips as a row of the card: no panel of their own.
   aboutRarityMeter: {

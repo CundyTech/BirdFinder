@@ -9,7 +9,7 @@ import { MIN_LOADING_DURATION_MS, PERKS_ENABLED } from '../config';
 import i18n from '../i18n';
 import { predictBirdOnDevice, warmLocalInference } from '../services/localInference';
 import { recordSighting, deleteSighting, attachSightingLocation } from '../store/lifeListSlice';
-import { getTopPredictions, isUnrecognized, resultBand } from '../domain/prediction';
+import { getTopPredictions, isLowConfidence, isUnrecognized, resultBand } from '../domain/prediction';
 import { photoTakenAt, isSameLocalDay } from '../domain/photoDate';
 import { photoLocation } from '../domain/sightingLocation';
 import { getSightingPosition } from '../services/locationService';
@@ -352,10 +352,12 @@ export default function HomeScreen({ onOpenLifeList, onOpenTrophies, onOpenSetti
         }
         // A confident answer is saved as soon as it's shown. One that needs
         // comparing waits for the user's pick in the swipe matcher, and an
-        // unrecognized photo isn't saved at all.
+        // unrecognized photo isn't saved at all. A lone unsure candidate
+        // (nothing to compare it with) shows as a possible match with its
+        // Save button, for the user to decide.
         if (identified && resultBand(identified) === 'match') {
             const [top] = getTopPredictions(identified);
-            saveSighting(uri, top.class, top.score || 0);
+            if (!isLowConfidence(top.score)) saveSighting(uri, top.class, top.score || 0);
         }
     };
 
