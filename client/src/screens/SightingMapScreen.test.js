@@ -78,6 +78,15 @@ describe('SightingMapScreen', () => {
     expect(texts(root)).toEqual(expect.arrayContaining(['2 of 3', 'Mallard']));
   });
 
+  it('starts on the sighting it was opened for', () => {
+    const root = render(<SightingMapScreen speciesId="Robin" initialSightingId="c" onBack={() => {}} />);
+
+    expect(texts(root)).toContain('2 of 2');
+    expect(root.find((n) => n.type === 'Marker' && n.props.identifier === 'c').props.pinColor).not.toBe(
+      root.find((n) => n.type === 'Marker' && n.props.identifier === 'a').props.pinColor
+    );
+  });
+
   it('says so when nothing has a location yet', () => {
     const root = render(<SightingMapScreen onBack={() => {}} />, [sighting('d', 'Barn_Owl')]);
 

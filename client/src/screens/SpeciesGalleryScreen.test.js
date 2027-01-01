@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Text, Pressable } from 'react-native';
+import { Text, Pressable, TouchableOpacity } from 'react-native';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import SpeciesGalleryScreen from './SpeciesGalleryScreen';
@@ -31,14 +31,14 @@ const located = (id, latitude, longitude) => ({
 });
 const unlocated = (id) => ({ id, speciesId: 'Robin', photoUri: `file:///${id}.jpg`, capturedAt: '2026-08-01T10:00:00.000Z' });
 
-function render(sightings, onOpenMap = jest.fn()) {
+function render(sightings, onOpenMap = jest.fn(), onOpenSighting = jest.fn()) {
   const store = configureStore({ reducer: { settings: settingsReducer, lifeList: lifeListReducer } });
   store.dispatch(hydrateLifeList.fulfilled(sightings));
   let tree;
   act(() => {
     tree = renderer.create(
       <Provider store={store}>
-        <SpeciesGalleryScreen speciesId="Robin" onBack={() => {}} onOpenMap={onOpenMap} />
+        <SpeciesGalleryScreen speciesId="Robin" onBack={() => {}} onOpenMap={onOpenMap} onOpenSighting={onOpenSighting} />
       </Provider>
     );
   });
@@ -88,5 +88,15 @@ describe('SpeciesGalleryScreen locations', () => {
     act(() => mapButton.props.onPress());
 
     expect(onOpenMap).toHaveBeenCalledWith('Robin');
+  });
+
+  it('opens a photo on its own page', () => {
+    const onOpenSighting = jest.fn();
+    const root = render([unlocated('a'), unlocated('b')], jest.fn(), onOpenSighting);
+
+    const tiles = root.findAll((n) => n.type === TouchableOpacity && n.props.accessibilityRole === 'imagebutton');
+    act(() => tiles[1].props.onPress());
+
+    expect(onOpenSighting).toHaveBeenCalledWith('b');
   });
 });

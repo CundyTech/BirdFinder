@@ -17,6 +17,7 @@ import HomeScreen from './src/screens/HomeScreen';
 import LifeListScreen from './src/screens/LifeListScreen';
 import SpeciesGalleryScreen from './src/screens/SpeciesGalleryScreen';
 import SightingMapScreen from './src/screens/SightingMapScreen';
+import SightingPhotoScreen from './src/screens/SightingPhotoScreen';
 import TrophyCabinetScreen from './src/screens/TrophyCabinetScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 
@@ -121,6 +122,15 @@ function RootNavigator() {
         speciesId={screen.speciesId}
         onBack={pop}
         onOpenMap={(speciesId) => push({ name: 'speciesMap', speciesId })}
+        onOpenSighting={(sightingId) => push({ name: 'sighting', sightingId })}
+      />
+    );
+  } else if (screen.name === 'sighting') {
+    activeScreen = (
+      <SightingPhotoScreen
+        sightingId={screen.sightingId}
+        onBack={pop}
+        onOpenMap={(speciesId, sightingId) => push({ name: 'speciesMap', speciesId, sightingId })}
       />
     );
   } else if (screen.name === 'sightingsMap') {
@@ -128,7 +138,7 @@ function RootNavigator() {
       <SightingMapScreen onBack={pop} onOpenSpecies={(speciesId) => push({ name: 'species', speciesId })} />
     );
   } else if (screen.name === 'speciesMap') {
-    activeScreen = <SightingMapScreen speciesId={screen.speciesId} onBack={pop} />;
+    activeScreen = <SightingMapScreen speciesId={screen.speciesId} initialSightingId={screen.sightingId} onBack={pop} />;
   } else if (screen.name === 'settings') {
     activeScreen = <SettingsScreen onBack={pop} />;
   } else {
