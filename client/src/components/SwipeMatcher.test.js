@@ -50,7 +50,7 @@ describe('SwipeMatcher', () => {
     const tree = render();
 
     expect(texts(tree.root)).toContain('Best guess');
-    expect(card(tree.root).props.accessibilityLabel).toBe('Candidate 1 of 3: European Robin, best guess');
+    expect(card(tree.root).props.accessibilityLabel).toMatch(/^Candidate 1 of 3: European Robin, best guess/);
   });
 
   it('jumps to a candidate from its thumbnail', () => {
@@ -59,7 +59,7 @@ describe('SwipeMatcher', () => {
     act(() => thumb(tree.root, 'Dunnock').props.onPress());
     act(() => jest.runAllTimers());
 
-    expect(card(tree.root).props.accessibilityLabel).toBe('Candidate 2 of 3: Dunnock');
+    expect(card(tree.root).props.accessibilityLabel).toMatch(/^Candidate 2 of 3: Dunnock/);
     expect(texts(tree.root)).not.toContain('Best guess');
     expect(thumb(tree.root, 'Dunnock').props.accessibilityState).toEqual({ selected: true });
   });
@@ -73,6 +73,36 @@ describe('SwipeMatcher', () => {
     const bundled = tree.root.findAll((n) => n.type === Image && n.props.source === 42);
     expect(bundled.length).toBeGreaterThan(0);
     expect(texts(tree.root)).toContain('Photo: A. Birder, CC BY 4.0');
+    expect(card(tree.root).props.accessibilityLabel).toBe('Candidate 2 of 3: Dunnock. Photo: A. Birder, CC BY 4.0');
+  });
+
+  it('uses the bundled photo when the online one has no showable licence', () => {
+    // birdInfoApi leaves photoUrl empty when no photo is CC0 / CC BY.
+    useGetSpeciesInfoQuery.mockReturnValue({ currentData: { photoUrl: null, photoCredit: null }, isFetching: false });
+    const tree = render();
+
+    act(() => thumb(tree.root, 'Dunnock').props.onPress());
+    act(() => jest.runAllTimers());
+
+    expect(texts(tree.root)).toContain('Photo: A. Birder, CC BY 4.0');
+  });
+
+  it('credits the online photo too', () => {
+    useGetSpeciesInfoQuery.mockReturnValue({
+      currentData: { photoUrl: 'https://example.org/robin.jpg', photoCredit: { creator: 'Jane Doe', licence: 'CC BY' } },
+      isFetching: false,
+    });
+    const tree = render();
+
+    expect(texts(tree.root)).toContain('Photo: Jane Doe, CC BY');
+    expect(texts(tree.root)).not.toContain('Reference photo needs a connection');
+  });
+
+  it('shows a notice under the hint', () => {
+    const tree = render({ notice: <Text>Saved for now</Text> });
+
+    const shown = texts(tree.root);
+    expect(shown.indexOf('Saved for now')).toBe(shown.indexOf('Which one looks right?') + 2);
   });
 
   it('says when a reference needs a connection and none is bundled', () => {

@@ -5,7 +5,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // previous name-search flow that could get stuck cached with missing
 // family/order/summary after a partial failure) are cleanly abandoned
 // rather than mixed in under different-looking keys.
-const STORAGE_KEY = 'birdInfo.cache.v2';
+// v3: photos are limited to licences the app may show (CC0 / CC BY) and
+// carry a credit, so v2 entries, which could hold any photo, are dropped.
+const STORAGE_KEY = 'birdInfo.cache.v3';
+const OLD_STORAGE_KEYS = ['birdInfo.cache.v2'];
 
 // Loaded once and shared: on a cold start, ~60 species tiles all call
 // getCachedSpeciesInfo at once — this ensures they await one AsyncStorage
@@ -15,6 +18,7 @@ let cachePromise = null;
 
 function loadCache() {
   if (!cachePromise) {
+    AsyncStorage.multiRemove(OLD_STORAGE_KEYS).catch(() => {});
     cachePromise = AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
       if (!raw) return {};
       try {

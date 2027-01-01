@@ -4,9 +4,9 @@ import { useDispatch } from 'react-redux';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
-import { birdInfoApi, useGetSpeciesInfoQuery } from '../services/birdInfoApi';
+import { birdInfoApi } from '../services/birdInfoApi';
 import { formatSpeciesName } from '../domain/species';
-import { referencePhoto } from '../domain/referencePhotos';
+import useReferencePhoto from '../hooks/useReferencePhoto';
 
 // Swipe distances scale with the current window width, which changes in
 // split-screen and on foldables even with the app locked to portrait.
@@ -24,46 +24,17 @@ const REDUCED_SNAP_DURATION_MS = 150;
 const FLICK_VELOCITY = 0.3;
 const MIN_FLICK_DURATION_MS = 80;
 
-// Reference photo for one candidate — its own small query so each card
-// fetches independently (RTK Query dedupes/caches per speciesId same as
-// everywhere else in the app).
-// currentData (not data) so a new candidate never shows the previous
-// candidate's photo while its own loads. fadeDuration 0: the card's own
-// arrival fade is the only motion.
-// `style` sizes it: the card's large reference, or a thumbnail below.
-// The iNaturalist photo when it loads; otherwise (no signal, or it fails)
-// the photo bundled with the app, so comparing still works in the field.
-// onSource reports which one is showing, for the credit line.
-function CandidateReferenceImage({ candidateId, style, onSource }) {
+// One candidate's reference photo (see useReferencePhoto for which one),
+// sized by `style`: the card's large reference, or a thumbnail below.
+// fadeDuration 0: the card's own arrival fade is the only motion.
+function ReferenceImage({ photo, style }) {
   const styles = useAppStyles();
-  const { currentData: info, isFetching } = useGetSpeciesInfoQuery(candidateId, { skip: !candidateId });
-  const [onlineFailed, setOnlineFailed] = useState(false);
-  useEffect(() => setOnlineFailed(false), [candidateId]);
-  const bundled = referencePhoto(candidateId);
-  const online = info?.photoUrl && !onlineFailed ? info.photoUrl : null;
-  let source = null;
-  if (online) source = 'online';
-  else if (isFetching) source = 'loading';
-  else if (bundled) source = 'bundled';
-  useEffect(() => onSource?.(source), [source, onSource]);
-
-  if (source === 'online') {
-    return (
-      <Image
-        key={candidateId}
-        source={{ uri: online }}
-        style={style}
-        fadeDuration={0}
-        onError={() => setOnlineFailed(true)}
-      />
-    );
-  }
-  if (source === 'bundled') {
-    return <Image key={`${candidateId}-bundled`} source={bundled.source} style={style} fadeDuration={0} />;
+  if (photo.kind === 'online' || photo.kind === 'bundled') {
+    return <Image source={photo.source} style={style} fadeDuration={0} onError={photo.onError} />;
   }
   return (
     <View style={[style, styles.swipeCardImagePlaceholder]}>
-      {isFetching ? (
+      {photo.kind === 'loading' ? (
         <ActivityIndicator size="small" color={styles.PALETTE.mutedText} />
       ) : (
         <MaterialCommunityIcons name="bird" size={26} color={styles.PALETTE.mutedText} />
@@ -72,13 +43,21 @@ function CandidateReferenceImage({ candidateId, style, onSource }) {
   );
 }
 
+// A thumbnail needs its own hook call per candidate.
+function CandidateThumbnail({ candidateId, style }) {
+  const photo = useReferencePhoto(candidateId);
+  return <ReferenceImage key={`${candidateId}-${photo.kind}`} photo={photo} style={style} />;
+}
+
 // Tinder-style card mechanics (drag → rotate → fling-or-snap-back) via
 // PanResponder + Animated — deliberately not react-native-gesture-handler
 // / reanimated, since this is the only place in the app that needs
 // gesture tracking and plain core RN covers it without new dependencies.
 // Unlike real Tinder, swipe direction here just cycles which candidate is
 // shown — confirming a match is a separate explicit button tap.
-export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
+// notice: optional content under the title and hint (the result screen's
+// "still saved" row).
+export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch, notice = null }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   const [index, setIndex] = useState(0);
@@ -236,22 +215,29 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
 
   const candidate = candidates[index];
   const candidateName = formatSpeciesName(candidate.class);
-  // Which reference the card is showing: 'online', 'bundled', 'loading',
-  // or null (offline with no bundled photo).
-  const [referenceSource, setReferenceSource] = useState(null);
-  const bundledCredit = referenceSource === 'bundled' ? referencePhoto(candidate.class) : null;
+  // Worked out in the same render as the card, so the credit and the
+  // offline line always belong to the candidate on screen.
+  const reference = useReferencePhoto(candidate.class);
+  let referenceNote = null;
+  if ((reference.kind === 'online' || reference.kind === 'bundled') && reference.creator) {
+    referenceNote = t('components.swipeMatcher.referenceCredit', { creator: reference.creator, licence: reference.licence });
+  } else if (reference.kind === null) {
+    referenceNote = t('components.swipeMatcher.referenceOffline');
+  }
   // Candidates arrive best first, so the first card is the model's top guess.
   const bestGuess = index === 0;
-  const cardLabel = t(bestGuess ? 'components.swipeMatcher.cardA11yBest' : 'components.swipeMatcher.cardA11y', {
+  const positionLabel = t(bestGuess ? 'components.swipeMatcher.cardA11yBest' : 'components.swipeMatcher.cardA11y', {
     index: index + 1,
     count: candidates.length,
     name: candidateName,
   });
+  const cardLabel = referenceNote ? `${positionLabel}. ${referenceNote}` : positionLabel;
 
   return (
     <View style={styles.swipeMatcherContainer}>
       <Text style={styles.swipeMatcherTitle}>{t('components.swipeMatcher.title')}</Text>
       <Text style={styles.swipeMatcherHint}>{t('components.swipeMatcher.hint')}</Text>
+      {notice}
 
       {/* One element for TalkBack, announced as it changes, since the
           name and photos swap in place. */}
@@ -276,16 +262,17 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
             <Text style={styles.swipeCardImageCaption}>{t('components.swipeMatcher.yourPhoto')}</Text>
           </View>
           <View style={styles.swipeCardImageColumn}>
-            <CandidateReferenceImage candidateId={candidate.class} style={styles.swipeCardImage} onSource={setReferenceSource} />
+            <ReferenceImage
+              key={`${candidate.class}-${reference.kind}`}
+              photo={reference}
+              style={styles.swipeCardImage}
+            />
             <Text style={styles.swipeCardImageCaption}>{t('components.swipeMatcher.reference')}</Text>
-            {bundledCredit?.creator ? (
+            {referenceNote ? (
               <Text style={styles.swipeCardCredit} numberOfLines={2}>
-                {t('components.swipeMatcher.referenceCredit', { creator: bundledCredit.creator, licence: bundledCredit.licence })}
+                {referenceNote}
               </Text>
             ) : null}
-            {referenceSource === null && !bundledCredit && (
-              <Text style={styles.swipeCardCredit}>{t('components.swipeMatcher.referenceOffline')}</Text>
-            )}
           </View>
         </View>
         <Text style={styles.swipeCardName}>{candidateName}</Text>
@@ -338,7 +325,7 @@ export default function SwipeMatcher({ uri, candidates, onMatch, onNoMatch }) {
             accessibilityState={{ selected: i === index }}
             accessibilityLabel={t('components.swipeMatcher.showCandidate', { name: formatSpeciesName(c.class) })}
           >
-            <CandidateReferenceImage candidateId={c.class} style={styles.swipeThumbImage} />
+            <CandidateThumbnail candidateId={c.class} style={styles.swipeThumbImage} />
           </TouchableOpacity>
         ))}
       </View>

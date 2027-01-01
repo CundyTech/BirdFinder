@@ -15,7 +15,7 @@ jest.mock('../hooks/useSpeciesRarity', () => () => null);
 // report a pick or "none".
 jest.mock('./SwipeMatcher', () => {
   const React = require('react');
-  return (props) => React.createElement('SwipeMatcher', props);
+  return (props) => React.createElement('SwipeMatcher', props, props.notice);
 });
 
 const result = (topScore) => ({
@@ -53,6 +53,20 @@ describe('ResultCard comparing a saved match', () => {
 
     expect(onUnsave).not.toHaveBeenCalled();
     expect(texts(tree.root)).toContain('Saved as European Goldfinch for now. Choosing another bird replaces it.');
+  });
+
+  it('keeps the saved bird and goes back to the result without choosing again', () => {
+    const onSave = jest.fn();
+    const onUnsave = jest.fn();
+    const tree = render({ result: result(0.95), savedSpeciesId: 'European_Goldfinch', onSave, onUnsave });
+
+    press(tree.root, compare);
+    press(tree.root, 'Keep European Goldfinch and go back to the result');
+
+    expect(tree.root.findAll((n) => n.type === 'SwipeMatcher')).toHaveLength(0);
+    expect(texts(tree.root)).toContain('Strong match');
+    expect(onSave).not.toHaveBeenCalled();
+    expect(onUnsave).not.toHaveBeenCalled();
   });
 
   it('replaces the sighting when a different bird is picked', () => {
@@ -101,6 +115,21 @@ describe('ResultCard confident result', () => {
     expect([].concat(heading.props.children).join('')).toBe('European Goldfinch');
     expect(shown.indexOf('European Goldfinch')).toBeLessThan(shown.indexOf('Strong match'));
     expect(shown).toContain('Carduelis carduelis');
+  });
+
+  it('offers the comparison beside the badge, before the photo and facts', () => {
+    const tree = render({ result: result(0.95), savedSpeciesId: 'European_Goldfinch' });
+
+    const shown = texts(tree.root);
+    expect(shown.indexOf('Not right? Compare')).toBe(shown.indexOf('Strong match') + 1);
+  });
+
+  it('says what a possible match asks of the user', () => {
+    const lone = { top_predictions: [{ class: 'European_Goldfinch', score: 0.6 }] };
+    const tree = render({ result: lone, savedSpeciesId: null });
+
+    expect(texts(tree.root)).toContain('Possible match');
+    expect(texts(tree.root)).toContain('Not certain. Check it against your photo before relying on it.');
   });
 });
 

@@ -135,19 +135,37 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
     );
   }
 
+  // While a saved bird is being compared: say it's still saved, and let
+  // the user keep it and go back without choosing again. Back on the
+  // result, it reads as "matched" unless it's the confident top guess.
+  const savedName = savedSpeciesId ? formatSpeciesName(savedSpeciesId) : null;
+  const savedNotice = savedSpeciesId ? (
+    <View style={styles.swipeSavedRow}>
+      <Text style={styles.swipeSavedNote}>{t('components.resultCard.savedWhileComparing', { name: savedName })}</Text>
+      <TouchableOpacity
+        style={styles.swipeKeepButton}
+        onPress={() => {
+          setSelectedClass(savedSpeciesId);
+          setMatched(needsComparison(result) || savedSpeciesId !== topPredictions[0].class);
+          setComparing(false);
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={t('components.resultCard.keepSavedA11y', { name: savedName })}
+      >
+        <Text style={styles.swipeKeepText}>{t('components.resultCard.keepSaved', { name: savedName })}</Text>
+      </TouchableOpacity>
+    </View>
+  ) : null;
+
   // The swipe matcher: straight away for an unsure result, or when the
   // user doubts a confident one.
   if ((comparing || needsComparison(result)) && !matched) {
     return (
       <View style={styles.resultCard}>
-        {savedSpeciesId && (
-          <Text style={styles.swipeSavedNote}>
-            {t('components.resultCard.savedWhileComparing', { name: formatSpeciesName(savedSpeciesId) })}
-          </Text>
-        )}
         <SwipeMatcher
           uri={uri}
           candidates={topPredictions.slice(0, 3)}
+          notice={savedNotice}
           onMatch={(candidateClass) => {
             const candidate = topPredictions.find((p) => p.class === candidateClass);
             setSelectedClass(candidateClass);
@@ -181,7 +199,9 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
         </Text>
         {info?.scientificName ? <Text style={styles.resultSciName}>{info.scientificName}</Text> : null}
       </View>
-      {(!matched || (saved && newSpeciesNumber)) && (
+      {/* How sure the match is, the new-species stamp, and the way to
+          doubt it, together under the name where the eye already is. */}
+      {(!matched || (saved && newSpeciesNumber) || hasAlternatives) && (
         <View style={styles.confidenceBadgeRow}>
           {!matched && (
             <View style={[styles.confidenceBadge, lowConfidence && styles.confidenceBadgeLow]}>
@@ -189,7 +209,26 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
             </View>
           )}
           {saved && newSpeciesNumber ? <NewSpeciesStamp number={newSpeciesNumber} rarity={rarity} /> : null}
+          {hasAlternatives && (
+            <TouchableOpacity
+              onPress={() => {
+                setMatched(false);
+                setComparing(true);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={t(matched ? 'components.resultCard.notRightChooseAgain' : 'components.resultCard.notRightCompareA11y')}
+              hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+              style={styles.resultDoubtLink}
+            >
+              <Text style={styles.resultDoubtLinkText}>
+                {t(matched ? 'components.resultCard.notRightLink' : 'components.resultCard.notRightCompare')}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
+      )}
+      {!matched && lowConfidence && (
+        <Text style={styles.resultBadgeNote}>{t('components.resultCard.possibleMatchNote')}</Text>
       )}
 
       {uri && (
@@ -207,34 +246,6 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
       )}
 
       <SpeciesFactsCard speciesId={effectiveSelectedClass} speciesName={selectedName} />
-
-      {matched && hasAlternatives && (
-        <TouchableOpacity
-          onPress={() => {
-            setMatched(false);
-            setComparing(true);
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={t('components.resultCard.notRightChooseAgain')}
-          style={styles.noneOfTheseButton}
-        >
-          <Text style={styles.swipeAgainLink}>{t('components.resultCard.notRightLink')}</Text>
-        </TouchableOpacity>
-      )}
-
-      {/* A confident result is saved straight away, but the model can be
-          confidently wrong (most often about a bird outside its 60). This
-          puts the comparison one tap away instead of only behind Undo. */}
-      {!matched && hasAlternatives && (
-        <TouchableOpacity
-          onPress={() => setComparing(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t('components.resultCard.notRightCompareA11y')}
-          style={styles.noneOfTheseButton}
-        >
-          <Text style={styles.swipeAgainLink}>{t('components.resultCard.notRightCompare')}</Text>
-        </TouchableOpacity>
-      )}
 
       {saved ? (
         <View style={styles.savedStatusRow} accessible accessibilityLabel={t('components.resultCard.inSightingsLog')}>

@@ -134,6 +134,24 @@ export const birdInfoApi = createApi({
 // either it fully succeeds and gets cached, or it fails and nothing is
 // cached — so a transient failure just retries next time instead of
 // leaving a permanently broken card.
+// iNaturalist licence codes the app may show: it has ads and a purchase,
+// so non-commercial and all-rights-reserved photos are out.
+const SHOWABLE_LICENCES = { cc0: 'CC0', 'cc-by': 'CC BY' };
+
+// "(c) Jane Doe, some rights reserved (CC BY)" -> "Jane Doe"
+export function creatorFromAttribution(attribution) {
+  let text = (attribution || '').trim();
+  if (/^\(c\)/i.test(text)) text = text.slice(3).trim();
+  return text.split(',')[0].trim();
+}
+
+// { url, creator, licence } for a photo the app may show, or null.
+export function showablePhoto(photo) {
+  const licence = SHOWABLE_LICENCES[photo?.license_code];
+  if (!licence || !photo.medium_url) return null;
+  return { url: photo.medium_url, creator: creatorFromAttribution(photo.attribution), licence };
+}
+
 async function fetchSpeciesInfo(speciesId, baseQuery) {
   try {
     const taxonId = TAXON_IDS[speciesId];
@@ -149,11 +167,19 @@ async function fetchSpeciesInfo(speciesId, baseQuery) {
     const family = ancestors.find((a) => a.rank === 'family');
     const order = ancestors.find((a) => a.rank === 'order');
 
+    // The default photo when its licence allows, else the first curated
+    // one that does; none means the bundled reference photo is used.
+    const photos = [taxon.default_photo, ...(taxon.taxon_photos || []).map((tp) => tp.photo)]
+      .map(showablePhoto)
+      .filter(Boolean)
+      .filter((p, i, all) => all.findIndex((q) => q.url === p.url) === i);
+    const [mainPhoto, ...otherPhotos] = photos;
+
     const data = {
       commonName: taxon.preferred_common_name || null,
       scientificName: taxon.name || null,
-      photoUrl: taxon.default_photo?.medium_url || null,
-      photoAttribution: taxon.default_photo?.attribution || null,
+      photoUrl: mainPhoto?.url || null,
+      photoCredit: mainPhoto ? { creator: mainPhoto.creator, licence: mainPhoto.licence } : null,
       conservationStatus: taxon.conservation_status?.status_name || null,
       family: family?.name || null,
       order: order?.name || null,
@@ -163,10 +189,7 @@ async function fetchSpeciesInfo(speciesId, baseQuery) {
       summary: truncate(stripHtml(taxon.wikipedia_summary), SUMMARY_MAX_LENGTH),
       wikipediaUrl: taxon.wikipedia_url || null,
       range: summarizeRange(taxon.listed_taxa),
-      galleryPhotos: (taxon.taxon_photos || [])
-        .map((tp) => tp.photo?.medium_url)
-        .filter((url) => url && url !== taxon.default_photo?.medium_url)
-        .slice(0, MAX_GALLERY_PHOTOS),
+      galleryPhotos: otherPhotos.slice(0, MAX_GALLERY_PHOTOS).map((p) => p.url),
     };
     await setCachedSpeciesInfo(speciesId, data);
     return { data };

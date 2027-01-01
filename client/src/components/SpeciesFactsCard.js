@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import useAppStyles from '../hooks/useAppStyles';
 import { useGetSpeciesInfoQuery } from '../services/birdInfoApi';
 import useSpeciesRarity from '../hooks/useSpeciesRarity';
+import useReferencePhoto from '../hooks/useReferencePhoto';
 import RarityMeter from './RarityMeter';
 import MigrationMap from './MigrationMap';
 import { BIRD_PROFILES, MIGRATION_ROUTES, DEEP_DIVE } from '../domain/birdProfiles';
@@ -23,6 +24,8 @@ export default function SpeciesFactsCard({ speciesId, speciesName }) {
     skip: !speciesId,
   });
   const rarity = useSpeciesRarity(speciesId);
+  // A licensed iNaturalist photo, or the bundled one offline.
+  const reference = useReferencePhoto(speciesId);
   const deepDiveLoreUnlocked = useSelector((state) => state.rewards.deepDiveLoreUnlocked);
 
   if (!speciesName) return null;
@@ -47,9 +50,12 @@ export default function SpeciesFactsCard({ speciesId, speciesName }) {
   const migrationRoute = MIGRATION_ROUTES[speciesId];
   const deepDive = DEEP_DIVE[speciesId];
 
-  const photo = info?.photoUrl ? (
+  const hasPhoto = reference.kind === 'online' || reference.kind === 'bundled';
+  const photo = hasPhoto ? (
     <Image
-      source={{ uri: info.photoUrl }}
+      key={reference.kind}
+      source={reference.source}
+      onError={reference.onError}
       style={styles.factsCardImage}
       accessible
       accessibilityLabel={t('components.speciesFactsCard.referencePhoto', { name: info?.commonName || speciesName })}
@@ -113,6 +119,11 @@ export default function SpeciesFactsCard({ speciesId, speciesName }) {
           {loadNotices}
         </View>
       </View>
+      {hasPhoto && reference.creator ? (
+        <Text style={styles.factsPhotoCredit} numberOfLines={1}>
+          {t('components.speciesFactsCard.photoCredit', { creator: reference.creator, licence: reference.licence })}
+        </Text>
+      ) : null}
       {rarity &&
         row(
           'rarity',

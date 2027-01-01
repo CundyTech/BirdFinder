@@ -498,6 +498,26 @@ export function createStyles(theme) {
   newSpeciesStampTextRare: {
     color: PALETTE.accentText,
   },
+  // "Not right? Compare" at the end of the badge row; hitSlop in
+  // ResultCard takes its touch target to 48dp without spacing the row out.
+  resultDoubtLink: {
+    marginLeft: 'auto',
+    paddingVertical: 4,
+  },
+  resultDoubtLinkText: {
+    color: PALETTE.primaryText,
+    fontSize: 13,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
+  },
+  // What a "Possible match" asks of the user, under the badge row.
+  resultBadgeNote: {
+    color: PALETTE.mutedText,
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: -4,
+    marginBottom: 12,
+  },
   confidenceBadge: {
     backgroundColor: PALETTE.primaryFill,
     paddingHorizontal: 12,
@@ -840,12 +860,32 @@ export function createStyles(theme) {
   // Quiet text action under the swipe matcher, and "Compare again" on the
   // no-match card. Padded to a 48dp touch target.
   // Above the swipe matcher when a doubted match is still saved.
+  // "Saved as Robin for now" with a way back, under the swipe page's hint.
+  swipeSavedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: -4,
+    marginBottom: 12,
+  },
   swipeSavedNote: {
+    flex: 1,
     color: PALETTE.mutedText,
     fontSize: 13,
     lineHeight: 18,
-    textAlign: 'center',
-    marginBottom: 10,
+  },
+  swipeKeepButton: {
+    minHeight: 40,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: PALETTE.primaryText,
+  },
+  swipeKeepText: {
+    color: PALETTE.primaryText,
+    fontSize: 13,
+    fontWeight: '700',
   },
   noneOfTheseButton: {
     alignSelf: 'center',
@@ -1594,6 +1634,14 @@ export function createStyles(theme) {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 14,
+  },
+  // Credit for the facts card's reference photo, under its row.
+  factsPhotoCredit: {
+    color: PALETTE.mutedText,
+    fontSize: 11,
+    lineHeight: 14,
+    marginTop: -8,
+    marginBottom: 10,
   },
   aboutReferenceStats: {
     flex: 1,

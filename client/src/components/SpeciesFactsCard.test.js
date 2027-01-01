@@ -44,6 +44,19 @@ function textOf(component) {
 describe('SpeciesFactsCard', () => {
   const refetch = jest.fn();
 
+  it('credits a licensed online photo', () => {
+    const info = { photoUrl: 'https://example.org/robin.jpg', photoCredit: { creator: 'Jane Doe', licence: 'CC BY' } };
+    useGetSpeciesInfoQuery.mockReturnValue({ data: info, currentData: info, isLoading: false, isError: false, refetch });
+
+    expect(textOf(render())).toContain('Photo: Jane Doe, CC BY');
+  });
+
+  it('shows the bundled photo and its credit offline', () => {
+    useGetSpeciesInfoQuery.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch });
+
+    expect(textOf(render())).toContain('Photo: Arjan Haverkamp, CC BY 4.0');
+  });
+
   it('shows the bundled profile while offline, with a notice in place of the online details', () => {
     useGetSpeciesInfoQuery.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch });
 
@@ -51,7 +64,7 @@ describe('SpeciesFactsCard', () => {
 
     expect(text).toContain(BIRD_PROFILES.European_Robin.fact);
     expect(text).toContain(BIRD_PROFILES.European_Robin.prey);
-    expect(text).toContain("Couldn't load the photo and family details");
+    expect(text).toContain("Couldn't load the family and status details");
     expect(text).not.toContain('Family');
   });
 

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getCachedSpeciesInfo, setCachedSpeciesInfo, __resetCacheForTests } from './birdInfoCache';
 
-const STORAGE_KEY = 'birdInfo.cache.v2';
+const STORAGE_KEY = 'birdInfo.cache.v3';
 
 describe('birdInfoCache', () => {
   beforeEach(async () => {

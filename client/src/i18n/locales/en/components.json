@@ -29,14 +29,17 @@
     "saveAs": "Save as {{name}}",
     "inSightingsLog": "In your Sightings Log",
     "noMatchTitle": "We couldn't identify this photo",
-    "noMatchBody": "Try a clear photo showing one bird, or choose another image. Nothing was added to your Sightings Log.",
+    "noMatchBody": "Try a clear photo showing one bird, or choose another photo. Nothing was added to your Sightings Log.",
     "compareAgain": "Compare again",
     "newSpeciesStamp": "New species · {{number}} of {{total}}",
     "newSpeciesStampRare": "New species · {{number}} of {{total}} · {{rarity}}",
     "newSpeciesStampA11y": "New species for your log, {{number}} of {{total}}",
     "notRightCompare": "Not right? Compare",
     "notRightCompareA11y": "Not the right bird, compare it with the other likely birds",
-    "savedWhileComparing": "Saved as {{name}} for now. Choosing another bird replaces it."
+    "savedWhileComparing": "Saved as {{name}} for now. Choosing another bird replaces it.",
+    "keepSaved": "Keep {{name}}",
+    "keepSavedA11y": "Keep {{name}} and go back to the result",
+    "possibleMatchNote": "Not certain. Check it against your photo before relying on it."
   },
   "swipeMatcher": {
     "title": "Which one looks right?",
@@ -58,7 +61,8 @@
   },
   "speciesFactsCard": {
     "loadingFacts": "Looking up species facts...",
-    "loadError": "Couldn't load the photo and family details. Check your connection.",
+    "photoCredit": "Photo: {{creator}}, {{licence}}",
+    "loadError": "Couldn't load the family and status details. Check your connection.",
     "retryAccessibilityLabel": "Retry loading species facts",
     "family": "Family",
     "order": "Order",
