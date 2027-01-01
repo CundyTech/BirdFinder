@@ -63,7 +63,9 @@ describe('SightingMapScreen', () => {
     expect(root.findAll((n) => n.type === 'Marker')).toHaveLength(3);
     expect(texts(root)).toEqual(expect.arrayContaining(['Map of your sightings', '3 places · 2 species', '1 of 3']));
 
-    act(() => buttonWithText(root, 'Open Robin').props.onPress());
+    const speciesButton = buttonWithText(root, 'Species page');
+    expect(speciesButton.props.accessibilityLabel).toBe('Open the Robin page');
+    act(() => speciesButton.props.onPress());
     expect(onOpenSpecies).toHaveBeenCalledWith('Robin');
   });
 
@@ -73,7 +75,7 @@ describe('SightingMapScreen', () => {
     const next = root.find((n) => n.type === TouchableOpacity && n.props.accessibilityLabel === 'Next sighting');
     act(() => next.props.onPress());
 
-    expect(texts(root)).toEqual(expect.arrayContaining(['2 of 3', 'Open Mallard']));
+    expect(texts(root)).toEqual(expect.arrayContaining(['2 of 3', 'Mallard']));
   });
 
   it('says so when nothing has a location yet', () => {

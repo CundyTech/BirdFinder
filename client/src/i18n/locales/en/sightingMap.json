@@ -19,6 +19,7 @@
   "speciesCount_one": "{{count}} species",
   "speciesCount_other": "{{count}} species",
   "allEmpty": "None of your sightings have a location yet.",
-  "openSpecies": "Open {{speciesName}}",
-  "openAllMap": "Map of all your sightings"
+  "openSpecies": "Species page",
+  "openAllMap": "Map of all your sightings",
+  "openSpeciesA11y": "Open the {{speciesName}} page"
 }

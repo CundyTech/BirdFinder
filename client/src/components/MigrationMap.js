@@ -8,11 +8,12 @@ import useAppStyles from '../hooks/useAppStyles';
 // between two labeled points on react-native-svg. Breeding and wintering
 // ranges are whole regions, so a real map (like the sighting maps, see
 // SightingMap.js) would add detail without adding meaning.
-export default function MigrationMap({ breeding, wintering }) {
+// `bare` drops the map's own panel, for when it sits inside a card row.
+export default function MigrationMap({ breeding, wintering, bare = false }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   return (
-    <View style={styles.migrationMapCard}>
+    <View style={bare ? styles.migrationMapBare : styles.migrationMapCard}>
       <Svg width="100%" height={90} viewBox="0 0 300 90">
         <Path
           d="M36,18 C120,18 180,72 264,72"

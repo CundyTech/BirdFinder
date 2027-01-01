@@ -123,6 +123,18 @@ export function regionForLocations(locations) {
   };
 }
 
+// The same view as a camera with a zoom level, for lite maps, which draw
+// a still image from the camera and don't reliably honour a region.
+// Zoom z shows about 360 / 2^z degrees of longitude across a phone-wide
+// map; latitude counts double because the preview is about half as tall
+// as it is wide. Rounded down, so every pin stays in view.
+export function cameraForRegion(region) {
+  if (!region) return null;
+  const span = Math.max(region.longitudeDelta, region.latitudeDelta * 2);
+  const zoom = Math.min(17, Math.max(3, Math.floor(Math.log2(360 / span))));
+  return { center: { latitude: region.latitude, longitude: region.longitude }, zoom, heading: 0, pitch: 0 };
+}
+
 // Opens turn-by-turn directions in the Google Maps app (or the browser
 // when it isn't installed). A plain link: no Maps Platform API is called,
 // so it costs nothing.

@@ -61,7 +61,8 @@
     "eatenBy": "Eaten by",
     "migration": "Migration",
     "residentAllYear": "Resident in the UK all year round. Doesn't migrate.",
-    "deepDive": "Deep dive"
+    "deepDive": "Deep dive",
+    "referencePhoto": "Reference photo of a {{name}}"
   },
   "imageLightbox": {
     "closeImageViewer": "Close image viewer",

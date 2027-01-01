@@ -12,7 +12,8 @@ import { BIRD_PROFILES } from '../domain/birdProfiles';
 // The iNaturalist query is the only network dependency; mocking it lets
 // each test pick online, loading or offline.
 jest.mock('../services/birdInfoApi', () => ({ useGetSpeciesInfoQuery: jest.fn() }));
-jest.mock('../hooks/useSpeciesRarity', () => () => null);
+jest.mock('../hooks/useSpeciesRarity', () => jest.fn(() => null));
+import useSpeciesRarity from '../hooks/useSpeciesRarity';
 jest.mock('./MigrationMap', () => 'MigrationMap');
 jest.mock('@expo/vector-icons', () => ({
   MaterialCommunityIcons: 'MaterialCommunityIcons',
@@ -21,12 +22,12 @@ jest.mock('@expo/vector-icons', () => ({
 
 const store = configureStore({ reducer: { settings: settingsReducer, rewards: rewardsReducer } });
 
-function render() {
+function render(variant) {
   let component;
   act(() => {
     component = renderer.create(
       <Provider store={store}>
-        <SpeciesFactsCard speciesId="European_Robin" speciesName="European Robin" />
+        <SpeciesFactsCard speciesId="European_Robin" speciesName="European Robin" variant={variant} />
       </Provider>
     );
   });
@@ -78,5 +79,32 @@ describe('SpeciesFactsCard', () => {
     expect(text).toContain('Erithacus rubecula');
     expect(text).toContain('Muscicapidae');
     expect(text).not.toContain("Couldn't load");
+  });
+
+  describe("the species page's sections layout", () => {
+    afterEach(() => useSpeciesRarity.mockReturnValue(null));
+
+    it('leads with UK rarity and leaves the name to the page header', () => {
+      useSpeciesRarity.mockReturnValue({ pips: 2, label: 'Common' });
+      useGetSpeciesInfoQuery.mockReturnValue({
+        data: { commonName: 'European Robin', family: 'Muscicapidae', order: 'Passeriformes' },
+        isLoading: false,
+        isError: false,
+        refetch,
+      });
+
+      const text = textOf(render('sections'));
+
+      expect(text).not.toContain('European Robin');
+      expect(text).toContain('Muscicapidae');
+      expect(text.indexOf('UK rarity')).toBeLessThan(text.indexOf('Did you know?'));
+      expect(text).toContain('Common');
+    });
+
+    it('skips the rarity row until the rarity is known', () => {
+      useGetSpeciesInfoQuery.mockReturnValue({ data: undefined, isLoading: true, isError: false, refetch });
+
+      expect(textOf(render('sections'))).not.toContain('UK rarity');
+    });
   });
 });

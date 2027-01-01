@@ -162,6 +162,7 @@ export default function SightingMapScreen({ speciesId = null, onBack, onOpenSpec
                       style={styles.resultActionButton}
                       onPress={() => onOpenSpecies(selected.speciesId)}
                       accessibilityRole="button"
+                      accessibilityLabel={t('sightingMap.openSpeciesA11y', { speciesName: selectedName })}
                     >
                       <Text style={styles.resultActionText} numberOfLines={1}>
                         {t('sightingMap.openSpecies', { speciesName: selectedName })}
