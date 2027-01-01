@@ -1849,6 +1849,118 @@ export function createStyles(theme) {
     marginTop: 10,
   },
 
+  // Debug builds only: the model's scores on a result (DebugScoresPanel.js)
+  // and the identification totals in Settings (IdentificationStatsCard.js).
+  debugScores: {
+    backgroundColor: PALETTE.cardAlt,
+    borderWidth: 1,
+    borderColor: PALETTE.cardBorder,
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 12,
+  },
+  debugScoresHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  debugScoresTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: PALETTE.mutedText,
+  },
+  debugScoresVerdict: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: PALETTE.primaryText,
+  },
+  debugScoresVerdictCompare: {
+    color: PALETTE.accentText,
+  },
+  debugScoresVerdictLow: {
+    color: PALETTE.mutedText,
+  },
+  debugScoresRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 2,
+  },
+  debugScoresName: {
+    flex: 1,
+    fontSize: 13,
+    color: PALETTE.mutedText,
+  },
+  debugScoresNameTop: {
+    color: PALETTE.textOnDark,
+    fontWeight: '700',
+  },
+  debugScoresValue: {
+    marginLeft: 12,
+    fontSize: 13,
+    fontFamily: 'monospace',
+    color: PALETTE.mutedText,
+  },
+  debugStats: {
+    backgroundColor: PALETTE.cardAlt,
+    borderRadius: 14,
+    padding: 14,
+    marginBottom: 10,
+  },
+  debugStatsHeading: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: PALETTE.mutedText,
+    marginTop: 12,
+  },
+  debugStatsTable: {
+    marginTop: 6,
+  },
+  debugStatsRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    paddingVertical: 3,
+  },
+  debugStatsLabel: {
+    flex: 1,
+    fontSize: 13,
+    color: PALETTE.textOnDark,
+  },
+  debugStatsValue: {
+    width: 48,
+    textAlign: 'right',
+    fontSize: 13,
+    fontWeight: '700',
+    fontFamily: 'monospace',
+    color: PALETTE.textOnDark,
+  },
+  debugStatsCount: {
+    width: 40,
+    textAlign: 'right',
+    fontSize: 12,
+    fontFamily: 'monospace',
+    color: PALETTE.mutedText,
+  },
+  debugStatsActions: {
+    flexDirection: 'row',
+    marginTop: 8,
+  },
+  debugStatsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 44,
+    marginRight: 20,
+  },
+  debugStatsButtonText: {
+    marginLeft: 6,
+    fontSize: 14,
+    fontWeight: '700',
+    color: PALETTE.primaryText,
+  },
+  debugStatsButtonTextMuted: {
+    color: PALETTE.mutedText,
+  },
+
   // A photo's own page (SightingPhotoScreen.js): the photo heads the
   // card, bleeding to its edges, and the details follow in About rows.
   photoEntryCard: {

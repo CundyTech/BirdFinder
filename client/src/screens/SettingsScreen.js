@@ -12,6 +12,7 @@ import useEnableLocations from '../hooks/useEnableLocations';
 import { grantMilestoneRewards } from '../store/rewardsSlice';
 import useTrophyCategories from '../hooks/useTrophyCategories';
 import { PERKS_ENABLED } from '../config';
+import IdentificationStatsCard from '../components/IdentificationStatsCard';
 
 const THEME_OPTIONS = [
   { value: 'system', icon: 'cellphone', labelKey: 'settings.appearance.system', subKey: 'settings.appearance.systemSub' },
@@ -155,6 +156,7 @@ export default function SettingsScreen({ onBack }) {
         {__DEV__ && (
           <View style={styles.settingsSection}>
             <Text style={styles.sectionLabel}>{t('settings.debug.sectionLabel')}</Text>
+            <IdentificationStatsCard />
             <View style={styles.filmModalOption}>
               <View style={[styles.filmModalOptionIcon, { backgroundColor: styles.PALETTE.accentTint }]}>
                 <MaterialCommunityIcons name="infinity" size={20} color={styles.PALETTE.accentText} />

@@ -15,11 +15,14 @@ if (!API_KEY) {
   console.log(`Loaded EXPO_PUBLIC_API_KEY (masked=${masked} len=${API_KEY.length})`);
 }
 
-// Below this confidence (%), the result is treated as not a confident
-// match — the swipe matcher shows so the user can compare and confirm
-// which candidate is actually right, instead of presenting a shaky top-1
-// guess as if it were settled.
-export const LOW_CONFIDENCE_THRESHOLD = 90;
+// The identification's top score (%) decides what happens to a photo. At
+// or over LOW_CONFIDENCE_THRESHOLD it's a strong match and saved straight
+// away. From UNRECOGNIZED_THRESHOLD up to that, the swipe matcher asks the
+// user to pick from the likely birds before anything is saved. Under
+// UNRECOGNIZED_THRESHOLD the app says it couldn't identify the photo.
+// Debug builds log how these play out (Settings > Debug).
+export const LOW_CONFIDENCE_THRESHOLD = 80;
+export const UNRECOGNIZED_THRESHOLD = 40;
 
 // Temporarily disables trophy rewards, streak perks, cosmetics, and the
 // unlimited-Film offer. The Trophy Cabinet, Film allowance, and rewarded ads remain active.

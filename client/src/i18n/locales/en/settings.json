@@ -17,7 +17,30 @@
     "wipeAllDataSub": "Clears sightings, streaks, Film, and perks — reloads the app",
     "wipeConfirmTitle": "Wipe all data?",
     "wipeConfirmMessage": "Clears every saved sighting, streak, Film balance, and perk. This cannot be undone.",
-    "wipe": "Wipe"
+    "wipe": "Wipe",
+    "stats": {
+      "title": "Identification stats",
+      "empty": "No photos identified in this build yet.",
+      "summary_one": "{{count}} photo · average top score {{mean}}%",
+      "summary_other": "{{count}} photos · average top score {{mean}}%",
+      "matched": "Saved straight away ({{high}}%+)",
+      "compared": "Swipe page ({{low}} to {{high}}%)",
+      "unmatched": "Couldn't identify (under {{low}}%)",
+      "comparedLabel": "On the swipe page",
+      "pickedTop": "Chose the top guess",
+      "pickedOther": "Chose another bird",
+      "none": "None of these",
+      "unanswered": "Left without choosing",
+      "corrected": "Strong matches you corrected",
+      "bandsLabel": "Top score",
+      "band": "{{min}} to {{max}}%",
+      "bandUnder": "Under {{max}}%",
+      "share": "Share as CSV",
+      "shareTitle": "BirdFinder identifications",
+      "reset": "Reset",
+      "resetTitle": "Reset identification stats?",
+      "resetMessage": "Clears the log of identifications in this build. Your sightings aren't affected."
+    }
   },
   "privacy": {
     "sectionLabel": "Privacy",

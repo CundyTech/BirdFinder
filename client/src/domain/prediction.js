@@ -1,4 +1,4 @@
-import { LOW_CONFIDENCE_THRESHOLD } from '../config';
+import { LOW_CONFIDENCE_THRESHOLD, UNRECOGNIZED_THRESHOLD } from '../config';
 
 function maxScore(result) {
   if (!Array.isArray(result?.scores) || result.scores.length === 0) return 0;
@@ -25,10 +25,25 @@ export function isLowConfidence(score) {
   return toDisplayPercent(score) < LOW_CONFIDENCE_THRESHOLD;
 }
 
-// True when the top guess isn't confident and there are other candidates
-// to compare it against: the user picks the right one in the swipe matcher
-// before anything is saved. Otherwise the top guess is the answer.
+// True when even the top guess is too unsure to offer: the result screen
+// says it couldn't identify the photo and nothing is saved.
+export function isUnrecognized(result) {
+  const top = getTopPredictions(result);
+  return top.length === 0 || toDisplayPercent(top[0].score) < UNRECOGNIZED_THRESHOLD;
+}
+
+// True when the top guess isn't confident but isn't hopeless either, and
+// there are other candidates to compare it against: the user picks the
+// right one in the swipe matcher before anything is saved.
 export function needsComparison(result) {
   const top = getTopPredictions(result);
-  return top.length > 1 && isLowConfidence(top[0].score);
+  return top.length > 1 && isLowConfidence(top[0].score) && !isUnrecognized(result);
+}
+
+// Which of the three outcomes a result gets: 'match' (saved straight
+// away), 'compare' (the swipe matcher) or 'unrecognized'. A lone
+// candidate with no alternatives to compare is treated as a match.
+export function resultBand(result) {
+  if (isUnrecognized(result)) return 'unrecognized';
+  return needsComparison(result) ? 'compare' : 'match';
 }
