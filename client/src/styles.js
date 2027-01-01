@@ -516,28 +516,6 @@ export function createStyles(theme) {
     fontSize: 12,
     fontWeight: '700',
   },
-  referenceStatsGrid: {
-    marginBottom: 12,
-  },
-  referenceStatItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: PALETTE.cardBorder,
-  },
-  referenceStatItemLast: {
-    borderBottomWidth: 0,
-  },
-  referenceStatLabel: {
-    color: PALETTE.mutedText,
-    fontSize: 13,
-  },
-  referenceStatValue: {
-    color: PALETTE.textOnDark,
-    fontSize: 13,
-    fontWeight: '700',
-  },
   referenceStatStatus: {
     color: PALETTE.accentText,
   },
@@ -879,7 +857,6 @@ export function createStyles(theme) {
     marginBottom: 10,
   },
 
-
   // Home-screen menu tile (Trophy Cabinet, My Sightings Log)
   tile: {
     backgroundColor: PALETTE.cardAlt,
@@ -1176,20 +1153,7 @@ export function createStyles(theme) {
     fontWeight: '600',
   },
 
-  // "Top trumps"-style species facts card (life list species gallery)
-  factsCard: {
-    backgroundColor: PALETTE.cardAlt,
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: PALETTE.cardBorder,
-  },
-  factsCardTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
+  // The reference photo at the head of the species facts card
   factsCardImage: {
     width: 64,
     height: 64,
@@ -1200,20 +1164,6 @@ export function createStyles(theme) {
   factsCardImagePlaceholder: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  factsCardHeaderText: {
-    flex: 1,
-  },
-  factsCardName: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: PALETTE.textOnDark,
-  },
-  factsCardSciName: {
-    fontSize: 13,
-    fontStyle: 'italic',
-    color: PALETTE.mutedText,
-    marginTop: 2,
   },
   rarityRow: {
     flexDirection: 'row',
@@ -1255,100 +1205,7 @@ export function createStyles(theme) {
     fontWeight: '700',
   },
 
-  // "Did you know?" fun fact (species facts card)
-  funFactBox: {
-    backgroundColor: PALETTE.accentTint,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 16,
-  },
-  funFactLabel: {
-    color: PALETTE.accentText,
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 4,
-  },
-  funFactText: {
-    color: PALETTE.textOnDark,
-    fontSize: 13,
-    lineHeight: 19,
-  },
-
-  // Deep dive lore — unlocked as a milestone reward (rewardsSlice.js), so
-  // styled distinctly (green, not amber) from the always-visible fun fact.
-  deepDiveBox: {
-    backgroundColor: PALETTE.primaryTint,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 16,
-  },
-  deepDiveLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginBottom: 4,
-  },
-  deepDiveLabel: {
-    color: PALETTE.primaryText,
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  deepDiveText: {
-    color: PALETTE.textOnDark,
-    fontSize: 13,
-    lineHeight: 19,
-  },
-
-  // Prey / predators (species facts card)
-  preyPredatorRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 16,
-  },
-  preyPredatorItem: {
-    flex: 1,
-    backgroundColor: PALETTE.surface,
-    borderRadius: 12,
-    padding: 10,
-  },
-  preyPredatorLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
-    gap: 5,
-  },
-  preyPredatorLabel: {
-    color: PALETTE.mutedText,
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-  },
-  preyPredatorValue: {
-    color: PALETTE.textOnDark,
-    fontSize: 12,
-    lineHeight: 17,
-  },
-
-  // Migration (species facts card)
-  migrationSection: {
-    marginBottom: 4,
-  },
-  migrationSectionTitle: {
-    color: PALETTE.textOnDark,
-    fontSize: 15,
-    fontWeight: '700',
-    marginBottom: 10,
-  },
-  migrationResidentText: {
-    color: PALETTE.mutedText,
-    fontSize: 13,
-    fontStyle: 'italic',
-  },
+  // Migration map (species facts card)
   migrationMapBare: {
     marginTop: 2,
   },
@@ -1689,6 +1546,25 @@ export function createStyles(theme) {
   },
   aboutReferenceStats: {
     flex: 1,
+  },
+  // With the bird's name beside the photo (the identification result),
+  // the photo sits level with the name rather than centred on the column.
+  aboutReferenceRowNamed: {
+    alignItems: 'flex-start',
+  },
+  aboutNameBlock: {
+    marginBottom: 6,
+  },
+  aboutName: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: PALETTE.textOnDark,
+  },
+  aboutSciName: {
+    fontSize: 13,
+    fontStyle: 'italic',
+    color: PALETTE.mutedText,
+    marginTop: 2,
   },
   aboutStat: {
     flexDirection: 'row',

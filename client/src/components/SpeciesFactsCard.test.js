@@ -22,12 +22,12 @@ jest.mock('@expo/vector-icons', () => ({
 
 const store = configureStore({ reducer: { settings: settingsReducer, rewards: rewardsReducer } });
 
-function render(variant) {
+function render({ showName = true } = {}) {
   let component;
   act(() => {
     component = renderer.create(
       <Provider store={store}>
-        <SpeciesFactsCard speciesId="European_Robin" speciesName="European Robin" variant={variant} />
+        <SpeciesFactsCard speciesId="European_Robin" speciesName="European Robin" showName={showName} />
       </Provider>
     );
   });
@@ -81,10 +81,10 @@ describe('SpeciesFactsCard', () => {
     expect(text).not.toContain("Couldn't load");
   });
 
-  describe("the species page's sections layout", () => {
+  describe('rows', () => {
     afterEach(() => useSpeciesRarity.mockReturnValue(null));
 
-    it('leads with UK rarity and leaves the name to the page header', () => {
+    it('leads with UK rarity, and leaves the name to a species page header', () => {
       useSpeciesRarity.mockReturnValue({ pips: 2, label: 'Common' });
       useGetSpeciesInfoQuery.mockReturnValue({
         data: { commonName: 'European Robin', family: 'Muscicapidae', order: 'Passeriformes' },
@@ -93,7 +93,7 @@ describe('SpeciesFactsCard', () => {
         refetch,
       });
 
-      const text = textOf(render('sections'));
+      const text = textOf(render({ showName: false }));
 
       expect(text).not.toContain('European Robin');
       expect(text).toContain('Muscicapidae');
@@ -104,7 +104,7 @@ describe('SpeciesFactsCard', () => {
     it('skips the rarity row until the rarity is known', () => {
       useGetSpeciesInfoQuery.mockReturnValue({ data: undefined, isLoading: true, isError: false, refetch });
 
-      expect(textOf(render('sections'))).not.toContain('UK rarity');
+      expect(textOf(render())).not.toContain('UK rarity');
     });
   });
 });

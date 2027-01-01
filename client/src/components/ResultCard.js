@@ -175,7 +175,7 @@ export default function ResultCard({ uri, result, savedSpeciesId, newSpeciesNumb
         </TouchableOpacity>
       )}
 
-      <SpeciesFactsCard speciesId={effectiveSelectedClass} speciesName={selectedName} />
+      <SpeciesFactsCard speciesId={effectiveSelectedClass} speciesName={selectedName} showName />
 
       {matched && hasAlternatives && (
         <TouchableOpacity
