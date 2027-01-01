@@ -24,5 +24,15 @@
     "framesTitle": "Frames",
     "framesSub": "{{owned}} of {{total}} unlocked — tap to choose which one to wear",
     "framesAccessibilityLabel": "Frames, {{owned}} of {{total}} unlocked"
+  },
+  "locationPrompt": {
+    "title": "Remember where you saw it?",
+    "body": "BirdFinder can save the spot where you take each photo, so every species in your sightings log gets a map of where you found it.",
+    "privacy": "Locations stay on this phone. They're never uploaded or shared.",
+    "allow": "Save locations",
+    "notNow": "Not now",
+    "footnote": "You can change this any time in Settings.",
+    "accessNeededTitle": "Location access is off",
+    "accessNeededMessage": "To save where you take photos, allow location access for BirdFinder in your phone's settings."
   }
 }

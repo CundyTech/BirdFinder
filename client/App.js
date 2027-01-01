@@ -16,6 +16,7 @@ import useResolvedTheme from './src/hooks/useResolvedTheme';
 import HomeScreen from './src/screens/HomeScreen';
 import LifeListScreen from './src/screens/LifeListScreen';
 import SpeciesGalleryScreen from './src/screens/SpeciesGalleryScreen';
+import SightingMapScreen from './src/screens/SightingMapScreen';
 import TrophyCabinetScreen from './src/screens/TrophyCabinetScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 
@@ -104,6 +105,7 @@ function RootNavigator() {
       <LifeListScreen
         onBack={pop}
         onOpenSpecies={(speciesId) => push({ name: 'species', speciesId })}
+        onOpenMap={() => push({ name: 'sightingsMap' })}
       />
     );
   } else if (screen.name === 'trophies') {
@@ -114,7 +116,19 @@ function RootNavigator() {
       />
     );
   } else if (screen.name === 'species') {
-    activeScreen = <SpeciesGalleryScreen speciesId={screen.speciesId} onBack={pop} />;
+    activeScreen = (
+      <SpeciesGalleryScreen
+        speciesId={screen.speciesId}
+        onBack={pop}
+        onOpenMap={(speciesId) => push({ name: 'speciesMap', speciesId })}
+      />
+    );
+  } else if (screen.name === 'sightingsMap') {
+    activeScreen = (
+      <SightingMapScreen onBack={pop} onOpenSpecies={(speciesId) => push({ name: 'species', speciesId })} />
+    );
+  } else if (screen.name === 'speciesMap') {
+    activeScreen = <SightingMapScreen speciesId={screen.speciesId} onBack={pop} />;
   } else if (screen.name === 'settings') {
     activeScreen = <SettingsScreen onBack={pop} />;
   } else {

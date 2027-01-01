@@ -1,11 +1,19 @@
 import { configureStore } from '@reduxjs/toolkit';
-import lifeListReducer, { hydrateLifeList, recordSighting, deleteSighting } from './lifeListSlice';
+import lifeListReducer, {
+  hydrateLifeList,
+  recordSighting,
+  deleteSighting,
+  attachSightingLocation,
+  removeAllSightingLocations,
+} from './lifeListSlice';
 import * as lifeListStorage from '../services/lifeListStorage';
+import { lookUpPlaceName } from '../services/locationService';
 
 // Storage itself is covered by lifeListStorage.test.js — mocking it here
 // isolates the reducer/thunk wiring, which is what this file is actually
 // testing.
 jest.mock('../services/lifeListStorage');
+jest.mock('../services/locationService');
 
 function makeStore() {
   return configureStore({ reducer: { lifeList: lifeListReducer } });
@@ -67,5 +75,54 @@ describe('lifeListSlice', () => {
     await store.dispatch(recordSighting({ speciesId: 'Barn_Owl', confidence: 0.9, sourceUri: 'file:///a.jpg' }));
 
     expect(store.getState().lifeList.hydrated).toBe(false);
+  });
+
+  describe('attachSightingLocation', () => {
+    const LOCATION = { latitude: 51.5, longitude: -0.03, accuracy: 10, source: 'device' };
+
+    it('stores the pin, then the place name when one is found', async () => {
+      const withPin = [{ id: '1', location: LOCATION }];
+      const withPlace = [{ id: '1', location: { ...LOCATION, place: 'Marsh Lane, London' } }];
+      lifeListStorage.setSightingLocation.mockResolvedValueOnce(withPin).mockResolvedValueOnce(withPlace);
+      lookUpPlaceName.mockResolvedValue('Marsh Lane, London');
+
+      const store = makeStore();
+      await store.dispatch(attachSightingLocation({ id: '1', location: LOCATION }));
+
+      expect(lifeListStorage.setSightingLocation).toHaveBeenNthCalledWith(1, '1', LOCATION);
+      expect(lifeListStorage.setSightingLocation).toHaveBeenNthCalledWith(2, '1', { ...LOCATION, place: 'Marsh Lane, London' });
+      expect(store.getState().lifeList.sightings).toEqual(withPlace);
+    });
+
+    it('keeps the pin without a second write when no place name is found', async () => {
+      const withPin = [{ id: '1', location: LOCATION }];
+      lifeListStorage.setSightingLocation.mockResolvedValue(withPin);
+      lookUpPlaceName.mockResolvedValue(null);
+
+      const store = makeStore();
+      await store.dispatch(attachSightingLocation({ id: '1', location: LOCATION }));
+
+      expect(lifeListStorage.setSightingLocation).toHaveBeenCalledTimes(1);
+      expect(store.getState().lifeList.sightings).toEqual(withPin);
+    });
+
+    it('skips the lookup when the sighting was removed first', async () => {
+      lifeListStorage.setSightingLocation.mockResolvedValue([]);
+
+      const store = makeStore();
+      await store.dispatch(attachSightingLocation({ id: 'gone', location: LOCATION }));
+
+      expect(lookUpPlaceName).not.toHaveBeenCalled();
+      expect(store.getState().lifeList.sightings).toEqual([]);
+    });
+  });
+
+  it('removeAllSightingLocations replaces state with the cleared list', async () => {
+    lifeListStorage.clearSightingLocations.mockResolvedValue([{ id: '1' }]);
+
+    const store = makeStore();
+    await store.dispatch(removeAllSightingLocations());
+
+    expect(store.getState().lifeList.sightings).toEqual([{ id: '1' }]);
   });
 });

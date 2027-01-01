@@ -38,3 +38,12 @@ export const MIN_LOADING_DURATION_MS = 1200;
 // normal claim effects in App.js, so nothing else needs to know about this
 // flag. Must be false in any real build.
 export const DEBUG_UNLOCK_EVERYTHING = false;
+
+// Sighting maps need a Google Maps key in client/.env (see .env.example).
+// Gradle writes the same value into the Android manifest at build time;
+// without one the Maps SDK crashes any screen that opens a map, so the
+// maps are hidden instead. Locations are still saved either way.
+export const MAPS_ENABLED = Boolean(process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY);
+if (!MAPS_ENABLED) {
+  console.warn('EXPO_PUBLIC_GOOGLE_MAPS_API_KEY is not set, so sighting maps are hidden. See client/.env.example.');
+}

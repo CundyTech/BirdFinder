@@ -80,6 +80,18 @@ def enableProguardInReleaseBuilds = (findProperty('android.enableProguardInRelea
  */
 def jscFlavor = 'org.webkit:android-jsc:+'
 
+// Filled into AndroidManifest.xml's Maps key; see plugins/withGoogleMapsApiKey.js.
+def birdfinderMapsKey() {
+    def key = findProperty('EXPO_PUBLIC_GOOGLE_MAPS_API_KEY') ?: System.getenv('EXPO_PUBLIC_GOOGLE_MAPS_API_KEY')
+    if (!key) {
+        def envFile = rootProject.file('../.env')
+        def line = envFile.exists() ? envFile.readLines().find { it.trim().startsWith('EXPO_PUBLIC_GOOGLE_MAPS_API_KEY=') } : null
+        key = line ? line.substring(line.indexOf('=') + 1).trim().replaceAll(/^["']|["']$/, '') : ''
+    }
+    if (!key) logger.warn('EXPO_PUBLIC_GOOGLE_MAPS_API_KEY is not set, so sighting maps are hidden. See client/.env.example.')
+    return key
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
 
@@ -88,6 +100,7 @@ android {
 
     namespace 'com.cundytech.birdfinder'
     defaultConfig {
+        manifestPlaceholders['googleMapsApiKey'] = birdfinderMapsKey()
         ndk {
             abiFilters(*((findProperty('birdfinderAbis') ?: 'armeabi-v7a,arm64-v8a').split(',')))
         }

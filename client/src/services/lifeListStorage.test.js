@@ -1,6 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system';
-import { loadSightings, addSighting, removeSighting, pruneOrphanedPhotos } from './lifeListStorage';
+import {
+  loadSightings,
+  addSighting,
+  removeSighting,
+  pruneOrphanedPhotos,
+  setSightingLocation,
+  clearSightingLocations,
+} from './lifeListStorage';
 
 // expo-file-system has no official jest mock (unlike async-storage) — this
 // only needs to satisfy the calls lifeListStorage.js actually makes:
@@ -114,6 +121,48 @@ describe('lifeListStorage', () => {
 
       expect(result).toHaveLength(1);
       expect(FileSystem.deleteAsync).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setSightingLocation', () => {
+    const LOCATION = { latitude: 51.5568, longitude: -0.0312, accuracy: 12, source: 'device' };
+
+    it('adds a location to the matching sighting only', async () => {
+      await addSighting({ speciesId: 'Barn_Owl', confidence: 0.9, sourceUri: 'file:///a.jpg' });
+      const [mallard] = await addSighting({ speciesId: 'Mallard', confidence: 0.8, sourceUri: 'file:///b.jpg' });
+
+      const updated = await setSightingLocation(mallard.id, LOCATION);
+
+      expect(updated[0]).toMatchObject({ id: mallard.id, location: LOCATION });
+      expect(updated[1].location).toBeUndefined();
+      expect(await loadSightings()).toEqual(updated);
+    });
+
+    it('does not bring back a sighting removed before its location arrived', async () => {
+      const [sighting] = await addSighting({ speciesId: 'Barn_Owl', confidence: 0.9, sourceUri: 'file:///a.jpg' });
+
+      // Undo and the late location land together; the queue runs them in order.
+      const [afterRemove, afterLocation] = await Promise.all([
+        removeSighting(sighting.id),
+        setSightingLocation(sighting.id, LOCATION),
+      ]);
+
+      expect(afterRemove).toEqual([]);
+      expect(afterLocation).toEqual([]);
+      expect(await loadSightings()).toEqual([]);
+    });
+  });
+
+  describe('clearSightingLocations', () => {
+    it('removes every location and keeps the sightings', async () => {
+      const [sighting] = await addSighting({ speciesId: 'Barn_Owl', confidence: 0.9, sourceUri: 'file:///a.jpg' });
+      await setSightingLocation(sighting.id, { latitude: 51.5, longitude: -0.1, accuracy: null, source: 'photo' });
+
+      const updated = await clearSightingLocations();
+
+      expect(updated).toHaveLength(1);
+      expect(updated[0].location).toBeUndefined();
+      expect(updated[0].id).toBe(sighting.id);
     });
   });
 

@@ -7,6 +7,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import SettingsScreen from './SettingsScreen';
 import settingsReducer, { hydrateSettings, selectUnlimitedFilm } from '../store/settingsSlice';
 import rewardsReducer, { hydrateRewards } from '../store/rewardsSlice';
+import lifeListReducer, { hydrateLifeList } from '../store/lifeListSlice';
+import * as locationService from '../services/locationService';
+import * as lifeListStorage from '../services/lifeListStorage';
 import useTrophyCategories from '../hooks/useTrophyCategories';
 
 // useTrophyCategories does a network-backed rarity fetch and reads several
@@ -14,6 +17,8 @@ import useTrophyCategories from '../hooks/useTrophyCategories';
 // of that (same reasoning as PerksModal.test.js, which this suite's debug
 // tests were moved from).
 jest.mock('../hooks/useTrophyCategories');
+jest.mock('../services/locationService');
+jest.mock('../services/lifeListStorage');
 
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: 'MaterialCommunityIcons' }));
 
@@ -28,8 +33,9 @@ const MILESTONES = [
   { key: 'Full Cabinet', label: 'Full Cabinet', description: 'Unlock every other trophy to earn the Baroque Frame.', reward: { type: 'frame', frameId: 'baroque-frame' } },
 ];
 
-function makeStore({ theme = 'system', rewardsOverrides = {} } = {}) {
-  const store = configureStore({ reducer: { settings: settingsReducer, rewards: rewardsReducer } });
+function makeStore({ theme = 'system', rewardsOverrides = {}, sightings = [] } = {}) {
+  const store = configureStore({ reducer: { settings: settingsReducer, rewards: rewardsReducer, lifeList: lifeListReducer } });
+  store.dispatch(hydrateLifeList.fulfilled(sightings));
   store.dispatch(hydrateSettings.fulfilled({ theme }));
   store.dispatch(
     hydrateRewards.fulfilled({
@@ -63,6 +69,10 @@ function textOf(node) {
 
 function findByText(root, text) {
   return root.findAll((node) => node.type === Text && textOf(node) === text);
+}
+
+function switchNamed(root, label) {
+  return root.find((node) => node.type === Switch && node.props.accessibilityLabel === label);
 }
 
 function pressRowNamed(root, title) {
@@ -121,7 +131,7 @@ describe('SettingsScreen', () => {
     await AsyncStorage.removeItem('settings.state.v1');
     const store = makeStore();
     const root = renderScreen(store);
-    const toggle = root.findByType(Switch);
+    const toggle = switchNamed(root, 'Unlimited Film');
     expect(toggle.props.value).toBe(false);
 
     await act(async () => {
@@ -131,7 +141,7 @@ describe('SettingsScreen', () => {
     });
 
     expect(store.getState().settings.devUnlimitedFilm).toBe(true);
-    expect(root.findByType(Switch).props.value).toBe(true);
+    expect(switchNamed(root, 'Unlimited Film').props.value).toBe(true);
     const stored = JSON.parse(await AsyncStorage.getItem('settings.state.v1'));
     expect(stored.devUnlimitedFilm).toBe(true);
   });
@@ -164,6 +174,75 @@ describe('SettingsScreen', () => {
     alertSpy.mockRestore();
     reloadSpy.mockRestore();
     clearSpy.mockRestore();
+  });
+});
+
+describe('SettingsScreen photo locations', () => {
+  const flush = async () => {
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+  };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.removeItem('settings.state.v1');
+    useTrophyCategories.mockReturnValue([{ id: 'milestones', trophies: MILESTONES }]);
+  });
+
+  it('starts off, and turns on once Android grants access', async () => {
+    locationService.getLocationPermission.mockResolvedValue({ status: 'undetermined', canAskAgain: true });
+    locationService.requestLocationPermission.mockResolvedValue({ status: 'granted' });
+    const store = makeStore();
+    const root = renderScreen(store);
+    expect(switchNamed(root, 'Save photo locations').props.value).toBe(false);
+
+    await act(async () => {
+      switchNamed(root, 'Save photo locations').props.onValueChange(true);
+      await flush();
+    });
+
+    expect(locationService.requestLocationPermission).toHaveBeenCalledTimes(1);
+    expect(store.getState().settings.saveLocations).toBe(true);
+  });
+
+  it('stays off when access is refused, and points to system settings once Android stops asking', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    locationService.getLocationPermission.mockResolvedValue({ status: 'denied', canAskAgain: false });
+    const store = makeStore();
+    const root = renderScreen(store);
+
+    await act(async () => {
+      switchNamed(root, 'Save photo locations').props.onValueChange(true);
+      await flush();
+    });
+
+    expect(locationService.requestLocationPermission).not.toHaveBeenCalled();
+    expect(store.getState().settings.saveLocations).toBe(false);
+    expect(alertSpy).toHaveBeenCalledWith('Location access is off', expect.any(String), expect.any(Array));
+    alertSpy.mockRestore();
+  });
+
+  it('offers to remove saved locations only when there are some, after confirming', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert');
+    lifeListStorage.clearSightingLocations.mockResolvedValue([{ id: '1' }]);
+
+    expect(findByText(renderScreen(makeStore()), 'Remove saved locations')).toHaveLength(0);
+
+    const store = makeStore({ sightings: [{ id: '1', location: { latitude: 51.5, longitude: -0.1 } }] });
+    const root = renderScreen(store);
+    act(() => {
+      pressRowNamed(root, 'Remove saved locations');
+    });
+    expect(lifeListStorage.clearSightingLocations).not.toHaveBeenCalled();
+
+    const removeButton = alertSpy.mock.calls[0][2].find((b) => b.text === 'Remove');
+    await act(async () => {
+      removeButton.onPress();
+      await flush();
+    });
+
+    expect(lifeListStorage.clearSightingLocations).toHaveBeenCalledTimes(1);
+    expect(store.getState().lifeList.sightings).toEqual([{ id: '1' }]);
+    alertSpy.mockRestore();
   });
 });
 

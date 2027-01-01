@@ -18,5 +18,15 @@
     "wipeConfirmTitle": "Wipe all data?",
     "wipeConfirmMessage": "Clears every saved sighting, streak, Film balance, and perk. This cannot be undone.",
     "wipe": "Wipe"
+  },
+  "privacy": {
+    "sectionLabel": "Privacy",
+    "saveLocationsTitle": "Save photo locations",
+    "saveLocationsSub": "Adds a map to each species in your sightings log. Stored on this phone only.",
+    "removeLocationsTitle": "Remove saved locations",
+    "removeLocationsSub": "Turning saving off keeps the locations you already have until you remove them here.",
+    "removeConfirmTitle": "Remove all saved locations?",
+    "removeConfirmMessage": "Your sightings and photos stay. Their maps will be empty. This can't be undone.",
+    "remove": "Remove"
   }
 }
