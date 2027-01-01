@@ -5,17 +5,15 @@
   "delete": "Delete",
   "photoCount_one": "{{count}} photo",
   "photoCount_other": "{{count}} photos",
-  "sectionLabel": "Your snaps",
-  "emptyStateText": "No photos of this species yet.",
+  "sectionLabel": "Your sightings",
+  "emptyStateText": "You haven't photographed this bird yet.",
   "viewPhotoOf": "View photo of {{speciesName}}",
   "deletePhotoOf": "Delete this photo of {{speciesName}}",
   "photoOfFullScreen": "Your photo of {{speciesName}}, full screen",
   "placeCount_one": "{{count}} place",
   "placeCount_other": "{{count}} places",
   "photoAndPlaceCount": "{{photos}} · {{places}}",
-  "mapSectionLabel": "Where you saw it",
-  "locatedCount": "{{located}} of {{count}} photos",
-  "mapCaption": "Tap the map to see each photo's spot.",
   "openMap": "Map of where you saw the {{speciesName}}, {{count}} places. Opens full screen",
-  "noLocation": "No location"
+  "aboutLabel": "About this bird",
+  "hasLocation": "Has a location"
 }

@@ -6,6 +6,7 @@ import {
   hasLocation,
   countPlaces,
   regionForLocations,
+  cameraForRegion,
   directionsUrl,
 } from './sightingLocation';
 
@@ -137,6 +138,23 @@ describe('regionForLocations', () => {
     expect(region.longitude).toBeCloseTo(-0.1);
     expect(region.latitudeDelta).toBeCloseTo(0.3);
     expect(region.longitudeDelta).toBeCloseTo(0.3);
+  });
+});
+
+describe('cameraForRegion', () => {
+  it('shows a single pin at street level', () => {
+    expect(cameraForRegion({ latitude: 51.5, longitude: -0.1, latitudeDelta: 0.01, longitudeDelta: 0.01 })).toEqual({
+      center: { latitude: 51.5, longitude: -0.1 },
+      zoom: 14,
+      heading: 0,
+      pitch: 0,
+    });
+  });
+
+  it('zooms out to fit a wider spread, within limits', () => {
+    expect(cameraForRegion({ latitude: 52, longitude: -1, latitudeDelta: 0.3, longitudeDelta: 0.3 }).zoom).toBe(9);
+    expect(cameraForRegion({ latitude: 52, longitude: -1, latitudeDelta: 100, longitudeDelta: 300 }).zoom).toBe(3);
+    expect(cameraForRegion(null)).toBeNull();
   });
 });
 

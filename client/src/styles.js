@@ -1349,6 +1349,9 @@ export function createStyles(theme) {
     fontSize: 13,
     fontStyle: 'italic',
   },
+  migrationMapBare: {
+    marginTop: 2,
+  },
   migrationMapCard: {
     backgroundColor: PALETTE.surface,
     borderRadius: 12,
@@ -1631,23 +1634,109 @@ export function createStyles(theme) {
     marginTop: 2,
   },
 
-  // Sighting locations: the map on a species page, its tile badges, the
-  // full-screen map (SightingMapScreen.js) and the one-time prompt.
-  sightingMapLabelRow: {
+  // Species page (SpeciesGalleryScreen.js): "Your sightings", then "About
+  // this bird". Sections sit 28 apart; inside one, label to content is 10
+  // and photo to photo 10.
+  speciesScientificName: {
+    fontStyle: 'italic',
+  },
+  speciesSection: {
+    marginTop: 28,
+  },
+  speciesSectionFirst: {
+    marginTop: 4,
+  },
+  speciesSectionHeader: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    justifyContent: 'space-between',
   },
-  sightingMapLabel: {
+  speciesSectionLabel: {
     flex: 1,
   },
-  sightingMapLabelCount: {
+  speciesSectionCount: {
     fontSize: 12,
     color: PALETTE.mutedText,
     marginLeft: 12,
   },
+  speciesEmptyText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: PALETTE.mutedText,
+  },
+  galleryTileSingle: {
+    width: '100%',
+    aspectRatio: 4 / 3,
+    marginBottom: 10,
+  },
+  galleryTileHalf: {
+    width: '48.5%',
+    aspectRatio: 1,
+    marginBottom: 10,
+  },
+  // "About this bird" (SpeciesFactsCard's 'sections' layout): one hairline
+  // card of equal rows, a small label over each fact.
+  aboutCard: {
+    backgroundColor: PALETTE.cardAlt,
+    borderWidth: 1,
+    borderColor: PALETTE.cardBorder,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+  },
+  aboutReferenceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+  },
+  aboutReferenceStats: {
+    flex: 1,
+  },
+  aboutStat: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    paddingVertical: 3,
+  },
+  aboutStatLabel: {
+    fontSize: 13,
+    color: PALETTE.mutedText,
+  },
+  aboutStatValue: {
+    flexShrink: 1,
+    marginLeft: 12,
+    fontSize: 13,
+    fontWeight: '700',
+    color: PALETTE.textOnDark,
+  },
+  aboutRow: {
+    borderTopWidth: 1,
+    borderTopColor: PALETTE.cardBorder,
+    paddingVertical: 14,
+  },
+  aboutRowLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: PALETTE.mutedText,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    marginBottom: 6,
+  },
+  // The rarity pips as a row of the card: no panel of their own.
+  aboutRarityMeter: {
+    backgroundColor: 'transparent',
+    paddingVertical: 2,
+    paddingHorizontal: 0,
+    marginBottom: 0,
+  },
+  aboutRowText: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: PALETTE.textOnDark,
+  },
+
+  // Sighting locations: the map on a species page, its tile badges, the
+  // full-screen map (SightingMapScreen.js) and the one-time prompt.
   sightingMapPreview: {
-    height: 200,
+    height: 160,
     borderRadius: 12,
     overflow: 'hidden',
     borderWidth: 1,
@@ -1668,12 +1757,6 @@ export function createStyles(theme) {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sightingMapCaption: {
-    fontSize: 12,
-    color: PALETTE.mutedText,
-    marginTop: 8,
-    marginBottom: 20,
-  },
   galleryLocationBadge: {
     position: 'absolute',
     left: 5,
@@ -1685,14 +1768,12 @@ export function createStyles(theme) {
     flexDirection: 'row',
     alignItems: 'center',
   },
+  galleryLocationBadgeIcon: {
+    marginRight: 3,
+  },
   galleryLocationBadgeText: {
     fontSize: 11,
     color: '#e6eef8',
-    marginLeft: 3,
-  },
-  galleryLocationBadgeMuted: {
-    fontSize: 11,
-    color: '#9aa6b2',
   },
   sightingMapFull: {
     ...StyleSheet.absoluteFillObject,

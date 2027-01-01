@@ -10,6 +10,9 @@ import lifeListReducer, { hydrateLifeList } from '../store/lifeListSlice';
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: 'MaterialCommunityIcons' }));
 // The facts card fetches from the network; this suite is about the photos and map.
 jest.mock('../components/SpeciesFactsCard', () => () => null);
+jest.mock('../services/birdInfoApi', () => ({
+  useGetSpeciesInfoQuery: () => ({ data: { commonName: 'European Robin', scientificName: 'Erithacus rubecula' } }),
+}));
 jest.mock('../config', () => ({ ...jest.requireActual('../config'), MAPS_ENABLED: true }));
 jest.mock('react-native-maps', () => {
   const React = require('react');
@@ -45,19 +48,36 @@ function render(sightings, onOpenMap = jest.fn()) {
 const texts = (root) => root.findAllByType(Text).map((node) => [].concat(node.props.children).join(''));
 
 describe('SpeciesGalleryScreen locations', () => {
-  it('shows no map or badges when no photo has a location', () => {
+  it('names the bird once, in the header, with its scientific name', () => {
+    const root = render([]);
+
+    expect(texts(root).filter((text) => text === 'European Robin')).toHaveLength(1);
+    expect(texts(root)).toContain('Erithacus rubecula');
+  });
+
+  it('puts your sightings before the reference facts', () => {
+    const order = texts(render([unlocated('a')]));
+
+    expect(order.indexOf('Your sightings')).toBeGreaterThan(-1);
+    expect(order.indexOf('Your sightings')).toBeLessThan(order.indexOf('About this bird'));
+  });
+
+  it('says when there are no photos yet', () => {
+    expect(texts(render([]))).toContain("You haven't photographed this bird yet.");
+  });
+
+  it('shows no map when no photo has a location', () => {
     const root = render([unlocated('a'), unlocated('b')]);
 
     expect(root.findAll((n) => n.type === 'MapView')).toHaveLength(0);
-    expect(texts(root)).not.toContain('No location');
     expect(texts(root)).toContain('2 photos');
   });
 
-  it('maps the located photos and marks the rest', () => {
+  it('maps the located photos and counts the places', () => {
     const root = render([located('a', 51.5568, -0.0312), located('b', 51.6, -0.2), unlocated('c')]);
 
     expect(root.findAll((n) => n.type === 'Marker')).toHaveLength(2);
-    expect(texts(root)).toEqual(expect.arrayContaining(['3 photos · 2 places', 'Where you saw it', '2 of 3 photos', 'No location']));
+    expect(texts(root)).toContain('3 photos · 2 places');
   });
 
   it('opens the full-screen map for this species', () => {

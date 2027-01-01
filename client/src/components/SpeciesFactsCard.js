@@ -11,7 +11,12 @@ import MigrationMap from './MigrationMap';
 import { BIRD_PROFILES, MIGRATION_ROUTES, DEEP_DIVE } from '../domain/birdProfiles';
 import { PERKS_ENABLED } from '../config';
 
-export default function SpeciesFactsCard({ speciesId, speciesName }) {
+// Two layouts over the same facts. 'card' (the identification result)
+// leads with the bird's photo, name and rarity. 'sections' (a species
+// page, whose header already names the bird) is one hairline card of
+// equal rows, UK rarity first, each a small label over its text, so the
+// facts read as one list rather than a stack of differently styled boxes.
+export default function SpeciesFactsCard({ speciesId, speciesName, variant = 'card' }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   const { data: info, isLoading, isError, refetch } = useGetSpeciesInfoQuery(speciesId, {
@@ -42,28 +47,25 @@ export default function SpeciesFactsCard({ speciesId, speciesName }) {
   const migrationRoute = MIGRATION_ROUTES[speciesId];
   const deepDive = DEEP_DIVE[speciesId];
 
-  return (
-    <View style={styles.factsCard}>
-      <View style={styles.factsCardTopRow}>
-        {info?.photoUrl ? (
-          <Image source={{ uri: info.photoUrl }} style={styles.factsCardImage} />
-        ) : (
-          <View style={[styles.factsCardImage, styles.factsCardImagePlaceholder]}>
-            {isLoading ? (
-              <ActivityIndicator size="small" color={styles.PALETTE.primary} />
-            ) : (
-              <MaterialCommunityIcons name="bird" size={28} color={styles.PALETTE.mutedText} />
-            )}
-          </View>
-        )}
-        <View style={styles.factsCardHeaderText}>
-          <Text style={styles.factsCardName} accessibilityRole="header">{info?.commonName || speciesName}</Text>
-          {info?.scientificName && <Text style={styles.factsCardSciName}>{info.scientificName}</Text>}
-        </View>
-      </View>
+  const photo = info?.photoUrl ? (
+    <Image
+      source={{ uri: info.photoUrl }}
+      style={styles.factsCardImage}
+      accessible
+      accessibilityLabel={t('components.speciesFactsCard.referencePhoto', { name: info?.commonName || speciesName })}
+    />
+  ) : (
+    <View style={[styles.factsCardImage, styles.factsCardImagePlaceholder]}>
+      {isLoading ? (
+        <ActivityIndicator size="small" color={styles.PALETTE.primary} />
+      ) : (
+        <MaterialCommunityIcons name="bird" size={28} color={styles.PALETTE.mutedText} />
+      )}
+    </View>
+  );
 
-      <RarityMeter rarity={rarity} />
-
+  const loadNotices = (
+    <>
       {isLoading && (
         <View style={styles.factsNotice}>
           <ActivityIndicator size="small" color={styles.PALETTE.mutedText} />
@@ -85,6 +87,68 @@ export default function SpeciesFactsCard({ speciesId, speciesName }) {
           </TouchableOpacity>
         </View>
       )}
+    </>
+  );
+
+  if (variant === 'sections') {
+    const row = (key, label, body) => (
+      <View key={key} style={styles.aboutRow}>
+        <Text style={styles.aboutRowLabel}>{label}</Text>
+        {typeof body === 'string' ? <Text style={styles.aboutRowText}>{body}</Text> : body}
+      </View>
+    );
+    return (
+      <View style={styles.aboutCard}>
+        <View style={styles.aboutReferenceRow}>
+          {photo}
+          <View style={styles.aboutReferenceStats}>
+            {stats.map((stat) => (
+              <View key={stat.key} style={styles.aboutStat}>
+                <Text style={styles.aboutStatLabel}>{stat.label}</Text>
+                <Text style={[styles.aboutStatValue, stat.isStatus && styles.referenceStatStatus]} numberOfLines={1}>
+                  {stat.value}
+                </Text>
+              </View>
+            ))}
+            {loadNotices}
+          </View>
+        </View>
+        {rarity &&
+          row(
+            'rarity',
+            t('components.rarityMeter.ukRarity'),
+            <RarityMeter rarity={rarity} showLabel={false} style={styles.aboutRarityMeter} />
+          )}
+        {profile?.fact && row('fact', t('components.speciesFactsCard.didYouKnow'), profile.fact)}
+        {profile && row('eats', t('components.speciesFactsCard.eats'), profile.prey)}
+        {profile && row('eatenBy', t('components.speciesFactsCard.eatenBy'), profile.predators)}
+        {row(
+          'migration',
+          t('components.speciesFactsCard.migration'),
+          migrationRoute ? (
+            <MigrationMap breeding={migrationRoute.breeding} wintering={migrationRoute.wintering} bare />
+          ) : (
+            t('components.speciesFactsCard.residentAllYear')
+          )
+        )}
+        {PERKS_ENABLED && deepDiveLoreUnlocked && deepDive && row('deepDive', t('components.speciesFactsCard.deepDive'), deepDive)}
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.factsCard}>
+      <View style={styles.factsCardTopRow}>
+        {photo}
+        <View style={styles.factsCardHeaderText}>
+          <Text style={styles.factsCardName} accessibilityRole="header">{info?.commonName || speciesName}</Text>
+          {info?.scientificName && <Text style={styles.factsCardSciName}>{info.scientificName}</Text>}
+        </View>
+      </View>
+
+      <RarityMeter rarity={rarity} />
+
+      {loadNotices}
 
       {stats.length > 0 && (
         <View style={styles.referenceStatsGrid}>

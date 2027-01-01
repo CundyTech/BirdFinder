@@ -7,14 +7,16 @@ import { RARITY_MAX_PIPS } from '../domain/rarity';
 // Shared between the full species facts card and the compact life-list
 // tile — `compact` swaps in smaller pips and drops the "UK rarity" label
 // (tile space is a fraction of the card's).
-export default function RarityMeter({ rarity, compact }) {
+// `showLabel={false}` drops the "UK rarity" label where a row label
+// above already says it.
+export default function RarityMeter({ rarity, compact, style, showLabel = true }) {
   const { t } = useTranslation();
   const styles = useAppStyles();
   if (!rarity) return null;
 
   return (
-    <View style={compact ? styles.tileRarityRow : styles.rarityRow}>
-      {!compact && <Text style={styles.rarityLabel}>{t('components.rarityMeter.ukRarity')}</Text>}
+    <View style={[compact ? styles.tileRarityRow : styles.rarityRow, style]}>
+      {!compact && showLabel && <Text style={styles.rarityLabel}>{t('components.rarityMeter.ukRarity')}</Text>}
       <View style={compact ? styles.tileRarityPipsRow : styles.rarityPipsRow}>
         {Array.from({ length: RARITY_MAX_PIPS }).map((_, i) => (
           <View

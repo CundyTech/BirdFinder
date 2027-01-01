@@ -2,7 +2,7 @@ import React, { forwardRef, useMemo } from 'react';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import useAppStyles from '../hooks/useAppStyles';
 import useResolvedTheme from '../hooks/useResolvedTheme';
-import { hasLocation, regionForLocations } from '../domain/sightingLocation';
+import { hasLocation, regionForLocations, cameraForRegion } from '../domain/sightingLocation';
 import { DARK_MAP_STYLE, LIGHT_MAP_STYLE } from './mapStyle';
 
 // A Google map with one pin per located sighting. `lite` draws a still
@@ -24,7 +24,8 @@ const SightingMap = forwardRef(function SightingMap({ sightings, lite = false, s
       ref={ref}
       provider={PROVIDER_GOOGLE}
       style={style}
-      initialRegion={region}
+      initialRegion={lite ? undefined : region}
+      initialCamera={lite ? cameraForRegion(region) : undefined}
       customMapStyle={theme === 'light' ? LIGHT_MAP_STYLE : DARK_MAP_STYLE}
       liteMode={lite}
       toolbarEnabled={false}
